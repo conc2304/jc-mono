@@ -3,9 +3,16 @@
   "compilerOptions": {
     "outDir": "dist",
     "lib": ["DOM", "DOM.Iterable", "ES2019"],
-    "types": ["@react-router/node", "vite/client", "node"],
+    "types": [
+      "react",
+      "react-dom",
+      "@react-router/node",
+      "vite/client",
+      "node"
+    ],
     "esModuleInterop": true,
     "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "resolveJsonModule": true,
     "allowJs": true,
     "forceConsistentCasingInFileNames": true,
@@ -21,8 +28,9 @@
     "**/.server/**/*.tsx",
     "**/.client/**/*.ts",
     "**/.client/**/*.tsx",
-    "../../declaration-files/*.d.ts"
-, "../../libs/features/led-controls/src/lib/data-fetching/led-api.service.ts"  ],
+    "../../declaration-files/*.d.ts",
+    "../../libs/features/led-controls/src/lib/data-fetching/led-api.service.ts"
+  ],
   "exclude": [
     "out-tsc",
     "dist",

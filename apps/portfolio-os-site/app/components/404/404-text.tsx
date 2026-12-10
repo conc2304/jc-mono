@@ -1,11 +1,7 @@
 import { Box, Typography, alpha } from '@mui/material';
 
+import { GlitchText, ScrambleText } from '@jc/ui-components';
 import { ensureContrast, getContextualImage } from '@jc/utils';
-
-import {
-  GlitchText,
-  ScrambleText,
-} from '../../../../../libs/shared/components/src/lib/atoms';
 
 export const Text404 = () => {
   return (
@@ -58,7 +54,7 @@ export const Text404 = () => {
           {'404'.split('').map((char, i) => (
             <Box
               key={char + i}
-              sx={(theme) => ({
+              sx={() => ({
                 textAlign: 'center',
                 verticalAlign: 'top',
                 width: '30%',
@@ -71,11 +67,16 @@ export const Text404 = () => {
                 color="text.primary"
                 variant="display"
                 intensity="extreme"
-                sx={(theme) => ({
+                sx={() => ({
                   textAlign: 'center',
                   verticalAlign: 'top',
                   // px: 1,
-                  fontSize: { xs: '9.5rem', md: '12rem', lg: '1rem' },
+                  fontSize: {
+                    xs: '9.5rem',
+                    sm: '10rem',
+                    md: '16rem',
+                    lg: '22rem',
+                  },
                 })}
               >
                 {char}

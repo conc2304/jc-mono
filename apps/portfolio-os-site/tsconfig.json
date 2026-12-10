@@ -43,6 +43,6 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "moduleResolution": "bundler",
-    "types": ["@react-router/node"]
+    "types": ["react", "react-dom", "@react-router/node"]
   }
 }
