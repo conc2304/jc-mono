@@ -1,6 +1,6 @@
 export * from '../../radar-chart-widget/data-panel/data-panel';
 export * from './footer';
-export * from './background-controls';
+export * from './quick-access';
 export * from './theme-picker';
 export * from '../../radar-chart-widget/data-panel';
 export * from './browser-header';

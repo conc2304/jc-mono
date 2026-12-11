@@ -1,6 +1,7 @@
-import { Box, capitalize, Typography } from '@mui/material';
 import { useRef, useEffect, useMemo, memo, useState, useCallback } from 'react';
+import { Box, capitalize, Typography } from '@mui/material';
 import * as THREE from 'three';
+
 import {
   convertToThreeColor,
   createColorVariations,
@@ -161,15 +162,18 @@ export const TorusFieldProgress = ({
 
   const clickBoostValue = 2;
 
-  const handleMouseDown = useCallback((event: MouseEvent) => {
-    if (!clickToBoost || hideText) return;
+  const handleMouseDown = useCallback(() => {
+    // Background/decorative mode should not capture interaction.
+    if (hideText) return;
 
     mouseRef.current.isDown = true;
     mouseRef.current.clickIntensity = 1.0;
 
-    // Progress boost on click
-    setProgress((prev) => Math.min(100, prev + clickBoostValue));
-  }, []);
+    // Optional progress bump — independent of the visual click pulse.
+    if (clickToBoost) {
+      setProgress((prev) => Math.min(100, prev + clickBoostValue));
+    }
+  }, [clickToBoost, hideText]);
 
   const handleMouseUp = useCallback(() => {
     mouseRef.current.isDown = false;
@@ -914,7 +918,8 @@ export const TorusFieldProgress = ({
             mouse.distanceFromCenter * (isLight ? 0.08 : 0.1) +
             mouse.clickIntensity * (isLight ? 0.2 : 0.3);
 
-          let targetX, targetY, targetZ;
+          let targetX: number;
+          let targetZ: number;
 
           if (attractionForce > 0) {
             const direction = new THREE.Vector3()
@@ -937,7 +942,7 @@ export const TorusFieldProgress = ({
           }
 
           // Vertical oscillation with mouse influence
-          targetY =
+          const targetY =
             originalPos.y +
             Math.sin(time * 2 + i * 0.02) * 0.3 +
             mouse.normalized.y * attractionForce * 2;
@@ -1108,6 +1113,7 @@ export const TorusFieldProgress = ({
               top: 12,
               left: 12,
               color: 'primary.main',
+              pointerEvents: 'none',
             }}
           >
             {progressMessage !== undefined
@@ -1122,6 +1128,7 @@ export const TorusFieldProgress = ({
               bottom: 12,
               left: 12,
               color: 'primary.main',
+              pointerEvents: 'none',
             }}
           >
             Boot Progress:{' '}
@@ -1144,6 +1151,7 @@ export const TorusFieldProgress = ({
               bottom: 12,
               right: 12,
               color: 'primary.main',
+              pointerEvents: 'none',
             }}
           >
             Mouse Distance: <strong>{mouseDistance}%</strong>

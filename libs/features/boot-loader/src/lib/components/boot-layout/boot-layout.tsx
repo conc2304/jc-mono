@@ -1,5 +1,9 @@
 import React, { lazy, Suspense } from 'react';
+import { CSSProperties } from '@mui/material';
 
+import { LoadingFallback } from '@jc/ui-components';
+
+import { BootContainer } from './atoms';
 import {
   defaultBootMessages,
   defaultGif,
@@ -10,9 +14,6 @@ import {
   defaultScrambleCharacterSet,
 } from './default-data';
 import { useBootLayout } from './hooks/use-boot-layout';
-import { BootContainer } from './atoms';
-import { CSSProperties } from '@mui/material';
-import { LoadingFallback } from '@jc/ui-components';
 
 const MobileLayout = lazy(() => import('./pages/mobile-layout'));
 const TabletLayout = lazy(() => import('./pages/tablet-layout'));

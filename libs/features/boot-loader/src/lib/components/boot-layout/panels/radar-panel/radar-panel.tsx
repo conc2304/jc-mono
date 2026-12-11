@@ -1,10 +1,11 @@
 import React from 'react';
-import { RadarChartBox } from '../../atoms';
-import { RadarChart } from '../../../radar-chart-widget/radar-chart-widget';
-import { radarAnimationConfig } from '../../default-data';
-import { remap } from '../../../utils';
-import { easeQuadInOut } from 'd3';
 import { darken, lighten, useTheme } from '@mui/material';
+import { easeQuadInOut } from 'd3';
+
+import { RadarChart } from '../../../radar-chart-widget/radar-chart-widget';
+import { remap } from '../../../utils';
+import { RadarChartBox } from '../../atoms';
+import { radarAnimationConfig } from '../../default-data';
 
 interface RadarPanelProps {
   animatedData: any;

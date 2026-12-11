@@ -1,5 +1,8 @@
 import React, { CSSProperties } from 'react';
 import { Box, Grid, Stack, useTheme } from '@mui/material';
+
+import { BackgroundOverlay } from '@jc/ui-components';
+
 import {
   BrowserFrame,
   BottomPanel,
@@ -15,14 +18,12 @@ import {
   WarningPanel,
 } from '../molecules';
 import { ThemePickerPanel } from '../molecules/theme-picker/theme-picker';
-import { BackgroundControls } from '../molecules/background-controls/background-controls';
 import {
   BootTextPanel,
   ProgressPanel,
   RadarPanel,
   TorusProgressPanel,
 } from '../panels';
-import { BackgroundOverlay } from '@jc/ui-components';
 
 interface FullDesktopLayoutProps {
   bootMessages: any[];
@@ -166,16 +167,6 @@ export const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
             </Stack>
             <Box flexGrow={1} />
           </Grid>
-
-          <BackgroundControls
-            backgroundAnimated={backgroundState.animateBackground}
-            onBackgroundSizeChange={backgroundState.handleBackgroundResize}
-            onBlendModeChange={backgroundState.setBackgroundBlendMode}
-            onToggleBackground={() =>
-              backgroundState.setAnimateBackground((prev: boolean) => !prev)
-            }
-            blendModeActive={backgroundState.backgroundBlendMode}
-          />
 
           <Grid size={{ xs: 3 }} sx={{ flex: 1 }}>
             <EnterButton />

@@ -50,10 +50,18 @@ export const EnterButton = ({ fontSize, ...buttonProps }: EnterButtonProps) => {
 
   // Keyboard Enter/Space synthesize click (not mousedown/mouseup).
   // Route primary navigation through click so both pointer and keyboard work.
+  // Ignore activations that originate from another focused control (e.g. Quick Access).
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     buttonProps.onClick?.(e);
     if (e.defaultPrevented) return;
     if (isLongPressRef.current) return;
+    if (
+      e.target instanceof Element &&
+      e.currentTarget instanceof Element &&
+      !e.currentTarget.contains(e.target)
+    ) {
+      return;
+    }
     navigate('/home');
   };
 

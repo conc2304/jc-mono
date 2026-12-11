@@ -1,4 +1,4 @@
-import { CSSProperties, PaletteMode } from '@mui/material/styles';
+import type { CSSProperties, Theme } from '@mui/material/styles';
 
 declare module '@mui/material/styles' {
   interface BreakpointOverrides {
@@ -41,15 +41,15 @@ declare module '@mui/material/styles' {
   }
 
   interface TypographyVariants {
-    display: React.CSSProperties;
-    displayOutline?: React.CSSProperties;
-    monospace: React.CSSProperties;
+    display: CSSProperties;
+    displayOutline?: CSSProperties;
+    monospace: CSSProperties;
   }
 
   interface TypographyVariantsOptions {
-    display?: React.CSSProperties;
-    displayOutline?: React.CSSProperties;
-    monospace?: React.CSSProperties;
+    display?: CSSProperties;
+    displayOutline?: CSSProperties;
+    monospace?: CSSProperties;
   }
 }
 

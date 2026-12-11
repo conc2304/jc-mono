@@ -2,12 +2,17 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useTheme, useMediaQuery } from '@mui/material';
 import { Property } from 'csstype';
+
 import {
   MetricGroup,
   RadarData,
 } from '../../radar-chart-widget/radar-chart-widget';
 import { useSharedAnimatedData } from '../../radar-chart-widget/use-animated-data';
 import { radarAnimationConfig } from '../default-data';
+
+const DEFAULT_BACKGROUND_SIZE = 200;
+const DEFAULT_BACKGROUND_BLEND_MODE: Property.BackgroundBlendMode =
+  'color-burn';
 
 export const useBootLayout = (radarMetricsConfig: any) => {
   const theme = useTheme();
@@ -23,12 +28,15 @@ export const useBootLayout = (radarMetricsConfig: any) => {
 
   const [isComplete, setIsComplete] = useState(false);
 
-  // Background state
-  const initialBgSize = 200;
-  const [animateBackground, setAnimateBackground] = useState(false);
-  const [backgroundSize, setBackgroundSize] = useState(initialBgSize);
-  const [backgroundBlendMode, setBackgroundBlendMode] =
-    useState<Property.BackgroundBlendMode>('color-burn');
+  // Artwork defaults (no UI controls — Quick Access replaced BackgroundControls)
+  const backgroundState = useMemo(
+    () => ({
+      animateBackground: false,
+      backgroundSize: DEFAULT_BACKGROUND_SIZE,
+      backgroundBlendMode: DEFAULT_BACKGROUND_BLEND_MODE,
+    }),
+    []
+  );
 
   const baseRadarData: RadarData = useMemo(() => {
     const systemMetrics: MetricGroup = [
@@ -47,8 +55,10 @@ export const useBootLayout = (radarMetricsConfig: any) => {
     return [systemMetrics];
   }, [radarMetricsConfig]);
 
-  const { animatedData, isAnimating, startAnimation, stopAnimation } =
-    useSharedAnimatedData(baseRadarData, radarAnimationConfig);
+  const { animatedData, startAnimation, stopAnimation } = useSharedAnimatedData(
+    baseRadarData,
+    radarAnimationConfig
+  );
 
   const handleProgress = useCallback(
     (
@@ -70,30 +80,12 @@ export const useBootLayout = (radarMetricsConfig: any) => {
     setIsComplete(true);
   }, []);
 
-  const handleBackgroundResize = (action: 'plus' | 'minus' | 'reset') => {
-    if (action === 'reset') {
-      setBackgroundSize(initialBgSize);
-      return;
-    }
-    const incrementAmount = 20;
-    const direction = action === 'plus' ? 1 : -1;
-    const value = incrementAmount * direction;
-    setBackgroundSize((prev) => prev + value);
-  };
-
   return {
     theme,
     breakpoints: { isMd, isSm, isXs },
     progress,
     isComplete,
-    backgroundState: {
-      animateBackground,
-      backgroundSize,
-      backgroundBlendMode,
-      setAnimateBackground,
-      setBackgroundBlendMode,
-      handleBackgroundResize,
-    },
+    backgroundState,
     radarData: {
       animatedData,
       startAnimation,

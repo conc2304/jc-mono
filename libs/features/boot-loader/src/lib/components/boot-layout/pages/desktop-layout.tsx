@@ -1,11 +1,15 @@
 import React, { CSSProperties, lazy, Suspense } from 'react';
 import { alpha, Box, Grid, Stack, Typography, useTheme } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+
+import { DiagonalLines } from '@jc/ui-components';
+
 import { BrowserFrame, EnterButton, AugmentedPanel } from '../atoms';
 import { Header, GifContainer, Footer } from '../molecules';
+import { QuickAccessPanel } from '../molecules/quick-access/quick-access-panel';
+import { usePendingBootLaunch } from '../molecules/quick-access/use-pending-boot-launch';
 import { ThemePickerPanel } from '../molecules/theme-picker/theme-picker';
-import { BackgroundControls } from '../molecules/background-controls/background-controls';
 import { ProgressPanel } from '../panels';
-import { DiagonalLines } from '@jc/ui-components';
 
 const TorusProgressPanel = lazy(
   () => import('../panels/torus-progress-panel/torus-progress-panel')
@@ -43,11 +47,15 @@ const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
   progressMessages,
   progress,
   isComplete,
-  backgroundState,
   handlers,
   triggerPreload,
 }) => {
   const theme = useTheme();
+  const navigate = useNavigate();
+  const { pendingId, requestInternal, clearPending } = usePendingBootLaunch({
+    isComplete,
+    navigate,
+  });
 
   return (
     <BrowserFrame>
@@ -203,6 +211,9 @@ const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
                       <EnterButton
                         onMouseEnter={triggerPreload}
                         fontSize={'3.5rem'}
+                        onClick={() => {
+                          clearPending();
+                        }}
                       />
                     </Stack>
 
@@ -225,11 +236,7 @@ const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
                 />
               </Stack>
 
-              <Box
-                flex="1 1 0"
-                minHeight={0} // Critical: allows flex item to shrink below content size
-                overflow="hidden" // Prevent this container from growing
-              >
+              <Box flex="1 1 0" minHeight={0} overflow="hidden">
                 <Suspense
                   fallback={
                     <Box sx={{ bgcolor: 'background.paper', opacity: 0.5 }} />
@@ -241,42 +248,17 @@ const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
                     onProgress={handlers.handleProgress}
                     onComplete={handlers.handleBootComplete}
                     textWrapMode="wrap"
-                    flex={1} // let it fill the available space
+                    flex={1}
                   />
                 </Suspense>
               </Box>
 
-              <Box
-                width={'100%'}
-                p={3}
-                // pt={3.5}
-                flexShrink={0} // prevent shrinking
-                data-augmented-ui="both br-clip bl-clip tr-clip tl-clip"
-                sx={{
-                  '--aug-all-width': '25px',
-                  '--aug-all-height': '25px',
-                  '--aug-border-bg': theme.palette.primary.main,
-                  '--aug-border-all': '1px',
-                  '--aug-inlay-bg': theme.palette.background.paper,
-                  '--aug-inlay-opacity': 0.6,
-                  '--aug-inlay-x': '1rem',
-                  '--aug-inlay-y': '1rem',
-                }}
-              >
-                <BackgroundControls
-                  backgroundAnimated={backgroundState.animateBackground}
-                  onBackgroundSizeChange={
-                    backgroundState.handleBackgroundResize
-                  }
-                  onBlendModeChange={backgroundState.setBackgroundBlendMode}
-                  onToggleBackground={() =>
-                    backgroundState.setAnimateBackground(
-                      (prev: boolean) => !prev
-                    )
-                  }
-                  blendModeActive={backgroundState.backgroundBlendMode}
-                />
-              </Box>
+              <QuickAccessPanel
+                isComplete={isComplete}
+                pendingId={pendingId}
+                requestInternal={requestInternal}
+                clearPending={clearPending}
+              />
             </Stack>
           </Grid>
         </Grid>

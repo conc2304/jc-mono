@@ -1,7 +1,9 @@
 // components/ProgressPanel.tsx
 import React from 'react';
 import { Box, useTheme, alpha } from '@mui/material';
+
 import { DiagonalLines, ProgressBar } from '@jc/ui-components';
+
 import { AugmentedPanel } from '../../atoms/augmented-panel';
 
 interface ProgressPanelProps {

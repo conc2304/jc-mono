@@ -1,16 +1,7 @@
-import {
-  Box,
-  Paper,
-  Typography,
-  // styled,
-  keyframes,
-  BoxProps,
-  alpha,
-} from '@mui/material';
-
+import { Box, keyframes, BoxProps, alpha } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-export const BootContainer = styled(Box)<{}>(({ theme }) => ({
+export const BootContainer = styled(Box)(({ theme }) => ({
   color: theme.palette.primary.main,
   fontFamily: 'monospace',
   height: '100%',

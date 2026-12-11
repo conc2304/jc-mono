@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, useTheme } from '@mui/material';
+
 import { TorusFieldProgressMemo } from '../../../torus-field-progress';
 import { ScanLinesOverlay } from '../../atoms';
 
@@ -37,6 +38,7 @@ export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
           top: 0,
           zIndex: 0,
           opacity: 0.25,
+          pointerEvents: 'none',
         }}
       >
         <TorusFieldProgressMemo
@@ -51,7 +53,7 @@ export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
   }
 
   return (
-    <>
+    <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
       <TorusFieldProgressMemo
         progress={progress}
         progressMessage={progressMessage}
@@ -59,7 +61,7 @@ export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
         colors={colors}
       />
       <ScanLinesOverlay className="ScanLinesOverlay--component" />
-    </>
+    </Box>
   );
 };
 
