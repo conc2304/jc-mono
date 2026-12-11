@@ -13,7 +13,12 @@ import { useMediaQuery, useTheme } from '@mui/material';
 import { remToPixels } from '@jc/themes';
 
 import { FileManager } from '../../components';
-import { FileSystemItem, ItemPosition, WindowMetaData } from '../../types';
+import {
+  FileSystemItem,
+  ItemPosition,
+  ReplaceWindowContentOptions,
+  WindowMetaData,
+} from '../../types';
 import { findFileSystemItemByIdWithPath } from '../../utils';
 import {
   FileSystemNavigationManager,
@@ -82,11 +87,9 @@ interface WindowActions {
     newContent: ReactNode,
     newTitle: string,
     newIcon: ReactNode,
-    options?: {
-      addToHistory?: boolean;
-      metadata?: Record<string, unknown>;
-    }
+    options?: ReplaceWindowContentOptions
   ) => void;
+  clearWindowPendingFocus: (windowId: string) => void;
   onWindowAnimationComplete: (windowId: string) => void;
   onWindowCloseAnimationComplete: (windowId: string) => void;
   handleIconMouseDown: (
@@ -412,11 +415,23 @@ export const WindowProvider: React.FC<{
       newContent: ReactNode,
       newTitle: string,
       newIcon: ReactNode,
-      options: {
-        addToHistory?: boolean;
-        metadata?: Record<string, unknown>;
-      } = {}
+      options: ReplaceWindowContentOptions = {}
     ) => {
+      const focusPolicy = options.focusPolicy ?? 'preferred';
+      let preserveKey = options.preserveFocusKey;
+
+      if (focusPolicy === 'preserve' && !preserveKey) {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement) {
+          preserveKey =
+            active.getAttribute('data-window-focus-key') ??
+            active
+              .closest('[data-window-focus-key]')
+              ?.getAttribute('data-window-focus-key') ??
+            undefined;
+        }
+      }
+
       setWindows((prev) =>
         prev.map((window) =>
           window.id === windowId
@@ -425,6 +440,10 @@ export const WindowProvider: React.FC<{
                 title: newTitle,
                 icon: newIcon,
                 windowContent: newContent,
+                pendingFocus: {
+                  policy: focusPolicy,
+                  preserveKey,
+                },
               }
             : window
         )
@@ -433,6 +452,16 @@ export const WindowProvider: React.FC<{
     },
     [onReplaceWindowContent]
   );
+
+  const clearWindowPendingFocus = useCallback((windowId: string) => {
+    setWindows((prev) =>
+      prev.map((window) =>
+        window.id === windowId && window.pendingFocus
+          ? { ...window, pendingFocus: null }
+          : window
+      )
+    );
+  }, []);
 
   const bringToFront = useCallback((windowId: string) => {
     setWindowZIndex((prevZIndex) => {
@@ -964,6 +993,7 @@ export const WindowProvider: React.FC<{
     onWindowAnimationComplete,
     onWindowCloseAnimationComplete,
     replaceWindowContent,
+    clearWindowPendingFocus,
     setWindows,
     setDesktopItemPositions,
     setDraggedWindow,

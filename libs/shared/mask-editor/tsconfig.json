@@ -7,9 +7,6 @@
       "path": "../components"
     },
     {
-      "path": "../of-control-client"
-    },
-    {
       "path": "./tsconfig.lib.json"
     }
   ],

@@ -105,6 +105,7 @@ export class FileSystemNavigationManager {
       );
 
       if (content) {
+        // Preserve focus on Prev/Next/picker so browsing projects stays on the control
         replaceWindowContent(
           windowId,
           content,
@@ -112,6 +113,7 @@ export class FileSystemNavigationManager {
           targetItem.icon,
           {
             addToHistory: true,
+            focusPolicy: 'preserve',
             metadata: {
               navigationGroup: currentItem.renderer?.navigationGroup,
               itemId: targetItem.id,

@@ -1,4 +1,11 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Box,
   Container,
@@ -10,6 +17,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { RestartAlt, Shuffle } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 
 import {
   ColorModeSwitcher,
@@ -22,6 +30,11 @@ import { TileComponent } from './tile-component';
 import { DragState, InsertionSide, Tile } from './types';
 import { useResponsiveTileConfig } from './use-responsive-tile-config';
 import { useTilePlacement } from './use-tile-placement';
+import { useWindowActions } from '../../context';
+import {
+  estimateGridColumns,
+  useCompositeNavigation,
+} from '../../hooks/use-composite-navigation';
 import { BaseFileSystemItem } from '../../types';
 
 export const TileGrid = ({
@@ -35,11 +48,14 @@ export const TileGrid = ({
   const isSm = useMediaQuery(theme.breakpoints.down('sm'));
   const isMd = useMediaQuery(theme.breakpoints.down('md'));
   const { config, breakpoint } = useResponsiveTileConfig();
+  const { openWindow } = useWindowActions();
+  const navigate = useNavigate();
   const [containerWidth, setContainerWidth] = useState<number>(0);
   const [tiles, setTiles] = useState<BaseFileSystemItem[]>(gridTiles);
   const [tileOrder, setTileOrder] = useState<string[]>(
     gridTiles.map((tile) => tile.id)
   );
+  const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
 
   const [dragState, setDragState] = useState<DragState>({
     isDragging: false,
@@ -95,6 +111,62 @@ export const TileGrid = ({
     config,
     containerWidth,
     tileOrder
+  );
+
+  // Reading order for arrows / roving tab stop — always follows current tileOrder
+  const itemIds = useMemo(() => {
+    const present = new Set(tiles.map((tile) => tile.id));
+    return tileOrder.filter((id) => present.has(id));
+  }, [tileOrder, tiles]);
+
+  const gridColumns = useMemo(() => {
+    if (breakpoint === 'mobile') return 1;
+    const tilePixelWidth =
+      config.sizes.small.gridWidth * config.gridSize || 320;
+    return estimateGridColumns(containerWidth, tilePixelWidth, config.tileGap);
+  }, [breakpoint, config, containerWidth]);
+
+  const activateTile = useCallback(
+    (id: string) => {
+      const item = tiles.find((t) => t.id === id);
+      if (!item) return;
+      const linkUrl = item.metadata?.customProperties?.linkUrl;
+      if (item.type === 'link' && typeof linkUrl === 'string') {
+        navigate(linkUrl);
+        return;
+      }
+      openWindow(id);
+    },
+    [tiles, openWindow, navigate]
+  );
+
+  // preferredFocusId left null: seed = tileOrder[0]; shuffle/reorder keep focusedId by identity
+  const { containerProps, getItemProps } = useCompositeNavigation({
+    itemIds,
+    orientation: breakpoint === 'mobile' ? 'vertical' : 'grid',
+    columns: gridColumns,
+    preferredFocusId: null,
+    onArrowSelect: (id) => setSelectedTileId(id),
+    onActivate: activateTile,
+    onSpaceSelect: (id) => setSelectedTileId(id),
+  });
+
+  // Drop selection if the selected tile disappeared after a reorder source change
+  useEffect(() => {
+    if (selectedTileId && !itemIds.includes(selectedTileId)) {
+      setSelectedTileId(null);
+    }
+  }, [itemIds, selectedTileId]);
+
+  const handleTileSelectOrOpen = useCallback(
+    (id: string) => {
+      if (selectedTileId === id) {
+        activateTile(id);
+        return;
+      }
+      setSelectedTileId(id);
+    },
+    [selectedTileId, activateTile]
   );
 
   const handleDragStart = (tile: Tile): void => {
@@ -153,16 +225,50 @@ export const TileGrid = ({
   const resetTiles = (): void => {
     setTiles(gridTiles);
     setTileOrder(gridTiles.map((tile) => tile.id));
+    // Focus stays on the same tile id when still present (hook identity rule)
   };
 
   const shuffleTiles = (): void => {
     const shuffled: string[] = [...tileOrder].sort(() => Math.random() - 0.5);
     setTileOrder(shuffled);
+    // Do not jump focus to the new first tile — preserve focusedId via composite hook
   };
+
+  const placementControls = (
+    <>
+      <Tooltip title="Shuffle Tiles">
+        <IconButton
+          color="secondary"
+          onClick={shuffleTiles}
+          aria-label="Shuffle tiles"
+          data-augmented-ui="tr-clip"
+          sx={{
+            '--aug-tr': '0.75rem',
+          }}
+        >
+          <Shuffle />
+        </IconButton>
+      </Tooltip>
+      <Tooltip title="Reset Tiles">
+        <IconButton
+          color="secondary"
+          onClick={resetTiles}
+          aria-label="Reset tiles"
+          data-augmented-ui="tr-clip"
+          sx={{
+            '--aug-tr': '0.75rem',
+          }}
+        >
+          <RestartAlt />
+        </IconButton>
+      </Tooltip>
+    </>
+  );
 
   return (
     <Box
       className="TileGrid--root"
+      data-desktop-composite
       sx={{
         width: '100%',
         height: '100%',
@@ -191,97 +297,121 @@ export const TileGrid = ({
           flexDirection: 'column',
         }}
       >
+        {/* Wrapper keeps chrome visually over the grid but AFTER it in tab order */}
         <Box
-          data-augmented-ui="border br-2-clip-x tr-2-clip-x bl-2-clip-x tl-2-clip-x b-clip"
-          className="TileGrid--tile-container"
-          ref={containerRef}
-          sx={(theme) => ({
-            '--aug-border-bg': theme.palette.secondary.main,
-            '--aug-border-all': '1.5px',
-            '--aug-b': config.containerPadding + 'px',
-            '--aug-br': config.containerPadding / 2 + 'px',
-            '--aug-bl': config.containerPadding / 2 + 'px',
-            '--aug-br-extend2': isMd ? '12.5%' : undefined,
-            '--aug-bl-extend1': isMd ? '12.5%' : undefined,
-            '--aug-tl': config.containerPadding / 2 + 'px',
-            '--aug-tl-extend2': '12.5%',
-            '--aug-tr-extend1': '12.5%',
-            '--aug-tr': config.containerPadding / 2 + 'px',
-            '--aug-b-extend1': isSm ? '25%' : '50%',
-
+          className="TileGrid--stage"
+          sx={{
             position: 'relative',
             width: '100%',
-            bgcolor: alpha(theme.palette.background.paper, 0.5),
             flexGrow: 1,
-          })}
+            minHeight: 0,
+          }}
         >
-          {/* Scroll Container */}
           <Box
-            sx={{
+            data-augmented-ui="border br-2-clip-x tr-2-clip-x bl-2-clip-x tl-2-clip-x b-clip"
+            className="TileGrid--tile-container"
+            ref={containerRef}
+            aria-label="Desktop tiles"
+            {...containerProps}
+            sx={(theme) => ({
+              '--aug-border-bg': theme.palette.secondary.main,
+              '--aug-border-all': '1.5px',
+              '--aug-b': config.containerPadding + 'px',
+              '--aug-br': config.containerPadding / 2 + 'px',
+              '--aug-bl': config.containerPadding / 2 + 'px',
+              '--aug-br-extend2': isMd ? '12.5%' : undefined,
+              '--aug-bl-extend1': isMd ? '12.5%' : undefined,
+              '--aug-tl': config.containerPadding / 2 + 'px',
+              '--aug-tl-extend2': '12.5%',
+              '--aug-tr-extend1': '12.5%',
+              '--aug-tr': config.containerPadding / 2 + 'px',
+              '--aug-b-extend1': isSm ? '25%' : '50%',
+
               position: 'relative',
+              width: '100%',
               height: '100%',
-              width: '99%',
-              overflowY: 'auto',
-
-              p: config.containerPadding / 2 + 'px',
-              mr: 0.25,
-
-              // For some reason the Augmented Border flashes when there is overflow
-              '&::-webkit-scrollbar:horizontal': {
-                display: 'none',
+              bgcolor: alpha(theme.palette.background.paper, 0.5),
+              outline: 'none',
+              '&:focus-visible': {
+                outline: `2px solid ${theme.palette.primary.main}`,
+                outlineOffset: '2px',
               },
-            }}
+            })}
           >
-            {/* Insertion zones */}
-            {dragState.isDragging &&
-              insertionZones.map((zone) => (
-                <InsertionZone
-                  key={zone.id}
-                  zone={zone}
-                  isActive={
-                    dragState.hoveredInsertionIndex === zone.insertIndex &&
-                    dragState.hoveredZoneSide === zone.side
+            {/* Scroll Container */}
+            <Box
+              sx={{
+                position: 'relative',
+                height: '100%',
+                width: '99%',
+                overflowY: 'auto',
+
+                p: config.containerPadding / 2 + 'px',
+                mr: 0.25,
+
+                // For some reason the Augmented Border flashes when there is overflow
+                '&::-webkit-scrollbar:horizontal': {
+                  display: 'none',
+                },
+              }}
+            >
+              {/* Insertion zones */}
+              {dragState.isDragging &&
+                insertionZones.map((zone) => (
+                  <InsertionZone
+                    key={zone.id}
+                    zone={zone}
+                    isActive={
+                      dragState.hoveredInsertionIndex === zone.insertIndex &&
+                      dragState.hoveredZoneSide === zone.side
+                    }
+                    onDrop={handleInsertionDrop}
+                    onHover={handleInsertionZoneHover}
+                  />
+                ))}
+
+              {/* Tiles — only one tab stop (roving); order follows tileOrder */}
+              {placedTiles.map((tile) => (
+                <TileComponent
+                  key={tile.id}
+                  tile={tile}
+                  tileConfig={config}
+                  onDragStart={handleDragStart}
+                  onDragEnd={handleDragEnd}
+                  isDragging={
+                    dragState.isDragging &&
+                    dragState.draggedTile?.id === tile.id
                   }
-                  onDrop={handleInsertionDrop}
-                  onHover={handleInsertionZoneHover}
+                  isBeingReordered={
+                    dragState.isDragging &&
+                    dragState.draggedTile?.id !== tile.id
+                  }
+                  isSelected={selectedTileId === tile.id}
+                  onSelectOrOpen={handleTileSelectOrOpen}
+                  compositeProps={getItemProps(tile.id, {
+                    selected: selectedTileId === tile.id,
+                    label: tile.fileData.name,
+                  })}
                 />
               ))}
-
-            {/* Tiles */}
-            {placedTiles.map((tile) => (
-              <TileComponent
-                key={tile.id}
-                tile={tile}
-                tileConfig={config}
-                onDragStart={handleDragStart}
-                onDragEnd={handleDragEnd}
-                isDragging={
-                  dragState.isDragging && dragState.draggedTile?.id === tile.id
-                }
-                isBeingReordered={
-                  dragState.isDragging && dragState.draggedTile?.id !== tile.id
-                }
+              <Box
+                className="TileGrid--bottom-padding-spacer"
+                sx={{
+                  position: 'absolute',
+                  height: config.containerPadding,
+                  width: '100%',
+                  top: placedTiles.reduce(
+                    (prev, curr) => Math.max(prev, curr.y + curr.height),
+                    0
+                  ),
+                }}
               />
-            ))}
-            <Box
-              // Add empty padding after the last tile's end to increase natural container size
-              className="TileGrid--bottom-padding-spacer"
-              sx={{
-                position: 'absolute',
-                height: config.containerPadding,
-                width: '100%',
-                top: placedTiles.reduce(
-                  (prev, curr) => Math.max(prev, curr.y + curr.height),
-                  0
-                ),
-              }}
-            />
+            </Box>
           </Box>
 
-          {/* Color Mode Switcher */}
+          {/* Chrome after composite in DOM → Tab leaves tiles, then hits these */}
           {!isMd && (
             <>
-              {/* Tile Placement Controls */}
               <Box
                 className="TileGrid--control-btns"
                 sx={{
@@ -289,45 +419,23 @@ export const TileGrid = ({
                   bottom: '5px',
                   left: `calc( ((25% - ${config.containerPadding}px) + ${
                     config.containerPadding * 2
-                  }px) / 2 )`, // matches/compliments the spacing of the augmented bottom border to center in the left divot
+                  }px) / 2 )`,
                   transform: 'translateX(-50%)',
+                  zIndex: 1,
                 }}
               >
-                <Tooltip title="Shuffle Tiles">
-                  <IconButton
-                    color="secondary"
-                    onClick={shuffleTiles}
-                    data-augmented-ui="tr-clip"
-                    sx={{
-                      '--aug-tr': '0.75rem',
-                    }}
-                  >
-                    <Shuffle />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title="Reset Tiles">
-                  <IconButton
-                    color="secondary"
-                    onClick={resetTiles}
-                    data-augmented-ui="tr-clip"
-                    sx={{
-                      '--aug-tr': '0.75rem',
-                    }}
-                  >
-                    <RestartAlt />
-                  </IconButton>
-                </Tooltip>
+                {placementControls}
               </Box>
 
               <Box
                 className="TileGrid--color-mode-switcher-wrapper"
                 sx={{
-                  zIndex: 0,
+                  zIndex: 1,
                   position: 'absolute',
                   bottom: '5px',
                   right: `calc( ((25% - ${config.containerPadding}px) + ${
                     config.containerPadding * 2
-                  }px) / 2 )`, // matches/compliments the spacing of the augmented bottom border to center in the right divot
+                  }px) / 2 )`,
                   transform: 'translate(50%, 0%)',
                 }}
               >
@@ -371,29 +479,9 @@ export const TileGrid = ({
               }}
               columns={3}
             >
-              {/* Tile Placement Controls */}
               <Grid size={{ xs: 1 }}>
                 <Box className="TileGrid--control-btns">
-                  <IconButton
-                    color="secondary"
-                    onClick={shuffleTiles}
-                    data-augmented-ui="tr-clip"
-                    sx={{
-                      '--aug-tr': '0.75rem',
-                    }}
-                  >
-                    <Shuffle />
-                  </IconButton>
-                  <IconButton
-                    color="secondary"
-                    onClick={resetTiles}
-                    data-augmented-ui="tr-clip"
-                    sx={{
-                      '--aug-tr': '0.75rem',
-                    }}
-                  >
-                    <RestartAlt />
-                  </IconButton>
+                  {placementControls}
                 </Box>
               </Grid>
 

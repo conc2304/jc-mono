@@ -4,12 +4,6 @@
   "include": [],
   "references": [
     {
-      "path": "../of-control-protocol"
-    },
-    {
-      "path": "../of-control-client"
-    },
-    {
       "path": "../projection-warp"
     },
     {

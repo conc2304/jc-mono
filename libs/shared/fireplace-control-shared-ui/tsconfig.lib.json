@@ -11,9 +11,5 @@
   },
   "exclude": ["src/test-setup.ts", "**/*.spec.ts", "**/*.test.ts"],
   "include": ["**/*.ts", "**/*.tsx"],
-  "references": [
-    {
-      "path": "../of-control-protocol/tsconfig.lib.json"
-    }
-  ]
+  "references": []
 }

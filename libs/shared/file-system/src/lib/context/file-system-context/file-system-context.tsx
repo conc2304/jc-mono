@@ -18,6 +18,7 @@ export const FileSystemContext = createContext<{
   sortBy: SortBy;
   sortOrder: SortOrder;
   navigateToPath: (path: string) => void;
+  navigateToParent?: () => void;
   selectItem: (id: string, multi?: boolean) => void;
   setViewMode: (mode: ViewMode) => void;
   setSorting: (sortBy: SortBy, order: SortOrder) => void;

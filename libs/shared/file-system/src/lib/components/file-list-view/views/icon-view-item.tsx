@@ -11,18 +11,39 @@ export const IconViewItem = ({
   item,
   handlers,
   viewConfig,
+  getItemProps,
 }: FileListItemProps) => {
   const context = useContext(FileSystemContext);
+  const isSelected = !!context?.selectedItems.includes(item.id);
+  const compositeProps = getItemProps?.(item.id, {
+    selected: isSelected,
+    label: item.name,
+  });
 
-  const fileSystemItem = useFileSystemItem(item, handlers, viewConfig);
+  const fileSystemItem = useFileSystemItem(
+    item,
+    handlers,
+    viewConfig,
+    compositeProps
+  );
 
   return (
     <Grid>
-      <Box {...fileSystemItem.itemProps} style={fileSystemItem.mergeStyles({})}>
+      <Box
+        {...fileSystemItem.itemProps}
+        style={fileSystemItem.mergeStyles({})}
+        sx={(theme) => ({
+          borderRadius: 1,
+          '&:focus-visible': {
+            outline: `2px solid ${theme.palette.primary.main}`,
+            outlineOffset: '2px',
+          },
+        })}
+      >
         <FileSystemIcon
           name={item.name}
           icon={item.icon}
-          isActive={!!context?.selectedItems.includes(item.id)}
+          isActive={isSelected}
           tagContent={
             item.metadata.favorite && (
               <Star

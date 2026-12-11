@@ -39,5 +39,6 @@
     "hexangle",
     "Jawa",
     "lightform"
-  ]
+  ],
+  "git.ignoreLimitWarning": true
 }

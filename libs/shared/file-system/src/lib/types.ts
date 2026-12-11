@@ -6,6 +6,14 @@ import { BaseImageData } from '@jc/ui-components';
 
 import { TileContentProps } from './components';
 
+import type { WindowPendingFocus } from './types/window-focus';
+
+export type {
+  WindowFocusPolicy,
+  WindowPendingFocus,
+  ReplaceWindowContentOptions,
+} from './types/window-focus';
+
 export interface BaseFileSystemItem {
   id: string;
   name: string;
@@ -119,6 +127,9 @@ export interface WindowMetaData {
     | 'minimizing'
     | 'maximizing'
     | 'docking';
+
+  /** One-shot focus request after content replacement; cleared after apply. */
+  pendingFocus?: WindowPendingFocus | null;
 }
 
 export interface QuickAccessItem {

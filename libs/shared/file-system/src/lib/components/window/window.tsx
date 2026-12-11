@@ -16,6 +16,7 @@ import {
 } from './resize-handle';
 import { getCursorForDirection, getResizeDimensions } from './utils';
 import { useWindowManager } from '../../context';
+import { useWindowFocus } from '../../hooks/use-window-focus';
 import { WindowMetaData } from '../../types';
 import { WindowTitleBar } from '../window-title-bar';
 
@@ -58,6 +59,7 @@ export const Window = React.memo(
     resizable = true,
     animationState = 'normal',
     docked = null,
+    pendingFocus = null,
   }: WindowProps) => {
     const {
       updateWindow,
@@ -67,6 +69,7 @@ export const Window = React.memo(
       draggedWindow,
       handleWindowMouseDown,
       windowAnimationType,
+      clearWindowPendingFocus,
     } = useWindowManager();
 
     const theme = useTheme();
@@ -89,6 +92,20 @@ export const Window = React.memo(
     const shouldDisableInteraction =
       animationState === 'closing' || isAnimating;
     const isDragging = draggedWindow === id;
+
+    const handlePendingFocusHandled = useCallback(() => {
+      clearWindowPendingFocus(id);
+    }, [clearWindowPendingFocus, id]);
+
+    const { onFocusCapture, onKeyDown: onWindowKeyDown } = useWindowFocus({
+      windowId: id,
+      windowRef,
+      isActive,
+      animationState,
+      minimized,
+      pendingFocus,
+      onPendingFocusHandled: handlePendingFocusHandled,
+    });
 
     // Handle screen resize for maximized windows
     useEffect(() => {
@@ -421,6 +438,7 @@ export const Window = React.memo(
           ref={windowRef}
           className="Window--root"
           data-window-id={id}
+          data-window-active={isActive ? 'true' : 'false'}
           sx={(theme) => ({
             position: 'absolute',
             background: 'transparent',
@@ -443,6 +461,8 @@ export const Window = React.memo(
             zIndex: zIndex,
           }}
           onClick={handleWindowClick}
+          onFocusCapture={onFocusCapture}
+          onKeyDown={onWindowKeyDown}
         >
           <WindowTitleBar
             title={title}
@@ -487,11 +507,24 @@ export const Window = React.memo(
             >
               <Box
                 className="Window--content"
+                tabIndex={-1}
                 sx={{
                   height: '100%',
                   pointerEvents: isDragging ? 'none' : 'auto',
                   overflow: 'hidden',
                   backdropFilter: 'blur(4px)',
+                  outline: 'none',
+                  '&:focus-visible': {
+                    outline: (theme) =>
+                      `2px solid ${theme.palette.primary.main}`,
+                    outlineOffset: '-2px',
+                  },
+                  // Muted selection when this window is inactive
+                  ...(!isActive && {
+                    '& [aria-selected="true"]': {
+                      opacity: 0.65,
+                    },
+                  }),
                 }}
               >
                 {(!minimized || animationState === 'minimizing') &&

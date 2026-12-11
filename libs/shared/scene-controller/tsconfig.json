@@ -4,15 +4,6 @@
   "include": [],
   "references": [
     {
-      "path": "../fireplace-control-shared-ui"
-    },
-    {
-      "path": "../of-control-protocol"
-    },
-    {
-      "path": "../of-control-client"
-    },
-    {
       "path": "./tsconfig.lib.json"
     }
   ],

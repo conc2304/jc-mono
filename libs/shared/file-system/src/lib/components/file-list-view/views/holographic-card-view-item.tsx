@@ -12,12 +12,28 @@ export const HolographicCardViewItem = ({
   item,
   handlers,
   viewConfig,
+  getItemProps,
 }: FileListItemProps) => {
   const context = useContext(FileSystemContext);
-  const fileSystemItem = useFileSystemItem(item, handlers, viewConfig);
-  const isSelected = context?.selectedItems.includes(item.id);
+  const isSelected = !!context?.selectedItems.includes(item.id);
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+
+  const compositeProps = getItemProps?.(item.id, {
+    selected: isSelected,
+    label: item.name,
+  });
+  const compositeRef = (
+    compositeProps as { ref?: (el: HTMLElement | null) => void } | undefined
+  )?.ref;
+
+  const fileSystemItem = useFileSystemItem(item, handlers, viewConfig, {
+    ...compositeProps,
+    ref: (el: HTMLElement | null) => {
+      cardRef.current = el as HTMLDivElement | null;
+      compositeRef?.(el);
+    },
+  });
 
   const { generateImageSources } = useMediaProvider().provider;
 
@@ -71,17 +87,20 @@ export const HolographicCardViewItem = ({
   return (
     <Box
       className="HoloCard--root"
-      ref={cardRef}
       {...fileSystemItem.itemProps}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      sx={{
+      sx={(theme) => ({
         ...fileSystemItem.mergeStyles({}),
         width: 300,
         height: 380,
         perspective: 1000,
         cursor: 'pointer',
-      }}
+        '&:focus-visible': {
+          outline: `2px solid ${theme.palette.primary.main}`,
+          outlineOffset: '2px',
+        },
+      })}
     >
       <Box
         ref={innerRef}

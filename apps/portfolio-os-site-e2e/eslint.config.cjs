@@ -1,5 +1,5 @@
 const playwright = require('eslint-plugin-playwright');
-const baseConfig = require('../../.eslintrc.json');
+const baseConfig = require('../../eslint.base.config.mjs').default;
 
 module.exports = [
   playwright.configs['flat/recommended'],

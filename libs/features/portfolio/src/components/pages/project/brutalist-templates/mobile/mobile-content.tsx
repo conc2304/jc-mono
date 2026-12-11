@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Box } from '@mui/material';
 
-import { ProjectData, ProjectContent } from '../../types';
-import { MobileTabContent } from './mobile-tab-content';
-import { MobileProjectDetails } from './mobile-project-details';
-import { MobileTechnologies } from './mobile-technologies';
 import { MediaGallery, simplePriorityVideoSort } from '@jc/ui-components';
+
+import { MobileProjectDetails } from './mobile-project-details';
+import { MobileTabContent } from './mobile-tab-content';
+import { MobileTechnologies } from './mobile-technologies';
+import { ProjectData, ProjectContent } from '../../types';
 import { MobileMenu } from '../navigation/mobile-menu';
 
 interface TabData {
@@ -40,12 +41,7 @@ export const MobileContent: React.FC<MobileContentProps> = ({
 
   return (
     <Box className="mobile-layout" sx={{ p: 2 }}>
-      <MediaGallery
-        images={data.media.screenshots}
-        videos={data.media.videos}
-        sortFunction={simplePriorityVideoSort}
-      />
-
+      {/* Tab order: section tabs → media → links */}
       <MobileTabContent
         activeTab={activeTab}
         content={data.content?.[activeTab as keyof ProjectContent]}
@@ -61,6 +57,12 @@ export const MobileContent: React.FC<MobileContentProps> = ({
         onTabChange={onTabChange}
         status={status}
         getStatusColor={getStatusColor}
+      />
+
+      <MediaGallery
+        images={data.media.screenshots}
+        videos={data.media.videos}
+        sortFunction={simplePriorityVideoSort}
       />
 
       <MobileProjectDetails data={data} />

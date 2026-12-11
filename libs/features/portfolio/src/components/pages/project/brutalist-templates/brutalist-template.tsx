@@ -1,18 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, styled } from '@mui/material';
 
-import ProjectData from '../types';
-import { MobileNavigation } from './navigation/mobile-navigation';
-import { DesktopNavigation } from './navigation/desktop-navigation';
-import { HeroSection } from './hero/hero-section';
-import { MobileContent } from './mobile/mobile-content';
-import { DesktopContent } from './desktop/desktop-content';
 import { NavigationContext } from '@jc/file-system';
 import {
   ImageRenderAttributes,
   MarkdownRenderer,
   useMediaProvider,
 } from '@jc/ui-components';
+
+import ProjectData from '../types';
+import { DesktopContent } from './desktop/desktop-content';
+import { HeroSection } from './hero/hero-section';
+import { MobileContent } from './mobile/mobile-content';
+import { DesktopNavigation } from './navigation/desktop-navigation';
+import { MobileNavigation } from './navigation/mobile-navigation';
 
 const ResponsiveContainer = styled(Box)(({ theme }) => ({
   height: '100%',
@@ -22,6 +23,8 @@ const ResponsiveContainer = styled(Box)(({ theme }) => ({
   overflow: 'auto',
   paddingBottom: '8rem',
   containerType: 'inline-size',
+  display: 'flex',
+  flexDirection: 'column',
   '& .mobile-layout': {
     display: 'block',
     '@container (min-width: 769px)': {
@@ -33,6 +36,13 @@ const ResponsiveContainer = styled(Box)(({ theme }) => ({
     '@container (min-width: 769px)': {
       display: 'block',
     },
+  },
+  // Sticky nav stays visually on top; DOM order puts it after content for Tab
+  '& .project-navigator': {
+    order: -1,
+    position: 'sticky',
+    top: 0,
+    zIndex: theme.zIndex.appBar,
   },
 }));
 
@@ -112,21 +122,27 @@ export const BrutalistTemplate: React.FC<
 
   return (
     <ResponsiveContainer ref={containerRef}>
-      <MobileNavigation
-        hasNavigation={hasNavigation}
-        onNext={onNext}
-        onPrevious={onPrevious}
-        navigationInfo={navigationInfo}
-      />
+      {/* Polite announcement when browsing projects with preserved nav focus */}
+      <Box
+        component="div"
+        aria-live="polite"
+        aria-atomic="true"
+        sx={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          padding: 0,
+          margin: -1,
+          overflow: 'hidden',
+          clip: 'rect(0, 0, 0, 0)',
+          whiteSpace: 'nowrap',
+          border: 0,
+        }}
+      >
+        {projectData.projectName}
+      </Box>
 
-      <DesktopNavigation
-        title={projectData.projectName}
-        onNext={onNext}
-        onPrevious={onPrevious}
-        onSelectItem={onSelectItem}
-        navigationInfo={navigationInfo}
-      />
-
+      {/* Shared title = preferred focus on open; then tabs → media → links */}
       <HeroSection
         heroImage={heroImageData}
         heroSkeletonSrc={projectData.media.hero.relativePath}
@@ -151,6 +167,22 @@ export const BrutalistTemplate: React.FC<
         onTabChange={handleTabChange}
         tabs={tabsData}
         renderContent={renderContent}
+      />
+
+      {/* Last in Tab order; visually first via .project-navigator order */}
+      <MobileNavigation
+        hasNavigation={hasNavigation}
+        onNext={onNext}
+        onPrevious={onPrevious}
+        navigationInfo={navigationInfo}
+      />
+
+      <DesktopNavigation
+        title={projectData.projectName}
+        onNext={onNext}
+        onPrevious={onPrevious}
+        onSelectItem={onSelectItem}
+        navigationInfo={navigationInfo}
       />
     </ResponsiveContainer>
   );

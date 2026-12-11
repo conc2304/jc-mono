@@ -77,6 +77,12 @@ export const ViewControls = () => {
         anchorEl={sortMenuAnchor}
         open={Boolean(sortMenuAnchor)}
         onClose={() => setSortMenuAnchor(null)}
+        onKeyDown={(e) => {
+          // Consume Escape so the window hierarchy does not close the window
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+          }
+        }}
       >
         {(['name', 'date', 'size', 'type'] as SortBy[]).map((sortBy) => (
           <MenuItem

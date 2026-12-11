@@ -17,15 +17,19 @@ import {
 } from '@mui/material';
 import { Star } from '@mui/icons-material';
 import { Folder } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-import { AugmentedButton } from '@jc/ui-components';
 import { getContextualImage } from '@jc/utils';
 
 import { PlacedTile, ResponsiveBreakpointConfig, Tile } from './types';
 import { useWindowActions } from '../../context';
 import { TileRenderer } from '../../types';
-import { DefaultTileContent, IconContainer, TileContainer } from '../live-tile';
-import { useNavigate } from 'react-router-dom';
+import {
+  DefaultTileContent,
+  IconContainer,
+  TileContainer,
+  TileFocusTarget,
+} from '../live-tile';
 
 const textureImages = [
   'scratched-glass.jpg',
@@ -37,7 +41,6 @@ const textureImages = [
 
 const getRandomImgFn = () => Math.floor(Math.random() * textureImages.length);
 
-// Image preloading utility
 const preloadImages = (imageUrls: string[]) => {
   imageUrls.forEach((url) => {
     if (url) {
@@ -47,7 +50,6 @@ const preloadImages = (imageUrls: string[]) => {
   });
 };
 
-// Extract image URLs from tile data
 const extractImageUrls = (tileData: any[], maxPreviews: number): string[] => {
   if (!tileData) return [];
 
@@ -65,6 +67,9 @@ interface TileComponentProps {
   isDragging: boolean;
   isBeingReordered: boolean;
   maxPreviews?: number;
+  isSelected?: boolean;
+  onSelectOrOpen?: (id: string) => void;
+  compositeProps?: Record<string, unknown>;
 }
 
 export const TileComponent = memo(
@@ -76,13 +81,15 @@ export const TileComponent = memo(
     isDragging,
     isBeingReordered,
     maxPreviews = 4,
+    isSelected = false,
+    onSelectOrOpen,
+    compositeProps,
   }: TileComponentProps) => {
     const theme = useTheme();
     const navigate = useNavigate();
     const { openWindow } = useWindowActions();
 
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [imagesPreloaded, setImagesPreloaded] = useState(false);
 
     const DefaultTileRenderer: TileRenderer = {
       component: DefaultTileContent,
@@ -108,12 +115,10 @@ export const TileComponent = memo(
       type,
     } = tile.fileData;
 
-    // Use provided renderer or fallback to default
     const renderer = tileRenderer || DefaultTileRenderer;
     const config = renderer.config;
     const ContentComponent = renderer.component;
 
-    // Memoize texture background image
     const tileBackgroundImg = useMemo(
       () => textureImages[getRandomImgFn()],
       []
@@ -125,7 +130,6 @@ export const TileComponent = memo(
       [tileBackgroundImg]
     );
 
-    // Memoize tile color
     const tileColor = useMemo(
       () =>
         theme.palette?.[config.color as PaletteOptionName]?.main ||
@@ -133,22 +137,18 @@ export const TileComponent = memo(
       [theme.palette, config.color]
     );
 
-    // Preload images when component mounts
     useEffect(() => {
       if (config.showLiveContent && tileData) {
         const imageUrls = extractImageUrls(tileData, maxPreviews);
         if (imageUrls.length > 0) {
           preloadImages(imageUrls);
-          setImagesPreloaded(true);
         }
       }
-    }, [tileData, config.showLiveContent]);
+    }, [tileData, config.showLiveContent, maxPreviews]);
 
-    // Set up rotation for live content
     useEffect(() => {
       if (config.showLiveContent && ((children?.length || 0) > 1 || tileData)) {
         const interval = setInterval(() => {
-          // Only cycle through the first X projects
           const maxIndex = Math.min(
             children?.length || maxPreviews,
             maxPreviews
@@ -175,23 +175,40 @@ export const TileComponent = memo(
       [tile, onDragStart]
     );
 
-    const handleDragEnd = useCallback(
-      (e: React.DragEvent<HTMLDivElement>): void => {
-        onDragEnd();
-      },
-      [onDragEnd]
-    );
+    const handleDragEnd = useCallback((): void => {
+      onDragEnd();
+    }, [onDragEnd]);
 
     const handleOpenWindow = useCallback(() => {
       if (type === 'link' && metadata.customProperties?.linkUrl) {
-        // TODO handle file system items that link to pages with react router
         navigate(metadata.customProperties?.linkUrl);
       } else {
         openWindow(id);
       }
-    }, [openWindow, id]);
+    }, [openWindow, id, type, metadata, navigate]);
 
-    // Memoize style objects
+    const handleTileActivate = useCallback(() => {
+      if (onSelectOrOpen) {
+        onSelectOrOpen(id);
+        return;
+      }
+      handleOpenWindow();
+    }, [onSelectOrOpen, id, handleOpenWindow]);
+
+    const {
+      ref: compositeRef,
+      onKeyDown: compositeKeyDown,
+      onFocus: compositeFocus,
+      ...restComposite
+    } = (compositeProps ?? {}) as {
+      ref?: (el: HTMLElement | null) => void;
+      onKeyDown?: (e: React.KeyboardEvent) => void;
+      onFocus?: (e: React.FocusEvent) => void;
+    };
+
+    const isKeyboardFocused =
+      (restComposite as { 'data-focused'?: string })['data-focused'] === 'true';
+
     const containerStyle = useMemo(
       () => ({
         left: tile.x,
@@ -201,6 +218,11 @@ export const TileComponent = memo(
         padding: tileConfig.tilePadding,
         boxShadow: isDragging
           ? '0 8px 32px rgba(0,0,0,0.3)'
+          : isSelected
+          ? `0 0 0 2px ${alpha(
+              theme.palette.primary.main,
+              0.85
+            )}, 0 2px 8px rgba(0,0,0,0.1)`
           : '0 2px 8px rgba(0,0,0,0.1)',
         transform: isBeingReordered ? 'scale(0.95)' : 'scale(1)',
       }),
@@ -212,6 +234,8 @@ export const TileComponent = memo(
         tileConfig.tilePadding,
         isDragging,
         isBeingReordered,
+        isSelected,
+        theme.palette.primary.main,
       ]
     );
 
@@ -225,7 +249,16 @@ export const TileComponent = memo(
         tileColor={tileColor}
         size={config.size}
         data-augmented-ui="t-clip border tl-clip tr-clip bl-clip br-clip"
+        data-selected={isSelected ? 'true' : 'false'}
+        data-keyboard-focused={isKeyboardFocused ? 'true' : 'false'}
         style={containerStyle}
+        sx={{
+          // Selection is quieter than keyboard focus; focus ring lives on TileFocusTarget
+          ...(isSelected && {
+            '--aug-border-all': '2px',
+            '--aug-border-bg': theme.palette.primary.main,
+          }),
+        }}
       >
         <Box
           sx={{
@@ -239,6 +272,7 @@ export const TileComponent = memo(
             backgroundSize: 'cover',
             mixBlendMode: 'screen',
             opacity: 0.2,
+            pointerEvents: 'none',
           }}
         />
 
@@ -250,13 +284,18 @@ export const TileComponent = memo(
             position: 'relative',
           }}
         >
-          <Box
-            sx={{
-              position: 'relative',
-              zIndex: 10,
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
+          {/* Dedicated activate / keyboard surface — not the drag shell */}
+          <TileFocusTarget
+            className="TileComponent--focus-target"
+            {...restComposite}
+            ref={compositeRef}
+            onKeyDown={compositeKeyDown}
+            onFocus={compositeFocus}
+            onClick={(e: React.MouseEvent) => {
+              if ((e.target as HTMLElement).closest('[data-tile-chrome]')) {
+                return;
+              }
+              handleTileActivate();
             }}
           >
             {/* Header */}
@@ -311,21 +350,18 @@ export const TileComponent = memo(
               )}
             </Box>
 
-            {/* Dynamic Content Area */}
-            <AugmentedButton
+            <Box
               className="TileComponent--content-area"
-              onClick={handleOpenWindow}
               sx={{
                 display: 'flex',
                 flexDirection: 'column',
                 flex: 1,
-                cursor: 'pointer',
-                pointerEvents: 'initial',
-                p: 0,
+                minHeight: 0,
+                border: '1px solid',
+                borderColor: alpha(theme.palette.info.main, 0.5),
+                borderRadius: 1,
+                overflow: 'hidden',
               }}
-              fullWidth
-              variant="outlined"
-              color="info"
             >
               <ContentComponent
                 name={name}
@@ -341,7 +377,7 @@ export const TileComponent = memo(
                 totalItems={children?.length || 0}
                 {...(renderer.props || {})}
               />
-            </AugmentedButton>
+            </Box>
 
             {/* Footer */}
             <Box
@@ -367,7 +403,14 @@ export const TileComponent = memo(
                     {children.slice(0, maxPreviews).map((_, index) => (
                       <Box
                         key={index}
-                        onClick={() => setCurrentIndex(index)}
+                        data-tile-chrome
+                        role="button"
+                        tabIndex={-1}
+                        aria-label={`Preview ${index + 1}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCurrentIndex(index);
+                        }}
                         sx={{
                           width: 8,
                           height: 8,
@@ -384,9 +427,11 @@ export const TileComponent = memo(
                 )}
               </Box>
             </Box>
-          </Box>
+          </TileFocusTarget>
         </Box>
       </TileContainer>
     );
   }
 );
+
+TileComponent.displayName = 'TileComponent';

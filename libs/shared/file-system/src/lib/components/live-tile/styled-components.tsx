@@ -49,13 +49,42 @@ export const TileContainer = styled(Box, {
           boxShadow: `0 12px 32px ${alpha(theme.palette.common.black, 0.2)}`,
         }
       : {},
-
-    '&:focus-visible': {
-      outline: `2px solid ${theme.palette.primary.main}`,
-      outlineOffset: '2px',
-    },
   };
 });
+
+/**
+ * Single keyboard / activate surface for a desktop tile.
+ * Drag stays on TileContainer; focus + Enter/Space/select-or-open live here.
+ */
+export const TileFocusTarget = styled(Box)(({ theme }) => ({
+  position: 'relative',
+  zIndex: 10,
+  height: '100%',
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  cursor: 'pointer',
+  borderRadius: theme.spacing(0.5),
+  outline: 'none',
+  WebkitTapHighlightColor: 'transparent',
+
+  '&:focus': {
+    outline: 'none',
+  },
+
+  // High-contrast keyboard focus — readable on translucent / textured tiles
+  '&:focus-visible': {
+    outline: `3px solid ${theme.palette.common.white}`,
+    outlineOffset: '3px',
+    boxShadow: `
+      0 0 0 6px ${theme.palette.primary.main},
+      0 0 0 9px ${alpha(theme.palette.common.white, 0.95)},
+      0 0 28px ${alpha(theme.palette.primary.main, 0.75)}
+    `,
+    backgroundColor: alpha(theme.palette.common.white, 0.12),
+    zIndex: 30,
+  },
+}));
 
 export const IconContainer = styled(Box, {
   shouldForwardProp: (prop) => prop !== 'isLarge',

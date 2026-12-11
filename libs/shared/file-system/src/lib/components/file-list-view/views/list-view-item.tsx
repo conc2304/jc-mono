@@ -20,13 +20,24 @@ export const ListViewItem = ({
   item,
   handlers,
   viewConfig,
+  getItemProps,
 }: FileListItemProps) => {
   const context = useContext(FileSystemContext);
   const theme = useTheme();
   const isLg = useMediaQuery(theme.breakpoints.up('sm'));
 
-  const fileSystemItem = useFileSystemItem(item, handlers, viewConfig);
-  const isSelected = context?.selectedItems.includes(item.id);
+  const isSelected = !!context?.selectedItems.includes(item.id);
+  const compositeProps = getItemProps?.(item.id, {
+    selected: isSelected,
+    label: item.name,
+  });
+
+  const fileSystemItem = useFileSystemItem(
+    item,
+    handlers,
+    viewConfig,
+    compositeProps
+  );
 
   const selectedBg = ensureContrast(
     theme.palette.text.primary,
@@ -66,6 +77,10 @@ export const ListViewItem = ({
         '&:hover': {
           borderColor: !isSelected ? 'secondary.main' : 'primary.main',
           transition: 'border-color 0s ease-in',
+        },
+        '&:focus-visible': {
+          outline: `2px solid ${theme.palette.primary.main}`,
+          outlineOffset: '-2px',
         },
       })}
       style={fileSystemItem.mergeStyles({})}

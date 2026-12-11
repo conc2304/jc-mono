@@ -7,9 +7,11 @@ export const HolographicCardView = ({
   items,
   handlers,
   viewConfig,
+  getItemProps,
 }: FileListViewProps) => {
   return (
     <Box
+      role="presentation"
       sx={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
@@ -24,6 +26,7 @@ export const HolographicCardView = ({
           item={item}
           handlers={handlers}
           viewConfig={viewConfig}
+          getItemProps={getItemProps}
         />
       ))}
     </Box>

@@ -1,7 +1,9 @@
 import React from 'react';
 import { Box, Tabs, Tab, Typography, useTheme } from '@mui/material';
-import { ProjectData, ProjectContent } from '../../types';
+
 import { MediaGallery, simplePriorityVideoSort } from '@jc/ui-components';
+
+import { ProjectData, ProjectContent } from '../../types';
 
 interface TabData {
   key: string;
@@ -53,6 +55,21 @@ export const DesktopMainContent: React.FC<DesktopMainContentProps> = ({
         ))}
       </Tabs>
 
+      {/* Gallery immediately after tabs so Tab order is tabs → media → body/links */}
+      {((projectData?.media?.screenshots &&
+        projectData?.media?.screenshots?.length > 0) ||
+        (projectData?.media?.videos &&
+          projectData?.media?.videos.length > 0)) && (
+        <Box sx={{ mb: 8 }}>
+          <MediaGallery
+            images={projectData?.media?.screenshots}
+            videos={projectData?.media?.videos}
+            onMediaClick={onMediaClick}
+            sortFunction={simplePriorityVideoSort}
+          />
+        </Box>
+      )}
+
       {/* Tab Content */}
       <Box sx={{ mb: 8 }}>
         {projectData.content?.[activeTab as keyof ProjectContent] && (
@@ -74,19 +91,6 @@ export const DesktopMainContent: React.FC<DesktopMainContentProps> = ({
           </Box>
         )}
       </Box>
-
-      {/* Gallery Component */}
-      {((projectData?.media?.screenshots &&
-        projectData?.media?.screenshots?.length > 0) ||
-        (projectData?.media?.videos &&
-          projectData?.media?.videos.length > 0)) && (
-        <MediaGallery
-          images={projectData?.media?.screenshots}
-          videos={projectData?.media?.videos}
-          onMediaClick={onMediaClick}
-          sortFunction={simplePriorityVideoSort}
-        />
-      )}
     </Box>
   );
 };

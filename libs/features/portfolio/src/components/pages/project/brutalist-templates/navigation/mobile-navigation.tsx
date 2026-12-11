@@ -8,6 +8,7 @@ import {
   Box,
 } from '@mui/material';
 import { ArrowLeft, ArrowRight } from '@mui/icons-material';
+
 import { NavigationContext } from '@jc/file-system';
 
 interface MobileNavigationProps {
@@ -23,7 +24,7 @@ export const MobileNavigation: React.FC<
   return (
     <AppBar
       position="sticky"
-      className="mobile-layout"
+      className="mobile-layout project-navigator"
       sx={{
         backgroundColor: alpha(theme.palette.secondary.main, 0.8),
         backdropFilter: 'blur(8px)',
@@ -35,6 +36,8 @@ export const MobileNavigation: React.FC<
           <Box>
             <Button
               startIcon={<ArrowLeft />}
+              aria-label="Previous project"
+              data-window-focus-key="project-nav-prev"
               sx={{
                 color: onPrevious
                   ? theme.palette.secondary.contrastText
@@ -51,6 +54,8 @@ export const MobileNavigation: React.FC<
 
             <Button
               endIcon={<ArrowRight />}
+              aria-label="Next project"
+              data-window-focus-key="project-nav-next"
               sx={{
                 color: onNext
                   ? theme.palette.secondary.contrastText

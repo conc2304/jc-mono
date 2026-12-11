@@ -13,12 +13,6 @@
   "include": ["**/*.ts", "**/*.tsx"],
   "references": [
     {
-      "path": "../of-control-protocol/tsconfig.lib.json"
-    },
-    {
-      "path": "../of-control-client/tsconfig.lib.json"
-    },
-    {
       "path": "../projection-warp/tsconfig.lib.json"
     }
   ]

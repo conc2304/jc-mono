@@ -11,24 +11,23 @@ import { ScrollAwareClickConfig, useScrollAwareClick } from '@jc/ui-components';
 import { FileSystemContext } from '../../context';
 import { BaseFileSystemItem } from '../../types';
 
+export type FileSystemItemHandlers = {
+  onItemClick: (item: BaseFileSystemItem, e: React.MouseEvent) => void;
+  onItemActivate?: (item: BaseFileSystemItem) => void;
+  onDragStart?: (item: BaseFileSystemItem) => void;
+  onDragOver?: (item: BaseFileSystemItem, e: React.DragEvent) => void;
+  onDrop?: (item: BaseFileSystemItem, e: React.DragEvent) => void;
+};
+
 export const useFileSystemItem = (
   item: BaseFileSystemItem,
-  handlers: {
-    onItemClick: (item: BaseFileSystemItem, e: React.MouseEvent) => void;
-    onItemDoubleClick: (
-      item: BaseFileSystemItem,
-      e: React.MouseEvent | React.TouchEvent
-    ) => void;
-    onDragStart?: (item: BaseFileSystemItem) => void;
-    onDragOver?: (item: BaseFileSystemItem, e: React.DragEvent) => void;
-    onDrop?: (item: BaseFileSystemItem, e: React.DragEvent) => void;
-  },
-  viewConfig?: Partial<ScrollAwareClickConfig>
+  handlers: FileSystemItemHandlers,
+  viewConfig?: Partial<ScrollAwareClickConfig>,
+  compositeProps?: Record<string, unknown>
 ) => {
   const context = useContext(FileSystemContext);
   const [clickTimeout, setClickTimeout] = useState<NodeJS.Timeout | null>(null);
 
-  // Default config with context overrides
   const config = useMemo(
     () => ({
       threshold: 10,
@@ -43,7 +42,6 @@ export const useFileSystemItem = (
 
   const scrollAware = useScrollAwareClick<HTMLElement>(
     (e) => {
-      // Handle potential double-click delay
       if (config.doubleClickDelay > 0) {
         if (clickTimeout) {
           clearTimeout(clickTimeout);
@@ -66,41 +64,41 @@ export const useFileSystemItem = (
     }
   );
 
-  const handleDoubleClick = useCallback(
-    (e: React.MouseEvent) => {
-      // Clear single click timeout on double click
-      if (clickTimeout) {
-        clearTimeout(clickTimeout);
-        setClickTimeout(null);
-      }
-      handlers.onItemDoubleClick(item, e);
-    },
-    [clickTimeout, item, handlers]
-  );
-
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent) => {
-      // Only trigger double-click behavior if we haven't moved (scrolled)
       if (!scrollAware.state.moved) {
-        handlers.onItemDoubleClick(item, e);
+        // Mirror select-or-open via a synthetic click path
+        handlers.onItemClick(item, e as unknown as React.MouseEvent);
       }
     },
     [scrollAware.state.moved, item, handlers]
   );
 
-  // Return props that can be spread onto any element
+  const {
+    ref: compositeRef,
+    onKeyDown: compositeKeyDown,
+    onFocus: compositeFocus,
+    ...restComposite
+  } = (compositeProps ?? {}) as {
+    ref?: (el: HTMLElement | null) => void;
+    onKeyDown?: (e: React.KeyboardEvent) => void;
+    onFocus?: (e: React.FocusEvent) => void;
+  };
+
   return {
     itemProps: {
       ...scrollAware.props,
-      onDoubleClick: handleDoubleClick,
       onTouchEnd: handleTouchEnd,
-      // Merge drag handlers if provided
       ...(handlers.onDragStart && {
         draggable: true,
         onDragStart: () => handlers.onDragStart!(item),
         onDragOver: (e: React.DragEvent) => handlers.onDragOver?.(item, e),
         onDrop: (e: React.DragEvent) => handlers.onDrop?.(item, e),
       }),
+      ...restComposite,
+      ref: compositeRef,
+      onKeyDown: compositeKeyDown,
+      onFocus: compositeFocus,
     },
     scrollState: scrollAware.state,
     mergeStyles: (additionalStyles: CSSProperties = {}) => ({

@@ -1,9 +1,10 @@
-import { AugmentedButton } from '@jc/ui-components';
 // import { alpha } from '@mui/system';
-import { Property } from 'csstype';
-import { ButtonProps, Typography } from '@mui/material';
 import { useRef } from 'react';
+import { ButtonProps, Typography } from '@mui/material';
+import { Property } from 'csstype';
 import { useNavigate } from 'react-router-dom';
+
+import { AugmentedButton } from '@jc/ui-components';
 
 // const url = '/gifs/art-flow-bg.gif';
 // const urlStyle = `url("${url}") 50% 50% / 200% 200%;`;
@@ -23,6 +24,13 @@ export const EnterButton = ({ fontSize, ...buttonProps }: EnterButtonProps) => {
   const isLongPressRef = useRef(false);
   const timerThreshold = 500;
 
+  const clearPressTimer = () => {
+    if (pressTimerRef.current) {
+      clearTimeout(pressTimerRef.current);
+      pressTimerRef.current = null;
+    }
+  };
+
   const handlePressStart = () => {
     isLongPressRef.current = false;
     pressTimerRef.current = setTimeout(() => {
@@ -32,22 +40,21 @@ export const EnterButton = ({ fontSize, ...buttonProps }: EnterButtonProps) => {
   };
 
   const handlePressEnd = () => {
-    if (pressTimerRef.current) {
-      clearTimeout(pressTimerRef.current);
-      pressTimerRef.current = null;
-    }
-
-    if (!isLongPressRef.current) {
-      navigate('/home');
-    }
+    clearPressTimer();
   };
 
   const handlePressCancel = () => {
-    if (pressTimerRef.current) {
-      clearTimeout(pressTimerRef.current);
-      pressTimerRef.current = null;
-    }
+    clearPressTimer();
     isLongPressRef.current = false;
+  };
+
+  // Keyboard Enter/Space synthesize click (not mousedown/mouseup).
+  // Route primary navigation through click so both pointer and keyboard work.
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    buttonProps.onClick?.(e);
+    if (e.defaultPrevented) return;
+    if (isLongPressRef.current) return;
+    navigate('/home');
   };
 
   return (
@@ -64,13 +71,32 @@ export const EnterButton = ({ fontSize, ...buttonProps }: EnterButtonProps) => {
           '--aug-border-all': '2px',
         },
       }}
-      onMouseDown={handlePressStart}
-      onMouseUp={handlePressEnd}
-      onMouseLeave={handlePressCancel}
-      onTouchStart={handlePressStart}
-      onTouchEnd={handlePressEnd}
-      onTouchCancel={handlePressCancel}
       {...buttonProps}
+      onMouseDown={(e) => {
+        buttonProps.onMouseDown?.(e);
+        handlePressStart();
+      }}
+      onMouseUp={(e) => {
+        buttonProps.onMouseUp?.(e);
+        handlePressEnd();
+      }}
+      onMouseLeave={(e) => {
+        buttonProps.onMouseLeave?.(e);
+        handlePressCancel();
+      }}
+      onTouchStart={(e) => {
+        buttonProps.onTouchStart?.(e);
+        handlePressStart();
+      }}
+      onTouchEnd={(e) => {
+        buttonProps.onTouchEnd?.(e);
+        handlePressEnd();
+      }}
+      onTouchCancel={(e) => {
+        buttonProps.onTouchCancel?.(e);
+        handlePressCancel();
+      }}
+      onClick={handleClick}
     >
       <Typography
         variant="h1"

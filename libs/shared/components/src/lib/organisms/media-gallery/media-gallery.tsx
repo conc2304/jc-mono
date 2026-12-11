@@ -180,9 +180,15 @@ export const MediaGallery = ({
           cursor: 'pointer',
           transition: 'border-color 0.3s, transform 0.2s',
           position: 'relative',
+          outline: 'none',
           '&:hover': {
             borderColor: theme.palette.grey[500],
             transform: 'scale(1.05)',
+          },
+          '&:focus-visible': {
+            outline: `3px solid ${theme.palette.common.white}`,
+            outlineOffset: '3px',
+            boxShadow: `0 0 0 6px ${theme.palette.primary.main}`,
           },
         }}
       >
@@ -254,12 +260,27 @@ export const MediaGallery = ({
           key={`image-${index}`}
         >
           <Paper
+            component="button"
+            type="button"
+            aria-label={imageMedia.alt || imageMedia.caption || 'Open image'}
+            onClick={() => handleMediaClick(mediaItem)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleMediaClick(mediaItem);
+              }
+            }}
             sx={{
               overflow: 'hidden',
+              width: '100%',
+              p: 0,
+              font: 'inherit',
+              textAlign: 'left',
               backgroundColor: theme.palette.getInvertedMode('secondary'),
               border: `1px solid ${theme.palette.divider}`,
               cursor: 'pointer',
               transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+              outline: 'none',
               '&:hover': {
                 transform: 'translateY(-4px)',
                 boxShadow: theme.shadows[8],
@@ -267,8 +288,13 @@ export const MediaGallery = ({
                   transform: 'scale(1.05)',
                 },
               },
+              '&:focus-visible': {
+                outline: `3px solid ${theme.palette.common.white}`,
+                outlineOffset: '3px',
+                boxShadow: `0 0 0 6px ${theme.palette.primary.main}`,
+                zIndex: 1,
+              },
             }}
-            onClick={() => handleMediaClick(mediaItem)}
           >
             <Box
               sx={{
@@ -330,20 +356,40 @@ export const MediaGallery = ({
           className="MediaGallery-Video-desktop-root"
         >
           <Paper
+            component="button"
+            type="button"
+            aria-label={video.title || video.caption || 'Open video'}
+            onClick={() => handleMediaClick(mediaItem)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleMediaClick(mediaItem);
+              }
+            }}
             sx={{
               overflow: 'hidden',
+              width: '100%',
+              p: 0,
+              font: 'inherit',
+              textAlign: 'left',
               backgroundColor:
                 theme.palette.getInvertedMode?.('secondary') ||
                 theme.palette.grey[100],
               border: `1px solid ${theme.palette.divider}`,
               cursor: 'pointer',
               transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+              outline: 'none',
               '&:hover': {
                 transform: 'translateY(-2px)',
                 boxShadow: theme.shadows[8],
               },
+              '&:focus-visible': {
+                outline: `3px solid ${theme.palette.common.white}`,
+                outlineOffset: '3px',
+                boxShadow: `0 0 0 6px ${theme.palette.primary.main}`,
+                zIndex: 1,
+              },
             }}
-            onClick={() => handleMediaClick(mediaItem)}
           >
             <Box
               sx={{

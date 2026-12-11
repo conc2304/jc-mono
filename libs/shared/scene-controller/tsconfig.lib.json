@@ -9,15 +9,5 @@
   },
   "exclude": ["src/test-setup.ts", "**/*.spec.ts", "**/*.test.ts"],
   "include": ["**/*.ts", "**/*.tsx"],
-  "references": [
-    {
-      "path": "../fireplace-control-shared-ui/tsconfig.lib.json"
-    },
-    {
-      "path": "../of-control-protocol/tsconfig.lib.json"
-    },
-    {
-      "path": "../of-control-client/tsconfig.lib.json"
-    }
-  ]
+  "references": []
 }

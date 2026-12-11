@@ -1,8 +1,9 @@
 import React from 'react';
 import { Container, Grid } from '@mui/material';
-import { ProjectData } from '../../types';
-import { DesktopSidebar } from './desktop-sidebar';
+
 import { DesktopMainContent } from './desktop-main-content';
+import { DesktopSidebar } from './desktop-sidebar';
+import { ProjectData } from '../../types';
 
 interface TabData {
   key: string;
@@ -26,11 +27,9 @@ export const DesktopContent: React.FC<DesktopContentProps> = ({
 }) => {
   return (
     <Container maxWidth="xl" className="desktop-layout" sx={{ py: 4 }}>
+      {/* DOM/tab order: tabs + media, then links. Visual: sidebar left via order */}
       <Grid container spacing={4}>
-        <Grid size={{ xs: 12, lg: 3 }}>
-          <DesktopSidebar data={projectData} />
-        </Grid>
-        <Grid size={{ xs: 12, lg: 9 }}>
+        <Grid size={{ xs: 12, lg: 9 }} sx={{ order: { xs: 1, lg: 2 } }}>
           <DesktopMainContent
             projectData={projectData}
             activeTab={activeTab}
@@ -38,6 +37,9 @@ export const DesktopContent: React.FC<DesktopContentProps> = ({
             tabs={tabs}
             renderContent={renderContent}
           />
+        </Grid>
+        <Grid size={{ xs: 12, lg: 3 }} sx={{ order: { xs: 2, lg: 1 } }}>
+          <DesktopSidebar data={projectData} />
         </Grid>
       </Grid>
     </Container>

@@ -10,20 +10,31 @@ export const DetailsViewItem = ({
   item,
   handlers,
   viewConfig,
+  getItemProps,
 }: FileListItemProps) => {
   const context = useContext(FileSystemContext);
-  const fileSystemItem = useFileSystemItem(item, handlers, viewConfig);
-  const isSelected = context?.selectedItems.includes(item.id);
+  const isSelected = !!context?.selectedItems.includes(item.id);
+  const compositeProps = getItemProps?.(item.id, {
+    selected: isSelected,
+    label: item.name,
+  });
+
+  const fileSystemItem = useFileSystemItem(
+    item,
+    handlers,
+    viewConfig,
+    compositeProps
+  );
+
   return (
     <TableRow
       hover
       selected={isSelected}
       draggable
       {...fileSystemItem.itemProps}
-      sx={
-        (fileSystemItem.mergeStyles({
+      sx={{
+        ...fileSystemItem.mergeStyles({
           cursor: 'pointer',
-
           borderWidth: 0,
           borderTopWidth: '2px',
           borderBottomWidth: '2px',
@@ -31,15 +42,15 @@ export const DetailsViewItem = ({
           borderColor: isSelected ? 'primary.main' : 'transparent',
           transition: 'border-color 0.75s ease-out',
         }),
-        {
-          ...{
-            '&:hover': {
-              borderColor: 'secondary.main',
-              transition: 'border-color 0s ease-in',
-            },
-          },
-        })
-      }
+        '&:hover': {
+          borderColor: 'secondary.main',
+          transition: 'border-color 0s ease-in',
+        },
+        '&:focus-visible': {
+          outline: (theme) => `2px solid ${theme.palette.primary.main}`,
+          outlineOffset: '-2px',
+        },
+      }}
     >
       <TableCell>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

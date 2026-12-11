@@ -1,29 +1,41 @@
-import React, { useCallback, useContext, useMemo } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { Box } from '@mui/material';
 
 import { IconsView, ListView, DetailsView } from './views';
 import { HolographicCardView } from './views/holographic-card-view';
 import { FileSystemContext } from '../../context/file-system-context/file-system-context';
 import { useWindowActions } from '../../context/window-context/window-context';
+import {
+  estimateGridColumns,
+  useCompositeNavigation,
+} from '../../hooks/use-composite-navigation';
 import { BaseFileSystemItem } from '../../types';
+
+const FOCUS_VISIBLE_SX = {
+  '& [data-composite-item]:focus': {
+    outline: 'none',
+  },
+  '& [data-composite-item]:focus-visible': {
+    outline: (theme: { palette: { primary: { main: string } } }) =>
+      `2px solid ${theme.palette.primary.main}`,
+    outlineOffset: '2px',
+  },
+};
 
 export const FileListView = ({ items }: { items: BaseFileSystemItem[] }) => {
   const context = useContext(FileSystemContext);
   const { openWindow } = useWindowActions();
+  const [gridColumns, setGridColumns] = useState(3);
+  const collectionRef = React.useRef<HTMLDivElement>(null);
 
-  // Your existing handlers remain the same
-  const handleItemClick = useCallback(
-    (item: BaseFileSystemItem, event: React.MouseEvent) => {
-      event.preventDefault();
-      if (event.button === 2) return;
-      context?.selectItem(item.id, false); // TODO handle multi select
-    },
-    [context]
-  );
-
-  const handleItemDoubleClick = useCallback(
-    (item: BaseFileSystemItem, event: React.MouseEvent | React.TouchEvent) => {
-      if ('button' in event && event.button === 2) return;
-
+  const activateItem = useCallback(
+    (item: BaseFileSystemItem) => {
       if (item.type === 'folder') {
         context?.navigateToPath(item.path);
       } else {
@@ -31,6 +43,31 @@ export const FileListView = ({ items }: { items: BaseFileSystemItem[] }) => {
       }
     },
     [context, openWindow]
+  );
+
+  const activateById = useCallback(
+    (id: string) => {
+      const item = items.find((i) => i.id === id);
+      if (item) activateItem(item);
+    },
+    [items, activateItem]
+  );
+
+  // Select-or-open: first click selects; click already-selected opens
+  const handleItemClick = useCallback(
+    (item: BaseFileSystemItem, event: React.MouseEvent) => {
+      event.preventDefault();
+      if (event.button === 2) return;
+
+      const alreadySelected = context?.selectedItems.includes(item.id);
+      if (alreadySelected) {
+        activateItem(item);
+        return;
+      }
+
+      context?.selectItem(item.id, false);
+    },
+    [context, activateItem]
   );
 
   const handleDragStart = useCallback(
@@ -43,8 +80,7 @@ export const FileListView = ({ items }: { items: BaseFileSystemItem[] }) => {
   const handleDragOver = useCallback(
     (targetItem: BaseFileSystemItem, e: React.DragEvent) => {
       e.preventDefault();
-      if (e.button === 2) return; // ignore right click
-      // TODO
+      if (e.button === 2) return;
     },
     []
   );
@@ -52,7 +88,7 @@ export const FileListView = ({ items }: { items: BaseFileSystemItem[] }) => {
   const handleDrop = useCallback(
     (targetItem: BaseFileSystemItem, e: React.DragEvent) => {
       e.preventDefault();
-      if (e.button === 2) return; // ignore right click
+      if (e.button === 2) return;
       if (targetItem.type === 'folder' && context?.draggedItems) {
         context.moveItems(context.draggedItems, targetItem.path);
       }
@@ -60,59 +96,123 @@ export const FileListView = ({ items }: { items: BaseFileSystemItem[] }) => {
     [context]
   );
 
-  // Create handlers object for the hook
   const handlers = useMemo(
     () => ({
       onItemClick: handleItemClick,
-      onItemDoubleClick: handleItemDoubleClick,
+      onItemActivate: activateItem,
       onDragStart: handleDragStart,
       onDragOver: handleDragOver,
       onDrop: handleDrop,
     }),
-    [
-      handleItemClick,
-      handleItemDoubleClick,
-      handleDragStart,
-      handleDragOver,
-      handleDrop,
-    ]
+    [handleItemClick, activateItem, handleDragStart, handleDragOver, handleDrop]
   );
 
-  if (context?.viewMode === 'details') {
-    return (
-      <DetailsView
-        items={items}
-        handlers={handlers}
-        viewConfig={{ touchAction: 'pan-y', threshold: 12 }} // Table-specific config
-      />
-    );
-  }
+  const viewMode = context?.viewMode ?? 'list';
+  const orientation =
+    viewMode === 'list' || viewMode === 'details' ? 'vertical' : 'grid';
 
-  if (context?.viewMode === 'icons') {
-    return (
-      <IconsView
-        items={items}
-        handlers={handlers}
-        viewConfig={{ touchAction: 'manipulation', threshold: 8 }} // Grid-specific config
-      />
-    );
-  }
+  const itemIds = useMemo(() => items.map((i) => i.id), [items]);
+  const preferredFocusId = context?.selectedItems[0] ?? null;
 
-  if (context?.viewMode === 'cards') {
+  const navigateParent = useCallback(() => {
+    context?.navigateToParent?.();
+  }, [context]);
+
+  const { containerProps, getItemProps } = useCompositeNavigation({
+    itemIds,
+    orientation,
+    columns: orientation === 'grid' ? gridColumns : 1,
+    preferredFocusId,
+    onArrowSelect: (id) => context?.selectItem(id, false),
+    onActivate: activateById,
+    onSpaceSelect: (id) => context?.selectItem(id, false),
+    onBackspace: navigateParent,
+  });
+
+  // Estimate grid columns from collection width
+  useEffect(() => {
+    if (orientation !== 'grid') return;
+    const el = collectionRef.current;
+    if (!el) return;
+
+    const minWidth = viewMode === 'cards' ? 300 : 96;
+    const update = () => {
+      setGridColumns(estimateGridColumns(el.clientWidth, minWidth, 16));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [orientation, viewMode]);
+
+  const viewConfig = useMemo(() => {
+    const base = { doubleClickDelay: 0 as const };
+    if (viewMode === 'details') {
+      return { ...base, touchAction: 'pan-y' as const, threshold: 12 };
+    }
+    if (viewMode === 'icons' || viewMode === 'cards') {
+      return { ...base, touchAction: 'manipulation' as const, threshold: 8 };
+    }
+    return { ...base, touchAction: 'pan-y' as const, threshold: 10 };
+  }, [viewMode]);
+
+  const view = (() => {
+    if (viewMode === 'details') {
+      return (
+        <DetailsView
+          items={items}
+          handlers={handlers}
+          viewConfig={viewConfig}
+          getItemProps={getItemProps}
+        />
+      );
+    }
+    if (viewMode === 'icons') {
+      return (
+        <IconsView
+          items={items}
+          handlers={handlers}
+          viewConfig={viewConfig}
+          getItemProps={getItemProps}
+        />
+      );
+    }
+    if (viewMode === 'cards') {
+      return (
+        <HolographicCardView
+          items={items}
+          handlers={handlers}
+          viewConfig={viewConfig}
+          getItemProps={getItemProps}
+        />
+      );
+    }
     return (
-      <HolographicCardView
+      <ListView
         items={items}
         handlers={handlers}
-        viewConfig={{ touchAction: 'manipulation', threshold: 8 }}
+        viewConfig={viewConfig}
+        getItemProps={getItemProps}
       />
     );
-  }
+  })();
 
   return (
-    <ListView
-      items={items}
-      handlers={handlers}
-      viewConfig={{ touchAction: 'pan-y', threshold: 10 }} // List-specific config
-    />
+    <Box
+      ref={collectionRef}
+      className="FileListView--collection"
+      sx={{
+        height: '100%',
+        outline: 'none',
+        ...FOCUS_VISIBLE_SX,
+        '&:focus-visible': {
+          outline: (theme) => `2px solid ${theme.palette.primary.main}`,
+          outlineOffset: '-2px',
+        },
+      }}
+      {...containerProps}
+    >
+      {view}
+    </Box>
   );
 };

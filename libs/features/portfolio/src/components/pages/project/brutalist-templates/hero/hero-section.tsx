@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Container, Typography, alpha, useTheme } from '@mui/material';
+
 import { ImageContainer, ImageRenderAttributes } from '@jc/ui-components';
 
 interface HeroSectionProps {
@@ -77,12 +78,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           >
             <Typography
               variant="display"
+              component="h1"
               className="hero-title"
+              tabIndex={-1}
+              data-window-preferred-focus=""
               sx={{
                 fontWeight: 'bold',
                 mb: 1,
                 color: theme.palette.primary.main,
                 lineHeight: 1,
+                outline: 'none',
+                scrollMarginTop: '5rem',
+                '&:focus-visible': {
+                  outline: `3px solid ${theme.palette.common.white}`,
+                  outlineOffset: '4px',
+                  boxShadow: `0 0 0 6px ${theme.palette.primary.main}`,
+                },
 
                 fontSize: '1.5rem',
                 '@container (min-width: 769px)': {

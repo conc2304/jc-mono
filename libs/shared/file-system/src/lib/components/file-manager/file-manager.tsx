@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useState } from 'react';
+import { ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { Box, useTheme } from '@mui/material';
 import { useMediaQuery } from '@mui/system';
 import { Computer } from 'lucide-react';
@@ -14,6 +14,18 @@ import { ViewControls } from '../file-view-controls';
 import { PreviewPanel } from '../preview-panel';
 import { QuickAccessPanel } from '../quick-access-panel';
 
+/** Per-window map of parentPath → child folder id last entered (for Backspace restore). */
+const focusRestoreByWindow = new Map<string, Record<string, string>>();
+
+function getParentPath(path: string): string | null {
+  if (!path || path === '/') return null;
+  const trimmed =
+    path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path;
+  const idx = trimmed.lastIndexOf('/');
+  if (idx <= 0) return '/';
+  return trimmed.slice(0, idx) || '/';
+}
+
 interface FileManagerProps {
   windowId?: string;
   initialPath: string;
@@ -22,6 +34,8 @@ interface FileManagerProps {
   hasQuickAccessPanel?: boolean;
   hasPreviewPanel?: boolean;
   updateWindowName: (name: string, icon: ReactNode) => void;
+  /** Selection to apply on mount (e.g. restore focus after Backspace). */
+  initialSelectedIds?: string[];
 }
 
 export const FileManager = ({
@@ -32,6 +46,7 @@ export const FileManager = ({
   hasQuickAccessPanel = false,
   hasPreviewPanel = true,
   updateWindowName,
+  initialSelectedIds = [],
 }: FileManagerProps) => {
   const theme = useTheme();
   const isLg = useMediaQuery(theme.breakpoints.up('md'));
@@ -41,92 +56,144 @@ export const FileManager = ({
   const [quickAccessCollapsed, setQuickAccessCollapsed] = useState(true);
   const [previewCollapsed, setPreviewCollapsed] = useState(!hasPreviewPanel);
   const [currentPath, setCurrentPath] = useState(initialPath);
+  const [selectedItems, setSelectedItems] =
+    useState<string[]>(initialSelectedIds);
 
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [sortBy, setSortBy] = useState<SortBy>('name');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [draggedItems, setDraggedItems] = useState<string[]>([]);
 
+  const currentPathRef = useRef(currentPath);
+  currentPathRef.current = currentPath;
+
   const { replaceWindowContent } = useWindowContentActions();
 
-  const navigateToPath = useCallback(
-    (path: string) => {
-      setCurrentPath(path);
-      setSelectedItems([]);
+  const recordEnteredChild = useCallback(
+    (parentPath: string, childFolderId: string) => {
+      const key = windowId ?? 'default';
+      const existing = focusRestoreByWindow.get(key) ?? {};
+      focusRestoreByWindow.set(key, {
+        ...existing,
+        [parentPath]: childFolderId,
+      });
+    },
+    [windowId]
+  );
 
-      if (path === '/') {
-        setFolderContents(fileSystemItems);
-        if (windowId && replaceWindowContent) {
-          replaceWindowContent(
-            windowId,
-            <FileManager
-              windowId={windowId}
-              initialPath="/"
-              folderContents={fileSystemItems}
-              fileSystemItems={fileSystemItems}
-              hasQuickAccessPanel={hasQuickAccessPanel}
-              hasPreviewPanel={hasPreviewPanel}
-              updateWindowName={updateWindowName}
-            />,
-            'Home',
-            <Computer fontSize={24} />,
-            {
-              addToHistory: true,
-              metadata: {
-                path: '/',
-                type: 'folder',
-              },
-            }
-          );
-        } else {
-          updateWindowName('Home', <Computer fontSize={24} />);
-        }
-      } else {
-        const targetFolder = fileSystemItems.find(
-          (item) => item.path === path && item.type === 'folder'
-        );
-        if (targetFolder && targetFolder.children) {
-          setFolderContents(targetFolder.children);
-          if (windowId && replaceWindowContent) {
-            replaceWindowContent(
-              windowId,
-              <FileManager
-                windowId={windowId}
-                initialPath={path}
-                folderContents={targetFolder.children}
-                fileSystemItems={fileSystemItems}
-                hasQuickAccessPanel={hasQuickAccessPanel}
-                hasPreviewPanel={hasPreviewPanel}
-                updateWindowName={updateWindowName}
-              />,
-              targetFolder.name,
-              targetFolder.icon,
-              {
-                addToHistory: true,
-                metadata: {
-                  path: path,
-                  type: 'folder',
-                  folderId: targetFolder.id,
-                },
-              }
-            );
-          } else {
-            updateWindowName(targetFolder.name, targetFolder.icon);
+  const getRestoreId = useCallback(
+    (path: string) => {
+      const key = windowId ?? 'default';
+      return focusRestoreByWindow.get(key)?.[path];
+    },
+    [windowId]
+  );
+
+  const mountFileManager = useCallback(
+    (
+      path: string,
+      contents: BaseFileSystemItem[],
+      title: string,
+      icon: ReactNode,
+      selectedIds: string[],
+      metadata: Record<string, unknown>
+    ) => {
+      if (windowId && replaceWindowContent) {
+        replaceWindowContent(
+          windowId,
+          <FileManager
+            windowId={windowId}
+            initialPath={path}
+            folderContents={contents}
+            fileSystemItems={fileSystemItems}
+            hasQuickAccessPanel={hasQuickAccessPanel}
+            hasPreviewPanel={hasPreviewPanel}
+            updateWindowName={updateWindowName}
+            initialSelectedIds={selectedIds}
+          />,
+          title,
+          icon,
+          {
+            addToHistory: true,
+            metadata: {
+              path,
+              type: 'folder',
+              ...metadata,
+            },
           }
-        }
+        );
+      } else {
+        setCurrentPath(path);
+        setFolderContents(contents);
+        setSelectedItems(selectedIds);
+        updateWindowName(title, icon);
       }
     },
     [
-      fileSystemItems,
       windowId,
       replaceWindowContent,
-      updateWindowName,
+      fileSystemItems,
       hasQuickAccessPanel,
       hasPreviewPanel,
+      updateWindowName,
     ]
   );
 
-  const selectItem = (id: string, multi = false) => {
+  const navigateToPath = useCallback(
+    (path: string, options?: { restoreSelection?: boolean }) => {
+      const fromPath = currentPathRef.current;
+      const restoreSelection = options?.restoreSelection ?? false;
+
+      if (path === '/') {
+        const selectedIds =
+          restoreSelection && getRestoreId('/')
+            ? [getRestoreId('/') as string]
+            : [];
+        mountFileManager(
+          '/',
+          fileSystemItems,
+          'Home',
+          <Computer fontSize={24} />,
+          selectedIds,
+          {}
+        );
+        return;
+      }
+
+      const targetFolder = fileSystemItems.find(
+        (item) => item.path === path && item.type === 'folder'
+      );
+      if (!targetFolder?.children) return;
+
+      // Recording child entered from parent enables Backspace restore
+      if (!restoreSelection && fromPath !== path) {
+        recordEnteredChild(fromPath, targetFolder.id);
+      }
+
+      const selectedIds =
+        restoreSelection && getRestoreId(path)
+          ? [getRestoreId(path) as string]
+          : [];
+
+      mountFileManager(
+        path,
+        targetFolder.children,
+        targetFolder.name,
+        targetFolder.icon,
+        selectedIds,
+        { folderId: targetFolder.id }
+      );
+    },
+    [fileSystemItems, mountFileManager, recordEnteredChild, getRestoreId]
+  );
+
+  const navigateToParent = useCallback(() => {
+    const parent = getParentPath(currentPathRef.current);
+    if (parent == null) return;
+    navigateToPath(parent, { restoreSelection: true });
+  }, [navigateToPath]);
+
+  const selectItem = useCallback((id: string, multi = false) => {
     if (multi) {
       setSelectedItems((prev) =>
         prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -134,7 +201,7 @@ export const FileManager = ({
     } else {
       setSelectedItems([id]);
     }
-  };
+  }, []);
 
   const setSorting = (newSortBy: SortBy, newSortOrder: SortOrder) => {
     setSortBy(newSortBy);
@@ -143,33 +210,25 @@ export const FileManager = ({
 
   const moveItems = (itemIds: string[], targetPath: string) => {
     console.log('Moving items:', itemIds, 'to:', targetPath);
-    // Implementation would update the file system state
     setDraggedItems([]);
   };
 
-  // Get current directory items
-  const getFolderItems = () => {
-    // Filter items based on current path and sort them
+  const folderItems = useMemo(() => {
     const items = folderContents.filter((item) => {
       if (currentPath === '/') {
-        return !item.parentId; // Root level items
+        return !item.parentId;
       }
       return item.path.startsWith(currentPath) && item.path !== currentPath;
     });
 
-    // Sort items
     items.sort((a, b) => {
-      // Check if items are favorites
       const aIsFavorite = a.metadata?.favorite === true;
       const bIsFavorite = b.metadata?.favorite === true;
 
-      // If one is favorite and other is not, favorite comes first
       if (aIsFavorite && !bIsFavorite) return -1;
       if (!aIsFavorite && bIsFavorite) return 1;
 
-      // Both are favorites or both are not favorites, sort by the selected criteria
       let comparison = 0;
-
       switch (sortBy) {
         case 'name':
           comparison = a.name.localeCompare(b.name);
@@ -189,12 +248,7 @@ export const FileManager = ({
     });
 
     return items;
-  };
-
-  const folderItems = getFolderItems();
-  const [selectedItems, setSelectedItems] = useState<string[]>([
-    folderItems[0].id,
-  ]);
+  }, [folderContents, currentPath, sortBy, sortOrder]);
 
   const contextValue = {
     fs: fileSystemItems,
@@ -205,6 +259,7 @@ export const FileManager = ({
     sortBy,
     sortOrder,
     navigateToPath,
+    navigateToParent,
     selectItem,
     setViewMode,
     setSorting,

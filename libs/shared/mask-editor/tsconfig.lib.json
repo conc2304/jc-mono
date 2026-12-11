@@ -14,9 +14,6 @@
   "references": [
     {
       "path": "../components/tsconfig.lib.json"
-    },
-    {
-      "path": "../of-control-client/tsconfig.lib.json"
     }
   ]
 }

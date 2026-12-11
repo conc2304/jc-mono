@@ -13,9 +13,10 @@ export const DetailsView = ({
   items,
   handlers,
   viewConfig,
+  getItemProps,
 }: FileListViewProps) => {
   return (
-    <Table size="small">
+    <Table size="small" role="presentation">
       <TableHead>
         <TableRow>
           <TableCell>Name</TableCell>
@@ -31,6 +32,7 @@ export const DetailsView = ({
             item={item}
             handlers={handlers}
             viewConfig={viewConfig}
+            getItemProps={getItemProps}
           />
         ))}
       </TableBody>
