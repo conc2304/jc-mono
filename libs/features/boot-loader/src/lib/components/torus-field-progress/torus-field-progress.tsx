@@ -1112,6 +1112,8 @@ export const TorusFieldProgress = ({
               position: 'absolute',
               top: 12,
               left: 12,
+              right: 0,
+              pr: '2rem',
               color: 'primary.main',
               pointerEvents: 'none',
             }}

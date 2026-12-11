@@ -1,11 +1,12 @@
 'use client';
 import React, { memo, useRef, useCallback, useEffect } from 'react';
-import { gsap } from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { TextPlugin } from 'gsap/TextPlugin';
 import { Box, useMediaQuery, useTheme } from '@mui/system';
-import { BootMessage } from '../../types';
+import { useGSAP } from '@gsap/react';
 import { Property } from 'csstype';
+import { gsap } from 'gsap';
+import { TextPlugin } from 'gsap/TextPlugin';
+
+import { BootMessage } from '../../types';
 
 // Register plugins
 gsap.registerPlugin(useGSAP, TextPlugin);
@@ -549,7 +550,7 @@ const BootTextInner: React.FC<BootTextProps> = ({
       cursorElement.textContent = ' ' + cursorChar;
 
       // Cursor animation
-      let cursor = gsap
+      const cursor = gsap
         .to('.boot-cursor', {
           opacity: 0,
           ease: 'power2.inOut',
@@ -559,7 +560,7 @@ const BootTextInner: React.FC<BootTextProps> = ({
         .pause();
 
       // Main animation timeline
-      let masterTimeline = gsap
+      const masterTimeline = gsap
         .timeline({
           onComplete: () => {
             cursor.pause();
@@ -819,9 +820,18 @@ const BootTextInner: React.FC<BootTextProps> = ({
       });
 
       masterTimeline.play();
+
+      // Kill this run's timeline if deps change or the component unmounts.
+      // Without this (and without revertOnUpdate), overlapping timelines keep
+      // firing onProgress with different messages → torus text jitter.
+      return () => {
+        masterTimeline.kill();
+        cursor.kill();
+      };
     },
     {
       scope: containerRef,
+      revertOnUpdate: true,
       dependencies: [
         bootMessages,
         autoStart,

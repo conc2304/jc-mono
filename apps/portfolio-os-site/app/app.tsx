@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import { BootLayout } from '@jc/boot-loader';
 import { useColorMode, useEnhancedTheme } from '@jc/themes';
 
@@ -7,7 +9,11 @@ export default function App() {
   const { currentThemeId } = useEnhancedTheme();
   const { resolvedMode } = useColorMode();
 
-  const themedBootData = getThemedDataset(currentThemeId, resolvedMode);
+  // Rebuild only when theme/mode change — random themed lines must stay stable mid-boot
+  const themedBootData = useMemo(
+    () => getThemedDataset(currentThemeId, resolvedMode),
+    [currentThemeId, resolvedMode]
+  );
 
   const preloadHome = () => {
     import('./routes/home');

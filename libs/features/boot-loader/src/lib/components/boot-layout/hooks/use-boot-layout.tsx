@@ -64,14 +64,15 @@ export const useBootLayout = (radarMetricsConfig: any) => {
     (
       percentComplete: number,
       currentMessage: string,
-      messageIndex: number,
-      charIndex: number
+      _messageIndex: number,
+      _charIndex: number
     ) => {
-      setProgress({
+      setProgress((prevProgress) => ({
         current: percentComplete,
         total: 7,
-        message: currentMessage,
-      });
+        // Keep prior label on blank spacer lines so the torus text doesn't flash empty
+        message: currentMessage === '' ? prevProgress.message : currentMessage,
+      }));
     },
     []
   );
