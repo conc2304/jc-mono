@@ -25,6 +25,7 @@ import {
   QuickAccessDestination,
   QuickAccessId,
   getQuickAccessDestinations,
+  getQuickAccessRows,
 } from './quick-access-destinations';
 
 const ICON_MAP: Record<QuickAccessId, SvgIconComponent> = {
@@ -35,23 +36,13 @@ const ICON_MAP: Record<QuickAccessId, SvgIconComponent> = {
   contact: MailOutline,
 };
 
-const ROW_SIZE = 3;
-
-function chunkDestinations(destinations: QuickAccessDestination[]) {
-  const rows: QuickAccessDestination[][] = [];
-  for (let i = 0; i < destinations.length; i += ROW_SIZE) {
-    rows.push(destinations.slice(i, i + ROW_SIZE));
-  }
-  return rows;
-}
-
 function getButtonGroupShape(
   destination: QuickAccessDestination,
   index: number,
   totalItems: number
 ) {
   if (destination.id === 'projects') return 'buttonLeftTop' as const;
-  if (destination.id === 'github') return 'buttonRightTop' as const;
+  if (destination.id === 'resume') return 'buttonRightTop' as const;
   if (totalItems === 1) return 'buttonClipped' as const;
   if (index === 0) return 'buttonLeft' as const;
   if (index === totalItems - 1) return 'buttonRight' as const;
@@ -77,7 +68,7 @@ export const QuickAccessPanel = ({
     () => destinationsProp ?? getQuickAccessDestinations(),
     [destinationsProp]
   );
-  const rows = useMemo(() => chunkDestinations(destinations), [destinations]);
+  const rows = useMemo(() => getQuickAccessRows(destinations), [destinations]);
 
   const [hoveredId, setHoveredId] = useState<QuickAccessId | null>(null);
   const [focusedId, setFocusedId] = useState<QuickAccessId | null>(null);

@@ -42,14 +42,6 @@ export function getQuickAccessDestinations(): QuickAccessDestination[] {
       route: '/home/resume',
     },
     {
-      id: 'github',
-      label: 'GitHub',
-      statusMessage: 'CONNECT TO SOURCE REPOSITORY',
-      kind: 'external',
-      href: 'https://github.com/conc2304',
-      openInNewTab: true,
-    },
-    {
       id: 'linkedin',
       label: 'LinkedIn',
       statusMessage: 'ESTABLISH NETWORK CONNECTION',
@@ -58,12 +50,35 @@ export function getQuickAccessDestinations(): QuickAccessDestination[] {
       openInNewTab: true,
     },
     {
+      id: 'github',
+      label: 'GitHub',
+      statusMessage: 'CONNECT TO SOURCE REPOSITORY',
+      kind: 'external',
+      href: 'https://github.com/conc2304',
+      openInNewTab: true,
+    },
+    {
       id: 'contact',
-      label: 'Contact',
+      label: 'Email',
       statusMessage: 'OPEN COMMUNICATION CHANNEL',
       kind: 'external',
       href: 'mailto:jose.conchello@gmail.com',
       openInNewTab: false,
     },
+  ];
+}
+
+/** Top: Projects + Résumé. Bottom: LinkedIn, GitHub, Contact. */
+export function getQuickAccessRows(
+  destinations: QuickAccessDestination[] = getQuickAccessDestinations()
+): QuickAccessDestination[][] {
+  const byId = Object.fromEntries(destinations.map((d) => [d.id, d])) as Record<
+    QuickAccessId,
+    QuickAccessDestination
+  >;
+
+  return [
+    [byId.projects, byId.resume],
+    [byId.linkedin, byId.github, byId.contact],
   ];
 }

@@ -2,6 +2,7 @@ import {
   QUICK_ACCESS_DEFAULT_TRAILING,
   QUICK_ACCESS_HEADER_PREFIX,
   getQuickAccessDestinations,
+  getQuickAccessRows,
 } from './quick-access-destinations';
 
 describe('getQuickAccessDestinations', () => {
@@ -11,8 +12,8 @@ describe('getQuickAccessDestinations', () => {
     expect(destinations.map((d) => d.id)).toEqual([
       'projects',
       'resume',
-      'github',
       'linkedin',
+      'github',
       'contact',
     ]);
   });
@@ -55,5 +56,12 @@ describe('getQuickAccessDestinations', () => {
   it('exposes the default header copy', () => {
     expect(QUICK_ACCESS_HEADER_PREFIX).toBe('QUICK ACCESS //');
     expect(QUICK_ACCESS_DEFAULT_TRAILING).toBe('SELECT DESTINATION');
+  });
+
+  it('groups Projects/Résumé on top and LinkedIn/GitHub/Contact below', () => {
+    expect(getQuickAccessRows().map((row) => row.map((d) => d.id))).toEqual([
+      ['projects', 'resume'],
+      ['linkedin', 'github', 'contact'],
+    ]);
   });
 });
