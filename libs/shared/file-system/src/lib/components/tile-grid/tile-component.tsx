@@ -19,6 +19,7 @@ import { Star } from '@mui/icons-material';
 import { Folder } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+import { AugmentedButton } from '@jc/ui-components';
 import { getContextualImage } from '@jc/utils';
 
 import { PlacedTile, ResponsiveBreakpointConfig, Tile } from './types';
@@ -350,17 +351,21 @@ export const TileComponent = memo(
               )}
             </Box>
 
-            <Box
+            {/* Visual chrome only — open handled by TileFocusTarget; div avoids nested tab stop */}
+            <AugmentedButton
               className="TileComponent--content-area"
+              component="div"
+              tabIndex={-1}
+              fullWidth
+              variant="outlined"
+              color="info"
               sx={{
                 display: 'flex',
                 flexDirection: 'column',
                 flex: 1,
-                minHeight: 0,
-                border: '1px solid',
-                borderColor: alpha(theme.palette.info.main, 0.5),
-                borderRadius: 1,
-                overflow: 'hidden',
+                cursor: 'pointer',
+                pointerEvents: 'initial',
+                p: 0,
               }}
             >
               <ContentComponent
@@ -377,7 +382,7 @@ export const TileComponent = memo(
                 totalItems={children?.length || 0}
                 {...(renderer.props || {})}
               />
-            </Box>
+            </AugmentedButton>
 
             {/* Footer */}
             <Box
