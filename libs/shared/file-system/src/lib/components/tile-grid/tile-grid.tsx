@@ -158,15 +158,13 @@ export const TileGrid = ({
     }
   }, [itemIds, selectedTileId]);
 
-  const handleTileSelectOrOpen = useCallback(
+  // Pointer: select + open in one click. Keyboard keeps arrows/Space = select, Enter = open.
+  const handleTileClick = useCallback(
     (id: string) => {
-      if (selectedTileId === id) {
-        activateTile(id);
-        return;
-      }
       setSelectedTileId(id);
+      activateTile(id);
     },
-    [selectedTileId, activateTile]
+    [activateTile]
   );
 
   const handleDragStart = (tile: Tile): void => {
@@ -387,7 +385,7 @@ export const TileGrid = ({
                     dragState.draggedTile?.id !== tile.id
                   }
                   isSelected={selectedTileId === tile.id}
-                  onSelectOrOpen={handleTileSelectOrOpen}
+                  onSelectOrOpen={handleTileClick}
                   compositeProps={getItemProps(tile.id, {
                     selected: selectedTileId === tile.id,
                     label: tile.fileData.name,

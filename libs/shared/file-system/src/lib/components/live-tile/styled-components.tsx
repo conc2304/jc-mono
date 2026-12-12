@@ -54,7 +54,7 @@ export const TileContainer = styled(Box, {
 
 /**
  * Single keyboard / activate surface for a desktop tile.
- * Drag stays on TileContainer; focus + Enter/Space/select-or-open live here.
+ * Drag stays on TileContainer; focus + keyboard + click-to-open live here.
  */
 export const TileFocusTarget = styled(Box)(({ theme }) => ({
   position: 'relative',
