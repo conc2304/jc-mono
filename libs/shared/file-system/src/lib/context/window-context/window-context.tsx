@@ -229,6 +229,28 @@ export const WindowProvider: React.FC<{
 
   const animationTimeouts = useRef<Map<string, NodeJS.Timeout>>(new Map());
 
+  const clearWindowAnimationTimeouts = useCallback((windowId: string) => {
+    for (const [key, timeout] of animationTimeouts.current) {
+      if (key === windowId || key.startsWith(`${windowId}-`)) {
+        clearTimeout(timeout);
+        animationTimeouts.current.delete(key);
+      }
+    }
+  }, []);
+
+  const setWindowAnimationTimeout = useCallback(
+    (key: string, callback: () => void, delayMs: number) => {
+      const existing = animationTimeouts.current.get(key);
+      if (existing) {
+        clearTimeout(existing);
+      }
+      const timeout = setTimeout(callback, delayMs);
+      animationTimeouts.current.set(key, timeout);
+      return timeout;
+    },
+    []
+  );
+
   const THROTTLE_MS = 16;
   const ICON_THROTTLE_MS = 12;
   const DOCK_THRESHOLD = 50;
@@ -269,15 +291,17 @@ export const WindowProvider: React.FC<{
 
   const onWindowAnimationComplete = useCallback((windowId: string) => {
     setWindows((prev) =>
-      prev.map((window) =>
-        window.id === windowId
-          ? {
-              ...window,
-              isOpening: false,
-              animationState: 'normal',
-            }
-          : window
-      )
+      prev.map((window) => {
+        if (window.id !== windowId) return window;
+        if (window.isClosing || window.animationState === 'closing') {
+          return window;
+        }
+        return {
+          ...window,
+          isOpening: false,
+          animationState: 'normal',
+        };
+      })
     );
     const timeout = animationTimeouts.current.get(windowId);
     if (timeout) {
@@ -286,14 +310,13 @@ export const WindowProvider: React.FC<{
     }
   }, []);
 
-  const onWindowCloseAnimationComplete = useCallback((windowId: string) => {
-    setWindows((prev) => prev.filter((w) => w.id !== windowId));
-    const timeout = animationTimeouts.current.get(windowId);
-    if (timeout) {
-      clearTimeout(timeout);
-      animationTimeouts.current.delete(windowId);
-    }
-  }, []);
+  const onWindowCloseAnimationComplete = useCallback(
+    (windowId: string) => {
+      setWindows((prev) => prev.filter((w) => w.id !== windowId));
+      clearWindowAnimationTimeouts(windowId);
+    },
+    [clearWindowAnimationTimeouts]
+  );
 
   const handleIconMouseDown = useCallback(
     (e: React.MouseEvent<HTMLElement, MouseEvent>, iconId: string) => {
@@ -548,11 +571,13 @@ export const WindowProvider: React.FC<{
           newWindow,
         ]);
 
-        const timeout = setTimeout(() => {
-          onWindowAnimationComplete(id);
-        }, 350);
-
-        animationTimeouts.current.set(id, timeout);
+        setWindowAnimationTimeout(
+          id,
+          () => {
+            onWindowAnimationComplete(id);
+          },
+          350
+        );
       }
 
       setWindowZIndex(windowZIndex + 1);
@@ -566,11 +591,15 @@ export const WindowProvider: React.FC<{
       replaceWindowContent,
       getWindowContent,
       onOpenWindow,
+      setWindowAnimationTimeout,
     ]
   );
 
   const closeWindow = useCallback(
     (windowId: string) => {
+      // Cancel dock/maximize/minimize/open timers so they cannot abort closing.
+      clearWindowAnimationTimeouts(windowId);
+
       setWindows((prev) =>
         prev.map((window) =>
           window.id === windowId
@@ -583,13 +612,19 @@ export const WindowProvider: React.FC<{
         )
       );
 
-      const timeout = setTimeout(() => {
-        onWindowCloseAnimationComplete(windowId);
-      }, 350);
-
-      animationTimeouts.current.set(windowId, timeout);
+      setWindowAnimationTimeout(
+        windowId,
+        () => {
+          onWindowCloseAnimationComplete(windowId);
+        },
+        350
+      );
     },
-    [onWindowCloseAnimationComplete]
+    [
+      onWindowCloseAnimationComplete,
+      clearWindowAnimationTimeouts,
+      setWindowAnimationTimeout,
+    ]
   );
 
   const minimizeWindow = useCallback(
@@ -614,20 +649,24 @@ export const WindowProvider: React.FC<{
       if (isRestoring) {
         setWindowZIndex(windowZIndex + 1);
 
-        const timeout = setTimeout(() => {
-          setWindows((prev) =>
-            prev.map((window) =>
-              window.id === windowId
-                ? { ...window, animationState: 'normal' }
-                : window
-            )
-          );
-        }, 300);
-
-        animationTimeouts.current.set(`${windowId}-minimize`, timeout);
+        setWindowAnimationTimeout(
+          `${windowId}-minimize`,
+          () => {
+            setWindows((prev) =>
+              prev.map((window) => {
+                if (window.id !== windowId) return window;
+                if (window.isClosing || window.animationState === 'closing') {
+                  return window;
+                }
+                return { ...window, animationState: 'normal' };
+              })
+            );
+          },
+          300
+        );
       }
     },
-    [windows, windowZIndex]
+    [windows, windowZIndex, setWindowAnimationTimeout]
   );
 
   const maximizeWindow = useCallback(
@@ -689,19 +728,23 @@ export const WindowProvider: React.FC<{
 
       if (!isMaximizing) setWindowZIndex(windowZIndex + 1);
 
-      const timeout = setTimeout(() => {
-        setWindows((prev) =>
-          prev.map((window) =>
-            window.id === windowId
-              ? { ...window, animationState: 'normal' }
-              : window
-          )
-        );
-      }, 300);
-
-      animationTimeouts.current.set(`${windowId}-maximize`, timeout);
+      setWindowAnimationTimeout(
+        `${windowId}-maximize`,
+        () => {
+          setWindows((prev) =>
+            prev.map((window) => {
+              if (window.id !== windowId) return window;
+              if (window.isClosing || window.animationState === 'closing') {
+                return window;
+              }
+              return { ...window, animationState: 'normal' };
+            })
+          );
+        },
+        300
+      );
     },
-    [windows, windowZIndex, theme.zIndex.modal, isXs]
+    [windows, windowZIndex, theme.zIndex.modal, isXs, setWindowAnimationTimeout]
   );
 
   const updateWindow = useCallback(
@@ -899,17 +942,21 @@ export const WindowProvider: React.FC<{
           )
         );
 
-        const timeout = setTimeout(() => {
-          setWindows((prev) =>
-            prev.map((window) =>
-              window.id === draggedWindow
-                ? { ...window, animationState: 'normal' }
-                : window
-            )
-          );
-        }, 300);
-
-        animationTimeouts.current.set(`${draggedWindow}-dock`, timeout);
+        setWindowAnimationTimeout(
+          `${draggedWindow}-dock`,
+          () => {
+            setWindows((prev) =>
+              prev.map((window) => {
+                if (window.id !== draggedWindow) return window;
+                if (window.isClosing || window.animationState === 'closing') {
+                  return window;
+                }
+                return { ...window, animationState: 'normal' };
+              })
+            );
+          },
+          300
+        );
       } else {
         const transform = windowElement.style.transform;
         const matches = transform.match(
@@ -939,7 +986,13 @@ export const WindowProvider: React.FC<{
     }
 
     setDraggedWindow(null);
-  }, [draggedWindow, getDockZone, getDockPosition, windows]);
+  }, [
+    draggedWindow,
+    getDockZone,
+    getDockPosition,
+    windows,
+    setWindowAnimationTimeout,
+  ]);
 
   useEffect(() => {
     if (draggedIcon) {
