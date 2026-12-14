@@ -27,6 +27,10 @@ import { SciFiBackground } from '@jc/ui-components';
 
 import { InsertionZone } from './insertion-zone';
 import { TileComponent } from './tile-component';
+import {
+  IDENTITY_BANNER_STAGE_INSET_PX,
+  TileGridIdentityBanner,
+} from './tile-grid-identity-banner';
 import { DragState, InsertionSide, Tile } from './types';
 import { useResponsiveTileConfig } from './use-responsive-tile-config';
 import { useTilePlacement } from './use-tile-placement';
@@ -336,6 +340,8 @@ export const TileGrid = ({
               },
             })}
           >
+            <TileGridIdentityBanner />
+
             {/* Scroll Container */}
             <Box
               sx={{
@@ -358,7 +364,10 @@ export const TileGrid = ({
                 insertionZones.map((zone) => (
                   <InsertionZone
                     key={zone.id}
-                    zone={zone}
+                    zone={{
+                      ...zone,
+                      y: zone.y + IDENTITY_BANNER_STAGE_INSET_PX,
+                    }}
                     isActive={
                       dragState.hoveredInsertionIndex === zone.insertIndex &&
                       dragState.hoveredZoneSide === zone.side
@@ -372,7 +381,10 @@ export const TileGrid = ({
               {placedTiles.map((tile) => (
                 <TileComponent
                   key={tile.id}
-                  tile={tile}
+                  tile={{
+                    ...tile,
+                    y: tile.y + IDENTITY_BANNER_STAGE_INSET_PX,
+                  }}
                   tileConfig={config}
                   onDragStart={handleDragStart}
                   onDragEnd={handleDragEnd}
@@ -398,10 +410,12 @@ export const TileGrid = ({
                   position: 'absolute',
                   height: config.containerPadding,
                   width: '100%',
-                  top: placedTiles.reduce(
-                    (prev, curr) => Math.max(prev, curr.y + curr.height),
-                    0
-                  ),
+                  top:
+                    IDENTITY_BANNER_STAGE_INSET_PX +
+                    placedTiles.reduce(
+                      (prev, curr) => Math.max(prev, curr.y + curr.height),
+                      0
+                    ),
                 }}
               />
             </Box>
