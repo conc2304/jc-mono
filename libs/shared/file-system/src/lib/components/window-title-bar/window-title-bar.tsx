@@ -1,10 +1,9 @@
 import { ReactNode } from 'react';
-import { alpha, Box, darken, Typography, useTheme } from '@mui/material';
-
-import { ensureContrast } from '@jc/utils';
+import { Box, Typography, useTheme } from '@mui/material';
 
 import { useWindowManager } from '../../context';
 import { WindowControls } from '../window-controls';
+import { resolveWindowActionAppearance } from './resolve-window-action-appearance';
 
 type WindowTitleBarProps = {
   isActive?: boolean;
@@ -17,7 +16,7 @@ type WindowTitleBarProps = {
 };
 
 export const WindowTitleBar = ({
-  isActive,
+  isActive = false,
   id,
   icon,
   title,
@@ -26,20 +25,10 @@ export const WindowTitleBar = ({
 }: WindowTitleBarProps) => {
   const { handleWindowMouseDown } = useWindowManager();
   const theme = useTheme();
-  const background = isActive
-    ? alpha(theme.palette.getInvertedMode('primary'), 0.5)
-    : alpha(theme.palette.background.paper, 0.3);
+  const appearance = resolveWindowActionAppearance(theme, isActive);
 
   return (
-    <Box
-      className="TitleBar--root"
-      sx={(theme) => ({
-        // color: alpha(theme.palette.text.primary, isActive ? 1 : 0.5),
-        // color: isActive ? 'red' : 'blue',
-        // alpha(theme.palette.text.primary, isActive ? 1 : 0.5),
-        m: 0,
-      })}
-    >
+    <Box className="TitleBar--root" sx={{ m: 0 }}>
       <Box
         className="Titlebar--move-handler"
         onMouseDown={(e) => handleWindowMouseDown(e, id)}
@@ -56,7 +45,7 @@ export const WindowTitleBar = ({
         <Box
           className="TitleBar--name"
           data-augmented-ui="border tr-2-clip-y tl-clip"
-          sx={(theme) => ({
+          sx={{
             display: 'flex',
             alignItems: 'center',
             height: theme.mixins.window.titleBar.height,
@@ -66,11 +55,9 @@ export const WindowTitleBar = ({
             pt: 0.5,
             pl: 1.5,
             pr: 2.5,
-            background,
+            background: appearance.background,
             backdropFilter: 'blur(4px)',
-            color: isActive
-              ? theme.palette.getContrastText(background)
-              : theme.palette.text.primary,
+            color: appearance.titleForeground,
 
             '&[data-augmented-ui]': {
               '--aug-tr': '5px',
@@ -79,11 +66,9 @@ export const WindowTitleBar = ({
               '--aug-br': '5px',
               '--aug-border-all': '2px',
               '--aug-border-bottom': '-2px',
-              '--aug-border-bg': isActive
-                ? theme.palette.getInvertedMode('primary')
-                : darken(theme.palette.getInvertedMode('primary'), 0.5),
+              '--aug-border-bg': appearance.titleBorderColor,
             },
-          })}
+          }}
         >
           {icon}
           <Typography
@@ -103,8 +88,9 @@ export const WindowTitleBar = ({
           </Typography>
         </Box>
         <Box
+          className="TitleBar--actions"
           data-augmented-ui="border tl-2-clip-y tr-clip"
-          sx={(theme) => ({
+          sx={{
             display: 'flex',
             alignItems: 'center',
             height: theme.mixins.window.titleBar.height,
@@ -112,7 +98,7 @@ export const WindowTitleBar = ({
             pr: 0.5,
             pl: 1,
             transition: theme.transitions.create(['background']),
-            background,
+            background: appearance.background,
             backdropFilter: 'blur(4px)',
 
             '&[data-augmented-ui]': {
@@ -122,15 +108,13 @@ export const WindowTitleBar = ({
               '--aug-br': '5px',
               '--aug-border-all': '2px',
               '--aug-border-bottom': '-2px',
-              '--aug-border-bg': isActive
-                ? theme.palette.primary.light
-                : darken(theme.palette.primary.light, 0.5),
+              '--aug-border-bg': appearance.actionsBorderColor,
             },
-          })}
+          }}
         >
           <WindowControls
             id={id}
-            bgColor={background}
+            appearance={appearance}
             windowMaximized={windowMaximized}
             windowDocked={windowDocked}
           />

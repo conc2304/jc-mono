@@ -1,5 +1,4 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material';
-import { Property } from 'csstype';
 import { Maximize2, Minimize2, X } from 'lucide-react';
 
 import {
@@ -9,9 +8,11 @@ import {
 
 import { useWindowActions } from '../../context';
 
+import type { WindowActionAppearance } from '../window-title-bar/resolve-window-action-appearance';
+
 type WindowControlProps = {
   id: string;
-  bgColor: Property.Color;
+  appearance: WindowActionAppearance;
   windowMaximized: boolean;
   windowDocked?: 'left' | 'right' | null;
   hasMinimize?: boolean;
@@ -19,77 +20,93 @@ type WindowControlProps = {
 
 export const WindowControls = ({
   id,
-  bgColor,
+  appearance,
   hasMinimize = false,
   windowMaximized,
-  windowDocked = null,
+  windowDocked: _windowDocked = null,
 }: WindowControlProps) => {
   const { minimizeWindow, maximizeWindow, closeWindow } = useWindowActions();
   const theme = useTheme();
   const isXs = useMediaQuery(theme.breakpoints.down('md'));
 
-  const buttonProps: AugmentedIconButtonProps = {
+  const sharedButtonSx = {
+    color: appearance.foreground,
+    overflow: 'visible',
+    '& svg': { strokeWidth: '2.5px !important' },
+    '&:focus-visible': {
+      outline: `2px solid ${appearance.focusRing}`,
+      outlineOffset: 2,
+      zIndex: 1,
+    },
+    '&[data-augmented-ui]:hover': {
+      '--aug-border-bg': 'transparent',
+    },
+  } as const;
+
+  const controlButtonProps: AugmentedIconButtonProps = {
     size: 'small',
     shape: 'buttonRight',
     disableRipple: true,
+    color: 'inherit',
     sx: {
-      '& svg': { strokeWidth: '2px !important' },
+      ...sharedButtonSx,
+      '&:hover': {
+        backgroundColor: appearance.hoverBackground,
+        color: appearance.hoverForeground,
+      },
+      '&:active': {
+        backgroundColor: appearance.pressedBackground,
+        color: appearance.pressedForeground,
+      },
     },
   };
 
-  // Determine what the maximize button should show based on window state
-  const getMaximizeIcon = () => {
-    if (windowMaximized) {
-      // If maximized, show restore icon
-      return <Minimize2 fontWeight={800} fontSize={'2rem'} strokeWidth={4} />;
-    } else {
-      // If windowed or docked, show maximize icon
-      return <Maximize2 fontWeight={800} fontSize={'2rem'} strokeWidth={4} />;
-    }
+  const closeButtonProps: AugmentedIconButtonProps = {
+    size: 'small',
+    shape: 'buttonRight',
+    disableRipple: true,
+    color: 'inherit',
+    sx: {
+      ...sharedButtonSx,
+      '&:hover': {
+        backgroundColor: appearance.closeHoverBackground,
+        color: appearance.closeHoverForeground,
+      },
+      '&:active': {
+        backgroundColor: appearance.closePressedBackground,
+        color: appearance.closePressedForeground,
+      },
+    },
   };
 
-  // Get tooltip/aria-label for maximize button based on state
+  const getMaximizeIcon = () => {
+    if (windowMaximized) {
+      return <Minimize2 fontWeight={800} fontSize={'2rem'} strokeWidth={4} />;
+    }
+    return <Maximize2 fontWeight={800} fontSize={'2rem'} strokeWidth={4} />;
+  };
+
   const getMaximizeLabel = () => {
     if (windowMaximized) {
       return 'Restore window';
-    } else if (windowDocked) {
-      return 'Maximize window';
-    } else {
-      return 'Maximize window';
     }
+    return 'Maximize window';
   };
-
-  const minimizeColor = theme.palette.getHighestContrastColor(
-    bgColor,
-    ['secondary', 'info'],
-    theme
-  );
-
-  const closeColor = theme.palette.getHighestContrastColor(
-    bgColor,
-    ['warning', 'error'],
-    theme
-  );
 
   return (
     <Box
-      sx={(theme) => ({
+      sx={{
         display: 'flex',
         alignItems: 'center',
         height: theme.mixins.window.titleBar.height,
-      })}
+        overflow: 'visible',
+      }}
     >
       {!isXs && (
-        <Box
-          sx={{}}
-          color={minimizeColor.hex}
-          // color={emphasize(theme.palette.secondary.main, 0)}
-          // color={ensureContrast(theme.palette.info.main, bgColor, 3).color}
-        >
+        <Box sx={{ display: 'flex', color: appearance.foreground }}>
           {hasMinimize && (
             <AugmentedIconButton
-              {...buttonProps}
-              color="inherit"
+              {...controlButtonProps}
               onClick={(e) => {
                 e.stopPropagation();
                 minimizeWindow(id);
@@ -100,8 +117,7 @@ export const WindowControls = ({
             </AugmentedIconButton>
           )}
           <AugmentedIconButton
-            {...buttonProps}
-            color="inherit"
+            {...controlButtonProps}
             onClick={(e) => {
               e.stopPropagation();
               maximizeWindow(id);
@@ -118,10 +134,9 @@ export const WindowControls = ({
         </Box>
       )}
 
-      <Box color={closeColor.hex}>
+      <Box sx={{ color: appearance.foreground }}>
         <AugmentedIconButton
-          {...buttonProps}
-          color="inherit"
+          {...closeButtonProps}
           onClick={(e) => {
             e.stopPropagation();
             closeWindow(id);
