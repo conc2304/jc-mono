@@ -16,9 +16,14 @@ import {
   Palette as PaletteIcon,
   Save,
 } from '@mui/icons-material';
+import { Maximize2, X } from 'lucide-react';
 
 import { createThemeFromOptions } from '@jc/themes';
-import { AugmentedButton, TitleBarName } from '@jc/ui-components';
+import {
+  AugmentedButton,
+  AugmentedIconButton,
+  TitleBarName,
+} from '@jc/ui-components';
 
 export type CustomThemeColors = {
   primary: string;
@@ -53,29 +58,66 @@ export function buildCustomPalette(colors: CustomThemeColors): PaletteOptions {
 }
 
 type ThemePreviewVignetteProps = {
-  colors: CustomThemeColors;
+  /**
+   * Draft palette for the customizer. When omitted, the vignette uses the
+   * ambient theme (selected theme already applied to Control Center).
+   */
+  colors?: CustomThemeColors;
 };
 
 /**
- * Compact desktop-chrome preview of draft custom colors.
- * Uses a local ThemeProvider so edits do not affect the Control Center shell.
+ * Compact desktop-chrome preview.
+ * With `colors`, wraps a local ThemeProvider so drafts don't affect the shell.
  */
 export function ThemePreviewVignette({ colors }: ThemePreviewVignetteProps) {
   const previewTheme = useMemo(
-    () => createThemeFromOptions({ palette: buildCustomPalette(colors) }),
+    () =>
+      colors
+        ? createThemeFromOptions({ palette: buildCustomPalette(colors) })
+        : null,
     [colors]
   );
 
-  return (
-    <ThemeProvider theme={previewTheme}>
-      <VignetteWindow />
-    </ThemeProvider>
-  );
+  if (previewTheme) {
+    return (
+      <ThemeProvider theme={previewTheme}>
+        <VignetteWindow />
+      </ThemeProvider>
+    );
+  }
+
+  return <VignetteWindow />;
+}
+
+/** Decorative window chrome — hover styles only, no real window actions. */
+function noopTitleAction(event: React.MouseEvent) {
+  event.preventDefault();
+  event.stopPropagation();
 }
 
 function VignetteWindow() {
   const theme = useTheme();
   const tabBackground = alpha(theme.palette.background.paper, 0.7);
+  const actionsBorder =
+    theme.palette.primary.light || theme.palette.primary.main;
+  const controlSize = theme.mixins.window.titleBar.height;
+  const controlHoverBg = alpha(theme.palette.primary.main, 0.22);
+  const closeHoverBg = theme.palette.error.main;
+  const closeHoverFg = theme.palette.getContrastText(closeHoverBg);
+
+  const sharedControlSx = {
+    color: theme.palette.text.primary,
+    height: '100%',
+    width: controlSize,
+    minWidth: controlSize,
+    p: 0,
+    borderRadius: 0,
+    cursor: 'default',
+    '& svg': { strokeWidth: '2.5px !important' },
+    '&[data-augmented-ui]:hover': {
+      '--aug-border-bg': 'transparent',
+    },
+  } as const;
 
   return (
     <Box
@@ -96,23 +138,79 @@ function VignetteWindow() {
         }}
       >
         <Box
+          className="Titlebar--move-handler"
           sx={{
             position: 'relative',
             zIndex: 1,
             display: 'flex',
             alignItems: 'flex-end',
-            px: 2,
+            justifyContent: 'space-between',
             mb: '-2px',
           }}
         >
           <TitleBarName
-            asWindowTab={false}
             icon={<PaletteIcon fontSize="small" />}
             title="PREVIEW_WINDOW"
             background={tabBackground}
-            color={theme.palette.primary.main}
+            color={theme.palette.text.primary}
             borderColor={theme.palette.primary.main}
           />
+          <Box
+            className="TitleBar--actions"
+            aria-hidden
+            data-augmented-ui="border tl-2-clip-y tr-clip"
+            sx={{
+              display: 'flex',
+              alignItems: 'stretch',
+              height: controlSize,
+              p: 0,
+              overflow: 'hidden',
+              background: tabBackground,
+              '&[data-augmented-ui]': {
+                '--aug-tr': '5px',
+                '--aug-tl': '5px',
+                '--aug-bl': '5px',
+                '--aug-br': '5px',
+                '--aug-border-all': '2px',
+                '--aug-border-bottom': '-2px',
+                '--aug-border-bg': actionsBorder,
+              },
+            }}
+          >
+            <AugmentedIconButton
+              size="small"
+              shape="buttonRight"
+              disableRipple
+              color="inherit"
+              tabIndex={-1}
+              onClick={noopTitleAction}
+              sx={{
+                ...sharedControlSx,
+                '&:hover': {
+                  backgroundColor: controlHoverBg,
+                },
+              }}
+            >
+              <Maximize2 fontWeight={800} fontSize="2rem" strokeWidth={4} />
+            </AugmentedIconButton>
+            <AugmentedIconButton
+              size="small"
+              shape="buttonRight"
+              disableRipple
+              color="inherit"
+              tabIndex={-1}
+              onClick={noopTitleAction}
+              sx={{
+                ...sharedControlSx,
+                '&:hover': {
+                  backgroundColor: closeHoverBg,
+                  color: closeHoverFg,
+                },
+              }}
+            >
+              <X />
+            </AugmentedIconButton>
+          </Box>
         </Box>
 
         <Paper
@@ -130,7 +228,7 @@ function VignetteWindow() {
                 Sample Panel
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Title, body, controls, and status under your draft palette.
+                Title, body, controls, and status under this palette.
               </Typography>
             </Box>
 

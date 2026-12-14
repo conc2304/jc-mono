@@ -8,19 +8,11 @@ import {
   Typography,
   Button,
   TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
   Chip,
   Card,
   CardContent,
   Stack,
   Alert,
-  Switch,
-  FormControlLabel,
-  Tabs,
-  Tab,
   AppBar,
   Toolbar,
   useTheme,
@@ -38,7 +30,6 @@ import {
   Visibility,
   Save,
   RestartAlt,
-  PlayArrow,
   Close,
 } from '@mui/icons-material';
 
@@ -129,22 +120,6 @@ const CyberCard = styled(Card)(({ theme }) => ({
   },
 }));
 
-const CyberButton = styled(Button)(({ theme }) => ({
-  borderRadius: 0,
-  border: `2px solid ${theme.palette.primary.main}`,
-
-  fontSize: '12px',
-  fontWeight: 'bold',
-  letterSpacing: '2px',
-  textTransform: 'uppercase',
-  padding: '12px 24px',
-  transition: 'all 0.3s ease',
-  '&:hover': {
-    transform: 'translateY(-2px)',
-    boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.3)}`,
-  },
-}));
-
 const CyberTextField = styled(TextField)(({ theme }) => ({
   '& .MuiInputLabel-root': {
     color: theme.palette.primary.main,
@@ -168,22 +143,6 @@ const CyberTextField = styled(TextField)(({ theme }) => ({
       borderColor: theme.palette.primary.main,
       borderWidth: '2px',
     },
-  },
-}));
-
-const CyberSelect = styled(Select)(({ theme }) => ({
-  fontSize: '12px',
-  borderRadius: 0,
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: theme.palette.divider,
-    borderWidth: '2px',
-  },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: theme.palette.primary.main,
-  },
-  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: theme.palette.primary.main,
-    borderWidth: '2px',
   },
 }));
 
@@ -238,7 +197,6 @@ export const ThemeCustomizerPage: React.FC = () => {
   const { mode, resolvedMode, systemMode } = useColorMode();
 
   const [isCustomizing, setIsCustomizing] = useState(false);
-  const [activeTab, setActiveTab] = useState(0);
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -768,78 +726,106 @@ export const ThemeCustomizerPage: React.FC = () => {
                   borderColor={theme.palette.secondary.main}
                 >
                   <Box sx={{ p: 4 }}>
-                    <Grid container spacing={4}>
-                      <Grid size={{ xs: 12, lg: 8 }}>
-                        <Box sx={{ mb: 3 }}>
-                          <Typography
-                            variant="h5"
-                            sx={{
-                              color: 'success.main',
-
-                              fontWeight: 'bold',
-                            }}
-                          >
-                            {currentTheme?.name || 'No Theme Selected'}
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              color: 'text.secondary',
-
-                              mt: 1,
-                            }}
-                          >
-                            {currentTheme?.description ||
-                              'Please select a theme'}
-                          </Typography>
-                        </Box>
-
-                        <Stack
-                          direction="row"
-                          spacing={1}
-                          sx={{ flexWrap: 'wrap', gap: 1 }}
+                    <Grid container spacing={4} alignItems="stretch">
+                      <Grid size={{ xs: 12, lg: 8 }} sx={{ display: 'flex' }}>
+                        <Box
+                          sx={{
+                            display: 'grid',
+                            gridTemplateRows: '1fr auto',
+                            gap: 3,
+                            width: '100%',
+                            minHeight: '100%',
+                          }}
                         >
-                          <Chip
-                            label={
-                              currentTheme?.category?.toUpperCase() || 'NONE'
-                            }
-                            size="small"
-                            variant="outlined"
-                            sx={{
-                              borderRadius: 0,
-                              color: 'info.main',
-                              borderColor: 'info.main',
-
-                              fontSize: '10px',
-                            }}
-                          />
-                          <Chip
-                            label={`${resolvedMode.toUpperCase()}_MODE`}
-                            size="small"
-                            variant="outlined"
-                            sx={{
-                              borderRadius: 0,
-                              color: 'warning.main',
-                              borderColor: 'warning.main',
-
-                              fontSize: '10px',
-                            }}
-                          />
-                          {mode === 'system' && (
-                            <Chip
-                              label={`SYSTEM_${systemMode?.toUpperCase()}`}
-                              size="small"
-                              variant="outlined"
+                          <Box>
+                            <Typography
+                              variant="h5"
                               sx={{
-                                borderRadius: 0,
-                                color: 'secondary.main',
-                                borderColor: 'secondary.main',
-
-                                fontSize: '10px',
+                                color: 'success.main',
+                                fontWeight: 'bold',
                               }}
-                            />
-                          )}
-                        </Stack>
+                            >
+                              {currentTheme?.name || 'No Theme Selected'}
+                            </Typography>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                color: 'text.secondary',
+                                mt: 1,
+                                mb: 2,
+                              }}
+                            >
+                              {currentTheme?.description ||
+                                'Please select a theme'}
+                            </Typography>
+
+                            <Stack
+                              direction="row"
+                              spacing={1}
+                              sx={{ flexWrap: 'wrap', gap: 1 }}
+                            >
+                              <Chip
+                                label={
+                                  currentTheme?.category?.toUpperCase() ||
+                                  'NONE'
+                                }
+                                size="small"
+                                variant="outlined"
+                                sx={{
+                                  borderRadius: 0,
+                                  color: 'info.main',
+                                  borderColor: 'info.main',
+                                  fontSize: '10px',
+                                }}
+                              />
+                              <Chip
+                                label={`${resolvedMode.toUpperCase()}_MODE`}
+                                size="small"
+                                variant="outlined"
+                                sx={{
+                                  borderRadius: 0,
+                                  color: 'warning.main',
+                                  borderColor: 'warning.main',
+                                  fontSize: '10px',
+                                }}
+                              />
+                              {mode === 'system' && (
+                                <Chip
+                                  label={`SYSTEM_${systemMode?.toUpperCase()}`}
+                                  size="small"
+                                  variant="outlined"
+                                  sx={{
+                                    borderRadius: 0,
+                                    color: 'secondary.main',
+                                    borderColor: 'secondary.main',
+                                    fontSize: '10px',
+                                  }}
+                                />
+                              )}
+                            </Stack>
+                          </Box>
+
+                          <Box sx={{ justifySelf: 'start' }}>
+                            <AugmentedButton
+                              variant="outlined"
+                              color="warning"
+                              size="medium"
+                              shape="buttonClipped"
+                              onClick={() => {
+                                setIsCustomizing(true);
+                                if (scrollContainer.current) {
+                                  scrollContainer.current.scrollTo({
+                                    top: 0,
+                                    behavior: 'smooth',
+                                  });
+                                }
+                              }}
+                              startIcon={<PaletteIcon fontSize="small" />}
+                            >
+                              Create Custom
+                            </AugmentedButton>
+                          </Box>
+                        </Box>
                       </Grid>
 
                       {/* Color Palette */}
@@ -993,333 +979,22 @@ export const ThemeCustomizerPage: React.FC = () => {
                         </Typography>
                         <CyberTypography
                           variant="caption"
-                          sx={{ color: 'text.secondary', display: 'block' }}
+                          sx={{ color: 'text.secondary' }}
                         >
                           Custom Themes
                         </CyberTypography>
-                        <CyberButton
-                          size="small"
-                          variant={isCustomizing ? 'contained' : 'outlined'}
-                          onClick={() => {
-                            setIsCustomizing(!isCustomizing);
-                            if (scrollContainer.current) {
-                              scrollContainer.current.scrollTo({
-                                top: 0,
-                                behavior: 'smooth',
-                              });
-                            }
-                          }}
-                          sx={{
-                            mt: 1.5,
-                            borderColor: 'warning.main',
-                            color: isCustomizing
-                              ? 'background.default'
-                              : 'warning.main',
-                            backgroundColor: isCustomizing
-                              ? 'warning.main'
-                              : 'transparent',
-                            '&:hover': {
-                              backgroundColor: isCustomizing
-                                ? 'warning.main'
-                                : alpha(theme.palette.warning.main, 0.1),
-                            },
-                          }}
-                          startIcon={<PaletteIcon fontSize="small" />}
-                        >
-                          {isCustomizing ? 'Exit Customizer' : 'Create Custom'}
-                        </CyberButton>
                       </CardContent>
                     </CyberCard>
                   </Grid>
                 </Grid>
 
-                {/* Component Showcase */}
                 <CyberPaperSection
-                  title="COMPONENT_SHOWCASE"
-                  icon={<PlayArrow fontSize="small" />}
+                  title="THEME_PREVIEW"
+                  icon={<Visibility fontSize="small" />}
                   color={theme.palette.info.main}
                   borderColor={theme.palette.info.main}
                 >
-                  <Box sx={{ p: 4 }}>
-                    <Tabs
-                      value={activeTab}
-                      onChange={(_, newValue) => setActiveTab(newValue)}
-                      sx={{
-                        mb: 4,
-                        '& .MuiTab-root': {
-                          fontSize: '12px',
-                          fontWeight: 'bold',
-                          textTransform: 'uppercase',
-                          letterSpacing: '1px',
-                        },
-                        '& .MuiTabs-indicator': {
-                          height: '3px',
-                          backgroundColor: theme.palette.primary.main,
-                        },
-                      }}
-                    >
-                      <Tab label="Buttons" />
-                      <Tab label="Status" />
-                      <Tab label="Typography" />
-                      <Tab label="Forms" />
-                    </Tabs>
-
-                    {/* Tab Content */}
-                    {activeTab === 0 && (
-                      <Box>
-                        <CyberTypography
-                          variant="subtitle2"
-                          sx={{ color: 'secondary.main', mb: 3 }}
-                        >
-                          Button Variations
-                        </CyberTypography>
-                        <Grid container spacing={2}>
-                          {[
-                            { label: 'Primary Button', color: 'primary' },
-                            { label: 'Secondary Button', color: 'secondary' },
-                            { label: 'Success Button', color: 'success' },
-                            { label: 'Warning Button', color: 'warning' },
-                            { label: 'Error Button', color: 'error' },
-                            { label: 'Info Button', color: 'info' },
-                          ].map((btn, index) => (
-                            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-                              <Button
-                                fullWidth
-                                variant="contained"
-                                color={btn.color as any}
-                                sx={{
-                                  borderRadius: 0,
-
-                                  fontSize: '12px',
-                                  fontWeight: 'bold',
-                                  textTransform: 'uppercase',
-                                  py: 2,
-                                  border: `2px solid`,
-                                  borderColor: `${btn.color}.main`,
-                                }}
-                              >
-                                {btn.label}
-                              </Button>
-                            </Grid>
-                          ))}
-                        </Grid>
-                      </Box>
-                    )}
-
-                    {activeTab === 1 && (
-                      <Box>
-                        <CyberTypography
-                          variant="subtitle2"
-                          sx={{ color: 'secondary.main', mb: 3 }}
-                        >
-                          Status Cards
-                        </CyberTypography>
-                        <Grid container spacing={2}>
-                          {[
-                            {
-                              type: 'success',
-                              title: 'System Online',
-                              message: 'All systems operational',
-                              color: theme.palette.success.main,
-                            },
-                            {
-                              type: 'warning',
-                              title: 'Low Resources',
-                              message: 'Memory usage at 85%',
-                              color: theme.palette.warning.main,
-                            },
-                            {
-                              type: 'error',
-                              title: 'Connection Failed',
-                              message: 'Unable to connect to server',
-                              color: theme.palette.error.main,
-                            },
-                            {
-                              type: 'info',
-                              title: 'Update Available',
-                              message: 'New theme version ready',
-                              color: theme.palette.info.main,
-                            },
-                          ].map((status, index) => (
-                            <Grid size={{ xs: 12, md: 6 }} key={index}>
-                              <Alert
-                                severity={status.type as any}
-                                sx={{
-                                  borderRadius: 0,
-                                  border: `2px solid ${status.color}`,
-                                  backgroundColor: alpha(status.color, 0.1),
-                                  '& .MuiAlert-message': {},
-                                  '& .MuiAlert-icon': {
-                                    fontSize: '20px',
-                                  },
-                                }}
-                              >
-                                <Typography
-                                  variant="subtitle2"
-                                  sx={{ fontWeight: 'bold', mb: 0.5 }}
-                                >
-                                  {status.title}
-                                </Typography>
-                                <Typography variant="caption">
-                                  {status.message}
-                                </Typography>
-                              </Alert>
-                            </Grid>
-                          ))}
-                        </Grid>
-                      </Box>
-                    )}
-
-                    {activeTab === 2 && (
-                      <Box>
-                        <CyberTypography
-                          variant="subtitle2"
-                          sx={{ color: 'secondary.main', mb: 3 }}
-                        >
-                          Typography Scale
-                        </CyberTypography>
-                        <Stack spacing={2}>
-                          <Typography
-                            variant="h2"
-                            sx={{
-                              color: 'primary.main',
-
-                              fontWeight: 'bold',
-                            }}
-                          >
-                            H1 - Primary Heading
-                          </Typography>
-                          <Typography
-                            variant="h3"
-                            sx={{
-                              color: 'secondary.main',
-
-                              fontWeight: 'bold',
-                            }}
-                          >
-                            H2 - Secondary Heading
-                          </Typography>
-                          <Typography
-                            variant="h4"
-                            sx={{
-                              color: 'text.primary',
-
-                              fontWeight: 'semibold',
-                            }}
-                          >
-                            H3 - Tertiary Heading
-                          </Typography>
-                          <Typography
-                            variant="body1"
-                            sx={{
-                              color: 'text.primary',
-                            }}
-                          >
-                            Body text with normal weight and primary color
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              color: 'text.secondary',
-                            }}
-                          >
-                            Secondary text with smaller size and muted color
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              color: 'info.main',
-
-                              fontWeight: 'bold',
-                              textTransform: 'uppercase',
-                              letterSpacing: '2px',
-                            }}
-                          >
-                            Label text - uppercase and tracked
-                          </Typography>
-                        </Stack>
-                      </Box>
-                    )}
-
-                    {activeTab === 3 && (
-                      <Box>
-                        <CyberTypography
-                          variant="subtitle2"
-                          sx={{ color: 'secondary.main', mb: 3 }}
-                        >
-                          Form Elements
-                        </CyberTypography>
-                        <Grid container spacing={4}>
-                          <Grid size={{ xs: 12, md: 6 }}>
-                            <Stack spacing={3}>
-                              <CyberTextField
-                                fullWidth
-                                label="Input Field"
-                                placeholder="Enter text here..."
-                                variant="outlined"
-                              />
-                              <FormControl fullWidth>
-                                <InputLabel
-                                  sx={{
-                                    fontSize: '12px',
-                                    fontWeight: 'bold',
-                                    textTransform: 'uppercase',
-                                  }}
-                                >
-                                  Select Dropdown
-                                </InputLabel>
-                                <CyberSelect
-                                  label="Select Dropdown"
-                                  defaultValue=""
-                                >
-                                  <MenuItem value="option1">Option 1</MenuItem>
-                                  <MenuItem value="option2">Option 2</MenuItem>
-                                  <MenuItem value="option3">Option 3</MenuItem>
-                                </CyberSelect>
-                              </FormControl>
-                            </Stack>
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 6 }}>
-                            <Stack spacing={3}>
-                              <CyberTextField
-                                fullWidth
-                                label="Textarea"
-                                placeholder="Enter multiple lines..."
-                                multiline
-                                rows={4}
-                                variant="outlined"
-                              />
-                              <FormControlLabel
-                                control={
-                                  <Switch
-                                    sx={{
-                                      '& .MuiSwitch-track': {
-                                        borderRadius: 0,
-                                      },
-                                      '& .MuiSwitch-thumb': {
-                                        borderRadius: 0,
-                                      },
-                                    }}
-                                  />
-                                }
-                                label={
-                                  <Typography
-                                    sx={{
-                                      fontSize: '12px',
-                                      fontWeight: 'bold',
-                                      textTransform: 'uppercase',
-                                    }}
-                                  >
-                                    Toggle Switch
-                                  </Typography>
-                                }
-                              />
-                            </Stack>
-                          </Grid>
-                        </Grid>
-                      </Box>
-                    )}
-                  </Box>
+                  <ThemePreviewVignette />
                 </CyberPaperSection>
               </Stack>
             )}

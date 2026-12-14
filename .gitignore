@@ -13,8 +13,6 @@ out-tsc
 
 # dependencies
 node_modules
-.pnpm-store
-pnpm-lock.yaml
 
 # IDEs and editors
 /.idea
