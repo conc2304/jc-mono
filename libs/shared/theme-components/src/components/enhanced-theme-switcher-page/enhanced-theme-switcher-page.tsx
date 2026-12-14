@@ -7,7 +7,6 @@ import {
   Paper,
   Typography,
   Button,
-  IconButton,
   TextField,
   Select,
   MenuItem,
@@ -40,8 +39,7 @@ import {
   Save,
   RestartAlt,
   PlayArrow,
-  Delete as DeleteIcon,
-  FlashOn,
+  Close,
 } from '@mui/icons-material';
 
 import {
@@ -49,17 +47,75 @@ import {
   useColorMode,
   useEnhancedTheme,
 } from '@jc/themes';
+import { AugmentedButton, TitleBarName } from '@jc/ui-components';
 
 import { ColorModeSwitcherSpeedDial } from '../color-mode-switcher-speed-dial';
+import { ThemePreviewVignette } from './theme-preview-vignette';
+import { ThemeSelectorTile } from './theme-selector-tile';
 
 // Styled Components with Cyberpunk Aesthetic
+/** Matches global MuiPaper fill so section title tabs can share the same paint. */
+const cyberPaperBackground = (theme: {
+  palette: { background: { paper: string } };
+}) => alpha(theme.palette.background.paper, 0.7);
+
 const CyberPaper = styled(Paper)(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
+  backgroundColor: cyberPaperBackground(theme),
   border: `2px solid ${theme.palette.primary.main}`,
   borderRadius: 0,
   boxShadow: `0 0 20px ${alpha(theme.palette.primary.main, 0.3)}`,
   overflow: 'hidden',
 }));
+
+/** Section paper with a TitleBarName tab sitting on the top border (not inside). */
+const CyberPaperSection = ({
+  title,
+  icon,
+  color,
+  borderColor,
+  children,
+  paperSx,
+  sx,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  color: string;
+  borderColor: string;
+  children: React.ReactNode;
+  paperSx?: object;
+  sx?: object;
+}) => {
+  const theme = useTheme();
+
+  return (
+    <Box
+      className="CyberPaperSection--root"
+      sx={{ position: 'relative', ...sx }}
+    >
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          alignItems: 'flex-end',
+          px: 2,
+          // Sit the tab on the paper's top edge (TitleBar uses -2px bottom border).
+          mb: '-2px',
+        }}
+      >
+        <TitleBarName
+          asWindowTab={false}
+          icon={icon}
+          title={title}
+          background={cyberPaperBackground(theme)}
+          color={color}
+          borderColor={borderColor}
+        />
+      </Box>
+      <CyberPaper sx={{ borderColor, ...paperSx }}>{children}</CyberPaper>
+    </Box>
+  );
+};
 
 const CyberCard = styled(Card)(({ theme }) => ({
   backgroundColor: theme.palette.background.paper,
@@ -167,21 +223,6 @@ const StatusIndicator = styled(Box)<{ colors: string[] }>(({ colors }) => {
   };
 });
 
-const ColorSwatch = styled(Box)<{ color: string }>(({ color, theme }) => ({
-  width: '40px',
-  height: '40px',
-  backgroundColor: color,
-  border: `2px solid ${theme.palette.divider}`,
-  cursor: 'pointer',
-  transition: 'all 0.3s ease',
-  position: 'relative',
-  '&:hover': {
-    transform: 'scale(1.1)',
-    borderColor: theme.palette.primary.main,
-    zIndex: 1,
-  },
-}));
-
 export const ThemeCustomizerPage: React.FC = () => {
   const theme = useTheme();
   const {
@@ -191,7 +232,6 @@ export const ThemeCustomizerPage: React.FC = () => {
     changeTheme,
     addTheme,
     removeTheme,
-    resetToDefaultThemes,
     isHydrated,
   } = useEnhancedTheme();
 
@@ -375,161 +415,6 @@ export const ThemeCustomizerPage: React.FC = () => {
     </Box>
   );
 
-  // Demo Component
-  const DemoSection: React.FC = () => (
-    <CyberPaper sx={{ p: 4 }}>
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <CyberTypography
-          variant="h6"
-          sx={{ color: customColors.primary, mb: 1 }}
-        >
-          THEME_PREVIEW
-        </CyberTypography>
-        <Typography
-          variant="caption"
-          sx={{ color: customColors.textSecondary }}
-        >
-          Live preview of your custom theme
-        </Typography>
-      </Box>
-
-      <Grid container spacing={4}>
-        {/* Buttons */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <CyberTypography
-            variant="subtitle2"
-            sx={{ color: customColors.secondary, mb: 2 }}
-          >
-            Interactive Elements
-          </CyberTypography>
-          <Stack spacing={2}>
-            <Button
-              fullWidth
-              variant="contained"
-              sx={{
-                backgroundColor: customColors.primary,
-                color: customColors.background,
-                border: `2px solid ${customColors.primary}`,
-                borderRadius: 0,
-
-                fontSize: '12px',
-                fontWeight: 'bold',
-                textTransform: 'uppercase',
-                '&:hover': {
-                  backgroundColor: customColors.primary,
-                  opacity: 0.8,
-                },
-              }}
-            >
-              Primary Action
-            </Button>
-            <Button
-              fullWidth
-              variant="outlined"
-              sx={{
-                color: customColors.secondary,
-                borderColor: customColors.secondary,
-                borderWidth: '2px',
-                borderRadius: 0,
-
-                fontSize: '12px',
-                fontWeight: 'bold',
-                textTransform: 'uppercase',
-                '&:hover': { borderWidth: '2px', opacity: 0.8 },
-              }}
-            >
-              Secondary Action
-            </Button>
-            <Button
-              fullWidth
-              variant="contained"
-              sx={{
-                backgroundColor: customColors.success,
-                color: customColors.background,
-                border: `2px solid ${customColors.success}`,
-                borderRadius: 0,
-
-                fontSize: '12px',
-                fontWeight: 'bold',
-                textTransform: 'uppercase',
-                '&:hover': {
-                  backgroundColor: customColors.success,
-                  opacity: 0.8,
-                },
-              }}
-            >
-              Success Action
-            </Button>
-          </Stack>
-        </Grid>
-
-        {/* Status Indicators */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <CyberTypography
-            variant="subtitle2"
-            sx={{ color: customColors.secondary, mb: 2 }}
-          >
-            Status Indicators
-          </CyberTypography>
-          <Stack spacing={2}>
-            {[
-              { color: customColors.info, text: 'Information Message' },
-              { color: customColors.warning, text: 'Warning Message' },
-              { color: customColors.error, text: 'Error Message' },
-            ].map((status, index) => (
-              <Box
-                key={index}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 2,
-                  p: 2,
-                  border: `1px solid ${status.color}`,
-                  backgroundColor: `${status.color}20`,
-                }}
-              >
-                <StatusIndicator colors={[status.color]} />
-                <Typography variant="caption">{status.text}</Typography>
-              </Box>
-            ))}
-          </Stack>
-        </Grid>
-
-        {/* Color Palette Display */}
-        <Grid size={{ xs: 12 }}>
-          <CyberTypography
-            variant="subtitle2"
-            sx={{ color: customColors.secondary, mb: 2 }}
-          >
-            Color Palette
-          </CyberTypography>
-          <Grid container spacing={1}>
-            {Object.entries(customColors).map(([key, color]) => (
-              <Grid size={{ xs: 4, sm: 3, md: 2 }} key={key}>
-                <Box sx={{ textAlign: 'center' }}>
-                  <ColorSwatch
-                    color={color}
-                    sx={{ width: '100%', height: 60, mb: 1 }}
-                  />
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontSize: '10px',
-                      textTransform: 'uppercase',
-                      color: customColors.textSecondary,
-                    }}
-                  >
-                    {key}
-                  </Typography>
-                </Box>
-              </Grid>
-            ))}
-          </Grid>
-        </Grid>
-      </Grid>
-    </CyberPaper>
-  );
-
   // Show loading state if not hydrated
   if (!isHydrated) {
     return (
@@ -593,252 +478,112 @@ export const ThemeCustomizerPage: React.FC = () => {
         className="EnhancedThemeSwitcher--main-content"
         maxWidth="xl"
         ref={scrollContainer}
-        sx={{ pt: 4, height: '100%', overflowY: 'auto', flexGrow: 1 }}
+        sx={{
+          pt: 4,
+          pb: 4,
+          height: '100%',
+          overflow: 'hidden',
+          flexGrow: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0,
+          // Layout against the Theme Picker window width, not the viewport.
+          containerType: 'inline-size',
+        }}
       >
-        <Grid container spacing={4}>
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 4,
+            flex: 1,
+            minHeight: 0,
+            gridTemplateColumns: '1fr',
+            overflowY: 'auto',
+            // ~768px content width: keep side-by-side until the window is actually narrow.
+            '@container (min-width: 48rem)': {
+              gridTemplateColumns: 'minmax(13.125rem, 1fr) 2fr',
+              gridTemplateRows: 'minmax(0, 1fr)',
+              overflow: 'hidden',
+            },
+          }}
+        >
           {/* Theme Selector Panel */}
-          <Grid size={{ xs: 12, xl: 4 }}>
-            <Stack spacing={3}>
-              {/* Theme Selector */}
-              <CyberPaper>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderBottom: `2px solid ${theme.palette.primary.main}`,
-                  }}
-                >
-                  <CyberTypography variant="h3" color="primary">
-                    <PaletteIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-                    THEME_SELECTOR
-                  </CyberTypography>
-                </Box>
-
-                <Box sx={{ p: 3 }}>
-                  <Stack spacing={2}>
-                    {themes.map((themeOption) => (
-                      <CyberCard
-                        key={themeOption.id}
-                        sx={{
-                          cursor: 'pointer',
-                          borderColor:
-                            currentThemeId === themeOption.id
-                              ? 'warning.main'
-                              : 'divider',
-                          backgroundColor:
-                            currentThemeId === themeOption.id
-                              ? alpha(theme.palette.warning.main, 0.1)
-                              : 'transparent',
-                        }}
-                        onClick={() => handleThemeChange(themeOption.id)}
-                      >
-                        <CardContent sx={{ p: 2 }}>
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'flex-start',
-                              mb: 2,
-                            }}
-                          >
-                            <Box>
-                              <Typography
-                                variant="subtitle2"
-                                sx={{
-                                  color: 'success.main',
-
-                                  fontWeight: 'bold',
-                                }}
-                              >
-                                {themeOption.name}
-                              </Typography>
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  color: 'text.secondary',
-                                }}
-                              >
-                                {themeOption.description}
-                              </Typography>
-                            </Box>
-                            <Stack
-                              direction="row"
-                              spacing={1}
-                              alignItems="center"
-                            >
-                              <Chip
-                                label={themeOption.category}
-                                size="small"
-                                variant="outlined"
-                                sx={{
-                                  borderRadius: 0,
-                                  color: 'info.main',
-                                  borderColor: 'info.main',
-
-                                  fontSize: '10px',
-                                  textTransform: 'uppercase',
-                                }}
-                              />
-                              {themeOption.category === 'custom' && (
-                                <IconButton
-                                  size="small"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteTheme(
-                                      themeOption.id,
-                                      themeOption.name
-                                    );
-                                  }}
-                                  sx={{
-                                    color: 'error.main',
-                                    '&:hover': {
-                                      backgroundColor: alpha(
-                                        theme.palette.error.main,
-                                        0.1
-                                      ),
-                                    },
-                                  }}
-                                >
-                                  <DeleteIcon fontSize="small" />
-                                </IconButton>
-                              )}
-                            </Stack>
-                          </Box>
-
-                          {/* Color Preview */}
-                          <Stack direction="row" spacing={0.5} sx={{ mt: 2 }}>
-                            {Object.entries(
-                              resolvedMode === 'dark'
-                                ? themeOption.darkPalette
-                                : themeOption.lightPalette
-                            )
-                              .filter(([key]) =>
-                                [
-                                  'primary',
-                                  'secondary',
-                                  'warning',
-                                  'error',
-                                  'success',
-                                  'info',
-                                ].includes(key)
-                              )
-                              .map(([key, value]) => (
-                                <Box
-                                  key={key}
-                                  sx={{
-                                    width: 20,
-                                    height: 20,
-                                    backgroundColor: value.main,
-                                    border: `1px solid ${theme.palette.divider}`,
-                                  }}
-                                  title={key}
-                                />
-                              ))}
-                          </Stack>
-                        </CardContent>
-                      </CyberCard>
-                    ))}
-                  </Stack>
-                </Box>
-              </CyberPaper>
-
-              {/* Quick Actions */}
-              <CyberPaper sx={{ borderColor: 'secondary.main' }}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderBottom: `2px solid ${theme.palette.secondary.main}`,
-                  }}
-                >
-                  <CyberTypography
-                    variant="subtitle1"
-                    sx={{ color: 'secondary.main' }}
-                  >
-                    <FlashOn sx={{ mr: 1, verticalAlign: 'middle' }} />
-                    QUICK_ACTIONS
-                  </CyberTypography>
-                </Box>
-                <Box sx={{ p: 3 }}>
-                  <Stack spacing={2}>
-                    <CyberButton
-                      fullWidth
-                      variant={isCustomizing ? 'contained' : 'outlined'}
-                      onClick={() => {
-                        setIsCustomizing(!isCustomizing);
-                        if (scrollContainer.current) {
-                          scrollContainer.current.scrollTo({
-                            top: 0,
-                            behavior: 'smooth',
-                          });
-                        }
-                      }}
-                      sx={{
-                        borderColor: 'warning.main',
-                        color: isCustomizing
-                          ? 'background.default'
-                          : 'warning.main',
-                        backgroundColor: isCustomizing
-                          ? 'warning.main'
-                          : 'transparent',
-                        '&:hover': {
-                          backgroundColor: isCustomizing
-                            ? 'warning.main'
-                            : alpha(theme.palette.warning.main, 0.1),
-                        },
-                      }}
-                      startIcon={<PaletteIcon />}
-                    >
-                      {isCustomizing ? 'Exit Customizer' : 'Create Custom'}
-                    </CyberButton>
-
-                    <CyberButton
-                      fullWidth
-                      variant="outlined"
-                      onClick={() => {
-                        resetToDefaultThemes();
-                        setSnackbar({
-                          open: true,
-                          message: 'Reset to default themes',
-                          severity: 'info',
-                        });
-                      }}
-                      sx={{
-                        borderColor: 'error.main',
-                        color: 'error.main',
-                        '&:hover': {
-                          backgroundColor: alpha(theme.palette.error.main, 0.1),
-                        },
-                      }}
-                      startIcon={<RestartAlt />}
-                    >
-                      Reset All
-                    </CyberButton>
-                  </Stack>
-                </Box>
-              </CyberPaper>
-            </Stack>
-          </Grid>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              minHeight: 0,
+              maxHeight: '40vh',
+              '@container (min-width: 48rem)': {
+                maxHeight: 'none',
+                height: '100%',
+              },
+            }}
+          >
+            <CyberPaperSection
+              title="THEME_SELECTOR"
+              icon={<PaletteIcon fontSize="small" />}
+              color={theme.palette.primary.main}
+              borderColor={theme.palette.primary.main}
+              sx={{
+                minWidth: '13.125rem', // 210px
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+              paperSx={{
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+              }}
+            >
+              <Box
+                sx={{
+                  p: 3,
+                  flex: 1,
+                  minHeight: 0,
+                  overflowY: 'auto',
+                }}
+              >
+                <Stack spacing={2}>
+                  {themes.map((themeOption) => (
+                    <ThemeSelectorTile
+                      key={themeOption.id}
+                      themeOption={themeOption}
+                      selected={currentThemeId === themeOption.id}
+                      resolvedMode={resolvedMode}
+                      onSelect={handleThemeChange}
+                      onDelete={handleDeleteTheme}
+                    />
+                  ))}
+                </Stack>
+              </Box>
+            </CyberPaperSection>
+          </Box>
 
           {/* Main Content Area */}
-          <Grid size={{ xs: 12, xl: 8 }}>
+          <Box
+            sx={{
+              minWidth: 0,
+              minHeight: 0,
+              '@container (min-width: 48rem)': {
+                height: '100%',
+                overflowY: 'auto',
+              },
+            }}
+          >
             {isCustomizing ? (
               /* Theme Customizer */
               <Stack spacing={4}>
-                <CyberPaper sx={{ borderColor: 'warning.main' }}>
-                  <Box
-                    sx={{
-                      p: 2,
-                      borderBottom: `2px solid ${theme.palette.warning.main}`,
-                    }}
-                  >
-                    <CyberTypography
-                      variant="h6"
-                      sx={{ color: 'warning.main' }}
-                    >
-                      <PaletteIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-                      THEME_CUSTOMIZER
-                    </CyberTypography>
-                  </Box>
-
+                <CyberPaperSection
+                  title="THEME_CUSTOMIZER"
+                  icon={<PaletteIcon fontSize="small" />}
+                  color={theme.palette.warning.main}
+                  borderColor={theme.palette.warning.main}
+                >
                   <Box sx={{ p: 4 }}>
                     <Grid container spacing={4}>
                       {/* Core Colors */}
@@ -965,80 +710,63 @@ export const ThemeCustomizerPage: React.FC = () => {
                         direction={{ xs: 'column', sm: 'row' }}
                         spacing={2}
                       >
-                        <CyberButton
-                          variant="contained"
+                        <AugmentedButton
+                          variant="outlined"
+                          color="success"
+                          size="large"
+                          shape="buttonLeftTop"
                           onClick={applyCustomTheme}
-                          sx={{
-                            flex: 1,
-                            backgroundColor: 'success.main',
-                            borderColor: 'success.main',
-                            color: 'background.default',
-                            '&:hover': {
-                              backgroundColor: 'success.main',
-                              opacity: 0.8,
-                            },
-                          }}
                           startIcon={<Save />}
+                          sx={{ flex: 1 }}
                         >
                           Apply Custom Theme
-                        </CyberButton>
+                        </AugmentedButton>
 
-                        <CyberButton
+                        <AugmentedButton
                           variant="outlined"
+                          color="error"
+                          size="large"
+                          shape="buttonMiddle"
                           onClick={resetCustomColors}
-                          sx={{
-                            borderColor: 'error.main',
-                            color: 'error.main',
-                            '&:hover': {
-                              backgroundColor: alpha(
-                                theme.palette.error.main,
-                                0.1
-                              ),
-                            },
-                          }}
                           startIcon={<RestartAlt />}
                         >
                           Reset
-                        </CyberButton>
+                        </AugmentedButton>
+
+                        <AugmentedButton
+                          variant="outlined"
+                          color="warning"
+                          size="large"
+                          shape="buttonRightTop"
+                          onClick={() => setIsCustomizing(false)}
+                          startIcon={<Close />}
+                        >
+                          Exit
+                        </AugmentedButton>
                       </Stack>
                     </Box>
                   </Box>
-                </CyberPaper>
+                </CyberPaperSection>
 
-                {/* Live Preview */}
-                <Box
-                  sx={{
-                    borderLeft: `4px solid ${theme.palette.info.main}`,
-                    pl: 2,
-                  }}
+                <CyberPaperSection
+                  title="LIVE_PREVIEW"
+                  icon={<Visibility fontSize="small" />}
+                  color={theme.palette.info.main}
+                  borderColor={theme.palette.info.main}
                 >
-                  <CyberTypography
-                    variant="h6"
-                    sx={{ color: 'info.main', mb: 2 }}
-                  >
-                    <Visibility sx={{ mr: 1, verticalAlign: 'middle' }} />
-                    LIVE_PREVIEW
-                  </CyberTypography>
-                  <DemoSection />
-                </Box>
+                  <ThemePreviewVignette colors={customColors} />
+                </CyberPaperSection>
               </Stack>
             ) : (
               /* Theme Details & Preview */
               <Stack spacing={4}>
                 {/* Current Theme Details */}
-                <CyberPaper sx={{ borderColor: 'secondary.main' }}>
-                  <Box
-                    sx={{
-                      p: 2,
-                      borderBottom: `2px solid ${theme.palette.secondary.main}`,
-                    }}
-                  >
-                    <CyberTypography variant="h3" color="secondary">
-                      <MonitorIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-                      CURRENT_THEME
-                    </CyberTypography>
-                  </Box>
-
+                <CyberPaperSection
+                  title="CURRENT_THEME"
+                  icon={<MonitorIcon fontSize="small" />}
+                  color={theme.palette.secondary.main}
+                  borderColor={theme.palette.secondary.main}
+                >
                   <Box sx={{ p: 4 }}>
                     <Grid container spacing={4}>
                       <Grid size={{ xs: 12, lg: 8 }}>
@@ -1138,9 +866,31 @@ export const ThemeCustomizerPage: React.FC = () => {
                               .map(([key, value]) => (
                                 <Grid size={{ xs: 4 }} key={key}>
                                   <Box sx={{ textAlign: 'center' }}>
-                                    <ColorSwatch
-                                      color={value.main}
-                                      sx={{ width: '100%', height: 50, mb: 1 }}
+                                    <Box
+                                      data-augmented-ui="all-hex-alt border"
+                                      title={key}
+                                      sx={{
+                                        mx: 'auto',
+                                        mb: 1,
+                                        backgroundColor: value.main,
+                                        cursor: 'pointer',
+                                        transition: 'transform 0.3s ease',
+                                        '&[data-augmented-ui]': {
+                                          // Size via aug only so hex keeps its aspect ratio.
+                                          '--aug-all-width': '3.125rem', // 50px
+                                          '--aug-border-all': '2px',
+                                          '--aug-border-bg':
+                                            theme.palette.divider,
+                                        },
+                                        '&:hover': {
+                                          transform: 'scale(1.1)',
+                                          zIndex: 1,
+                                          '&[data-augmented-ui]': {
+                                            '--aug-border-bg':
+                                              theme.palette.primary.main,
+                                          },
+                                        },
+                                      }}
                                     />
                                     <Typography
                                       variant="caption"
@@ -1172,7 +922,7 @@ export const ThemeCustomizerPage: React.FC = () => {
                       </Grid>
                     </Grid>
                   </Box>
-                </CyberPaper>
+                </CyberPaperSection>
 
                 {/* Theme Statistics */}
                 <Grid container spacing={3}>
@@ -1243,29 +993,53 @@ export const ThemeCustomizerPage: React.FC = () => {
                         </Typography>
                         <CyberTypography
                           variant="caption"
-                          sx={{ color: 'text.secondary' }}
+                          sx={{ color: 'text.secondary', display: 'block' }}
                         >
                           Custom Themes
                         </CyberTypography>
+                        <CyberButton
+                          size="small"
+                          variant={isCustomizing ? 'contained' : 'outlined'}
+                          onClick={() => {
+                            setIsCustomizing(!isCustomizing);
+                            if (scrollContainer.current) {
+                              scrollContainer.current.scrollTo({
+                                top: 0,
+                                behavior: 'smooth',
+                              });
+                            }
+                          }}
+                          sx={{
+                            mt: 1.5,
+                            borderColor: 'warning.main',
+                            color: isCustomizing
+                              ? 'background.default'
+                              : 'warning.main',
+                            backgroundColor: isCustomizing
+                              ? 'warning.main'
+                              : 'transparent',
+                            '&:hover': {
+                              backgroundColor: isCustomizing
+                                ? 'warning.main'
+                                : alpha(theme.palette.warning.main, 0.1),
+                            },
+                          }}
+                          startIcon={<PaletteIcon fontSize="small" />}
+                        >
+                          {isCustomizing ? 'Exit Customizer' : 'Create Custom'}
+                        </CyberButton>
                       </CardContent>
                     </CyberCard>
                   </Grid>
                 </Grid>
 
                 {/* Component Showcase */}
-                <CyberPaper sx={{ borderColor: 'info.main' }}>
-                  <Box
-                    sx={{
-                      p: 2,
-                      borderBottom: `2px solid ${theme.palette.info.main}`,
-                    }}
-                  >
-                    <CyberTypography variant="h6" sx={{ color: 'info.main' }}>
-                      <PlayArrow sx={{ mr: 1, verticalAlign: 'middle' }} />
-                      COMPONENT_SHOWCASE
-                    </CyberTypography>
-                  </Box>
-
+                <CyberPaperSection
+                  title="COMPONENT_SHOWCASE"
+                  icon={<PlayArrow fontSize="small" />}
+                  color={theme.palette.info.main}
+                  borderColor={theme.palette.info.main}
+                >
                   <Box sx={{ p: 4 }}>
                     <Tabs
                       value={activeTab}
@@ -1546,11 +1320,11 @@ export const ThemeCustomizerPage: React.FC = () => {
                       </Box>
                     )}
                   </Box>
-                </CyberPaper>
+                </CyberPaperSection>
               </Stack>
             )}
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
       </Container>
 
       {/* Footer Status */}
