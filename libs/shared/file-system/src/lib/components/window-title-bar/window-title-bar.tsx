@@ -92,11 +92,10 @@ export const WindowTitleBar = ({
           data-augmented-ui="border tl-2-clip-y tr-clip"
           sx={{
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'stretch',
             height: theme.mixins.window.titleBar.height,
-            pt: 0.5,
-            pr: 0.5,
-            pl: 1,
+            p: 0,
+            overflow: 'hidden',
             transition: theme.transitions.create(['background']),
             background: appearance.background,
             backdropFilter: 'blur(4px)',

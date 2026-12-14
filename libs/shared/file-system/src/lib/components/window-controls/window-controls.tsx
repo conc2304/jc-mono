@@ -29,13 +29,19 @@ export const WindowControls = ({
   const theme = useTheme();
   const isXs = useMediaQuery(theme.breakpoints.down('md'));
 
+  const controlSize = theme.mixins.window.titleBar.height;
+
   const sharedButtonSx = {
     color: appearance.foreground,
-    overflow: 'visible',
+    height: '100%',
+    width: controlSize,
+    minWidth: controlSize,
+    p: 0,
+    borderRadius: 0,
     '& svg': { strokeWidth: '2.5px !important' },
     '&:focus-visible': {
       outline: `2px solid ${appearance.focusRing}`,
-      outlineOffset: 2,
+      outlineOffset: -2,
       zIndex: 1,
     },
     '&[data-augmented-ui]:hover': {
@@ -97,13 +103,13 @@ export const WindowControls = ({
     <Box
       sx={{
         display: 'flex',
-        alignItems: 'center',
-        height: theme.mixins.window.titleBar.height,
-        overflow: 'visible',
+        alignItems: 'stretch',
+        height: '100%',
+        color: appearance.foreground,
       }}
     >
       {!isXs && (
-        <Box sx={{ display: 'flex', color: appearance.foreground }}>
+        <>
           {hasMinimize && (
             <AugmentedIconButton
               {...controlButtonProps}
@@ -131,21 +137,19 @@ export const WindowControls = ({
               getMaximizeIcon()
             )}
           </AugmentedIconButton>
-        </Box>
+        </>
       )}
 
-      <Box sx={{ color: appearance.foreground }}>
-        <AugmentedIconButton
-          {...closeButtonProps}
-          onClick={(e) => {
-            e.stopPropagation();
-            closeWindow(id);
-          }}
-          aria-label="Close window"
-        >
-          <X />
-        </AugmentedIconButton>
-      </Box>
+      <AugmentedIconButton
+        {...closeButtonProps}
+        onClick={(e) => {
+          e.stopPropagation();
+          closeWindow(id);
+        }}
+        aria-label="Close window"
+      >
+        <X />
+      </AugmentedIconButton>
     </Box>
   );
 };
