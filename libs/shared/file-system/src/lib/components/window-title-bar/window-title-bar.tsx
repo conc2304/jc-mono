@@ -54,6 +54,7 @@ export const WindowTitleBar = ({
         <Box
           className="TitleBar--actions"
           data-augmented-ui="border tl-2-clip-y tr-clip"
+          onMouseDown={(e) => e.stopPropagation()}
           sx={{
             display: 'flex',
             alignItems: 'stretch',

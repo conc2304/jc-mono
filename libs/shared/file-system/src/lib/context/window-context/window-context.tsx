@@ -290,10 +290,12 @@ export const WindowProvider: React.FC<{
   );
 
   const onWindowAnimationComplete = useCallback((windowId: string) => {
+    let skippedBecauseClosing = false;
     setWindows((prev) =>
       prev.map((window) => {
         if (window.id !== windowId) return window;
         if (window.isClosing || window.animationState === 'closing') {
+          skippedBecauseClosing = true;
           return window;
         }
         return {
@@ -303,6 +305,8 @@ export const WindowProvider: React.FC<{
         };
       })
     );
+    // Never clear the close-removal timeout when skipping due to close-in-progress.
+    if (skippedBecauseClosing) return;
     const timeout = animationTimeouts.current.get(windowId);
     if (timeout) {
       clearTimeout(timeout);
@@ -600,6 +604,21 @@ export const WindowProvider: React.FC<{
       // Cancel dock/maximize/minimize/open timers so they cannot abort closing.
       clearWindowAnimationTimeouts(windowId);
 
+      // Abort any in-progress titlebar drag so mouseup cannot dock over close.
+      if (windowDragRef.current.isDragging && draggedWindow === windowId) {
+        windowDragRef.current.isDragging = false;
+        const el = document.querySelector(
+          `[data-window-id="${windowId}"]`
+        ) as HTMLElement | null;
+        if (el) {
+          el.style.willChange = '';
+          el.style.transform = '';
+          el.style.zIndex = '';
+          el.style.opacity = '';
+        }
+        setDraggedWindow(null);
+      }
+
       setWindows((prev) =>
         prev.map((window) =>
           window.id === windowId
@@ -624,6 +643,7 @@ export const WindowProvider: React.FC<{
       onWindowCloseAnimationComplete,
       clearWindowAnimationTimeouts,
       setWindowAnimationTimeout,
+      draggedWindow,
     ]
   );
 
@@ -799,8 +819,20 @@ export const WindowProvider: React.FC<{
 
       if (e.button === 2) return;
 
-      const window = windows.find((w) => w.id === windowId);
-      if (window?.animationState && window.animationState !== 'normal') return;
+      const target = e.target as HTMLElement | null;
+      const fromActions = !!target?.closest?.(
+        '.TitleBar--actions, button, [role="button"]'
+      );
+      // Controls live inside the move handler; ignore drags that start on them.
+      if (fromActions) return;
+
+      const windowMeta = windows.find((w) => w.id === windowId);
+      if (
+        windowMeta?.animationState &&
+        windowMeta.animationState !== 'normal'
+      ) {
+        return;
+      }
 
       const windowElement = e.currentTarget;
       const rect = windowElement.getBoundingClientRect();
@@ -906,15 +938,30 @@ export const WindowProvider: React.FC<{
       `[data-window-id="${draggedWindow}"]`
     ) as HTMLElement;
 
-    if (windowElement) {
-      const dockZone = getDockZone(
-        windowDragRef.current.currentX,
-        windowDragRef.current.currentY
-      );
+    const currentWindow = windows.find((w) => w.id === draggedWindow);
+    const dockZone = getDockZone(
+      windowDragRef.current.currentX,
+      windowDragRef.current.currentY
+    );
 
+    // Close/minimize already in progress — do not dock or commit drag geometry.
+    if (
+      currentWindow?.isClosing ||
+      currentWindow?.animationState === 'closing'
+    ) {
+      if (windowElement) {
+        windowElement.style.willChange = '';
+        windowElement.style.transform = '';
+        windowElement.style.zIndex = '';
+        windowElement.style.opacity = '';
+      }
+      setDraggedWindow(null);
+      return;
+    }
+
+    if (windowElement) {
       if (dockZone) {
         const dockPos = getDockPosition(dockZone);
-        const currentWindow = windows.find((w) => w.id === draggedWindow);
 
         const previousState =
           currentWindow && !currentWindow.maximized && !currentWindow.docked

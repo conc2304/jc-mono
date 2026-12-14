@@ -212,7 +212,11 @@ export const Window = React.memo(
 
     // Get animation styles based on current state and animation type
     const getAnimationStyles = () => {
-      const baseTransition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+      const layoutTransition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+      // Close/minimize must not animate left/top/width/height or a concurrent
+      // dock/restore geometry change looks like a half-screen minimize.
+      const closeTransition =
+        'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
       const fadeTransition = 'opacity 0.3s ease-in-out';
 
       // Use fade animations
@@ -236,7 +240,7 @@ export const Window = React.memo(
           case 'maximizing':
           case 'docking':
             return {
-              transition: baseTransition,
+              transition: layoutTransition,
             };
           default:
             return {
@@ -252,28 +256,29 @@ export const Window = React.memo(
           return {
             transform: 'scale(1)',
             opacity: 1,
-            transition: baseTransition,
+            transition: layoutTransition,
             animation: 'windowOpen 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards',
           };
         case 'closing':
           return {
             transform: 'scale(0.8)',
             opacity: 0,
-            transition: baseTransition,
+            transition: closeTransition,
           };
         case 'minimizing':
           return {
             transform: 'scale(0.3) translateY(50vh)',
             opacity: 0.3,
-            transition: 'all 0.25s ease-in-out',
+            transition:
+              'transform 0.25s ease-in-out, opacity 0.25s ease-in-out',
           };
         case 'maximizing':
           return {
-            transition: baseTransition,
+            transition: layoutTransition,
           };
         case 'docking':
           return {
-            transition: baseTransition,
+            transition: layoutTransition,
           };
         default:
           return {
