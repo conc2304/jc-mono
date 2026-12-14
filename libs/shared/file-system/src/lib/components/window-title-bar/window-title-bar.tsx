@@ -1,5 +1,7 @@
-import { ReactNode } from 'react';
-import { Box, Typography, useTheme } from '@mui/material';
+import { type MouseEvent, type ReactNode } from 'react';
+import { Box, useTheme } from '@mui/material';
+
+import { TitleBarName } from '@jc/ui-components';
 
 import { useWindowManager } from '../../context';
 import { WindowControls } from '../window-controls';
@@ -10,7 +12,7 @@ type WindowTitleBarProps = {
   id: string;
   icon: ReactNode;
   title: string;
-  onMouseDown: (e: React.MouseEvent<HTMLElement>, windowId: string) => void;
+  onMouseDown: (e: MouseEvent, windowId: string) => void;
   windowMaximized: boolean;
   windowDocked?: 'left' | 'right' | null;
 };
@@ -42,51 +44,13 @@ export const WindowTitleBar = ({
           position: 'relative',
         }}
       >
-        <Box
-          className="TitleBar--name"
-          data-augmented-ui="border tr-2-clip-y tl-clip"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            height: theme.mixins.window.titleBar.height,
-            justifyContent: 'center',
-            maxWidth: 0.6,
-            ml: 2,
-            pt: 0.5,
-            pl: 1.5,
-            pr: 2.5,
-            background: appearance.background,
-            backdropFilter: 'blur(4px)',
-            color: appearance.titleForeground,
-
-            '&[data-augmented-ui]': {
-              '--aug-tr': '5px',
-              '--aug-tl': '5px',
-              '--aug-bl': '5px',
-              '--aug-br': '5px',
-              '--aug-border-all': '2px',
-              '--aug-border-bottom': '-2px',
-              '--aug-border-bg': appearance.titleBorderColor,
-            },
-          }}
-        >
-          {icon}
-          <Typography
-            variant="h3"
-            component="span"
-            sx={{
-              ml: 1,
-              display: '-webkit-box',
-              WebkitLineClamp: 1,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              wordBreak: 'break-word',
-            }}
-          >
-            {title}
-          </Typography>
-        </Box>
+        <TitleBarName
+          icon={icon}
+          title={title}
+          background={appearance.background}
+          color={appearance.titleForeground}
+          borderColor={appearance.titleBorderColor}
+        />
         <Box
           className="TitleBar--actions"
           data-augmented-ui="border tl-2-clip-y tr-clip"
@@ -122,3 +86,5 @@ export const WindowTitleBar = ({
     </Box>
   );
 };
+
+export { TitleBarName } from '@jc/ui-components';
