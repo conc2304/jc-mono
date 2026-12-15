@@ -70,6 +70,29 @@ interface ProjectContent {
   results?: string | string[]; // outcomes, impact, metrics
   challenges?: string | string[]; // what was difficult
   learnings?: string | string[]; // what you discovered/learned
+  /**
+   * Optional rewritten case-study copy. When present, takes precedence over the
+   * legacy field for that section so legacy + revised text never both render.
+   */
+  caseStudyOverview?: string | string[];
+  caseStudySolution?: string | string[];
+  caseStudyImpact?: string | string[];
+}
+
+/** Explicit authored section titles (defaults: Overview / Solution / Impact). */
+interface CaseStudyPresentation {
+  sectionTitles?: {
+    overview?: string;
+    solution?: string;
+    impact?: string;
+  };
+  /** Sidebar label for `basics.context` (defaults to Context). */
+  organizationLabel?: 'Company' | 'Client' | 'Context';
+  /** Override default resource link labels. */
+  resourceLabels?: {
+    liveDemo?: string;
+    repository?: string;
+  };
 }
 
 interface ProjectMetadata {
@@ -91,6 +114,8 @@ interface ProjectMVP extends ProjectCore {
   links?: ProjectLinks;
   content?: ProjectContent;
   metadata?: ProjectMetadata;
+  /** Optional presentation hints for the Brutalist case-study layout. */
+  caseStudy?: CaseStudyPresentation;
 }
 
 // =============================================================================
@@ -237,6 +262,7 @@ export type {
   ProjectLinks,
   ProjectContent,
   ProjectMetadata,
+  CaseStudyPresentation,
 
   // Main types for different phases
   ProjectData, // MVP - start here
