@@ -37,7 +37,7 @@ export const verdantiaFileSystemItem: FileSystemItem<
     favorite: true,
     thumbnail: verdantiaProject.media.hero,
     description:
-      'Unity city builder museum installation with real-time heat equation simulation and environmental education',
+      'Where would you plant trees to cool a neighborhood? I built Verdantia so players could try different layouts and watch the heat map change.',
   },
   fileData: verdantiaProject,
   renderer: {

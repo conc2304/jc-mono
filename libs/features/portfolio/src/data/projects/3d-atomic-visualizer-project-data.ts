@@ -6,7 +6,7 @@ export const atomicVisualizerProject: ProjectData = {
   // =============================================================================
   id: '3d-atomic-visualizer',
   projectName: '3D Atomic Visualizer',
-  projectSubtitle: 'Interactive Periodic Table Explorer',
+  projectSubtitle: 'An interactive guide to the periodic table',
   slug: '3d-atomic-visualizer',
 
   // =============================================================================
@@ -24,41 +24,32 @@ export const atomicVisualizerProject: ProjectData = {
       'scientific-visualization',
     ],
     description:
-      'WebGL-based 3D educational application demonstrating React Three Fiber mastery through interactive atomic structure visualization. Features 3D carousel navigation through 118 periodic elements, real-time electron orbital animations, and scientifically accurate Bohr model implementation with TypeScript integration.',
-    context:
-      'Harvard Extension School - CS50 Course Final Project (Summer 2023)',
+      'I built a browser-based explorer that turns the electron configurations of all 118 elements into animated 3D models.',
+    context: 'Harvard Extension School · CS50 final project',
   },
 
   // =============================================================================
   // TECHNICAL DETAILS
   // =============================================================================
   technical: {
-    technologies: [
-      'React Three Fiber',
-      'TypeScript',
-      'Three.js',
-      'WebGL',
-      'React',
-      'React Spring',
-      'Node.js',
-      'npm',
-      'Create React App',
-      'HTML5 Canvas',
-      'CSS3',
-      'GitHub Pages (Deployment)',
-      'RESTful API Integration',
-      'JSON Data Processing',
-    ],
+    technologies: ['React Three Fiber', 'TypeScript', 'Three.js', 'WebGL'],
     timeline: {
-      startDate: '2023-06', // Summer 2023 course
+      startDate: '2023-06',
       endDate: '2023-08',
       duration: 'Summer semester project (2-3 months)',
     },
-    myRole:
-      'Solo Developer - 3D web application development, React Three Fiber implementation, TypeScript programming, WebGL optimization, scientific research and atomic modeling, user interface design',
+    myRole: 'Solo developer',
     collaborators: [
       // Solo academic project - no collaborators mentioned
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Context',
+    resourceLabels: {
+      liveDemo: 'Explore the elements',
+      repository: 'View source',
+    },
   },
 
   // =============================================================================
@@ -172,6 +163,14 @@ export const atomicVisualizerProject: ProjectData = {
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'I wanted to learn how to build 3D scenes in React. The periodic table gave me a useful design constraint. One interface had to work for hydrogen’s single electron and for much more crowded arrangements.',
+    ],
+    caseStudySolution: [
+      'I wrote a parser that reads each element’s electron configuration and groups the electrons by shell. A 3D carousel lets you move between elements and compare their arrangements.',
+      'I used a simplified Bohr model so the shells are easy to count. The animated paths illustrate how the electrons are distributed across those shells.',
+    ],
+
     overview: `Harvard CS50 final project demonstrating cutting-edge 3D web development through an interactive periodic table explorer.
 
     Built with React Three Fiber and TypeScript, the application features a 3D carousel navigation system for all 118 elements, real-time atomic structure visualization using scientifically accurate Bohr models, and animated electron orbital mechanics.

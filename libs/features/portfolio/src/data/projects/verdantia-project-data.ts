@@ -7,7 +7,7 @@ export const verdantiaProject: ProjectData = {
   // =============================================================================
   id: 'verdantia-urban-reforestation-city-builder',
   projectName: 'Verdantia',
-  projectSubtitle: 'Urban Reforestation City Builder Game',
+  projectSubtitle: 'A city-building game about urban heat',
   slug: 'verdantia',
 
   // =============================================================================
@@ -29,59 +29,41 @@ export const verdantiaProject: ProjectData = {
       'ui-ux',
     ],
     description:
-      'An urban simulation museum installation game that educates players about environmental impact, city planning, and sustainability through interactive city building, real-time heat island simulation using advanced calculus, and immersive touch kiosk interface design.',
-    context:
-      'Harvard University - Masters in Digital Media Design Capstone Project',
+      'Where would you plant trees to cool a neighborhood? I built Verdantia so players could try different layouts and watch the heat map change.',
+    context: 'Harvard · Digital Media Design master’s capstone',
   },
 
   // =============================================================================
   // TECHNICAL DETAILS
   // =============================================================================
   technical: {
-    technologies: [
-      'Unity 2021.3',
-      'C#',
-      'Thomas Algorithm (Calculus)',
-      'Heat Equation Implementation',
-      'Touch Screen Interface',
-      'Multi-Display Support',
-      '3D Modeling',
-      'Low-Poly Art Style',
-      'City Engine (Unity Asset)',
-      'Stylized Solarpunk City Assets',
-      'QR Code Generation',
-      'Joystick Pack (Touch Navigation)',
-      'Data Visualization',
-      'Real-time Metrics Processing',
-      'Save/Load System',
-      'Mission System Architecture',
-      'Dynamic Building System',
-      'Grid-based City Planning',
-    ],
+    technologies: ['Unity', 'C#', 'Touchscreen interaction', 'Heat simulation'],
     timeline: {
       startDate: '2023-09', // Estimated start of capstone year
       endDate: '2024-05', // Graduate program completion
       duration: '8 months (intensive capstone project)',
     },
-    myRole:
-      'Sole Developer, Designer, and Researcher - Full-stack game development, calculus implementation, 3D asset creation, UI/UX design, educational content design',
+    myRole: 'Game designer, developer and researcher',
     collaborators: [
       {
-        name: 'Father (Calculus Mentor)',
-        role: 'Mathematical Consultant & Heat Equation Implementation Partner',
+        name: 'My father',
+        role: 'mathematical modeling',
         url: undefined,
       },
       {
         name: 'Professor Mikhak',
-        role: 'Academic Advisor - Suggested passive user engagement features',
-        url: undefined,
-      },
-      {
-        name: 'Graduate Program Cohort',
-        role: 'User Testing and Feedback',
+        role: 'academic advisor',
         url: undefined,
       },
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Context',
+    teamLabel: 'Credits',
+    resourceLabels: {
+      repository: 'View source',
+    },
   },
 
   // =============================================================================
@@ -268,39 +250,22 @@ export const verdantiaProject: ProjectData = {
     liveDemo: undefined, // Museum installation - no web demo
     repository: 'https://github.com/conc2304/verdantia',
     caseStudy: undefined, // Would link to portfolio page when created
-    additionalLinks: [
-      {
-        title: 'Unity Asset - City Engine',
-        url: 'https://assetstore.unity.com/packages/templates/systems/city-engine-174406',
-        type: 'documentation',
-      },
-      {
-        title: 'Unity Asset - Stylized Solarpunk City',
-        url: 'https://assetstore.unity.com/packages/3d/environments/sci-fi/stylized-solarpunk-city-267031',
-        type: 'documentation',
-      },
-      {
-        title: 'Moment Factory - Arctic Exhibit Reference',
-        url: 'https://momentfactory.com/', // General company site
-        type: 'inspiration',
-      },
-      {
-        title: 'Museum of Science Boston',
-        url: 'https://www.mos.org/',
-        type: 'inspiration',
-      },
-      {
-        title: 'Thomas Algorithm Technical Reference',
-        url: 'https://en.wikipedia.org/wiki/Tridiagonal_matrix_algorithm',
-        type: 'documentation',
-      },
-    ],
+    additionalLinks: [],
   },
 
   // =============================================================================
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'For my master’s capstone, I wanted a climate story that people from different backgrounds could connect with. I kept coming back to the difference between walking down a shaded street and crossing a sunlit parking lot.',
+      'That everyday experience became the starting point for a game about the urban heat island effect. I designed a touchscreen prototype where players could see how their planning decisions shaped temperatures across a city.',
+    ],
+    caseStudySolution: [
+      'I built the city in Unity and paired it with a live heat map. As players added greenery, they could look beyond the spot where they planted a tree and see how temperatures changed in neighboring areas.',
+      'Early in development, temperatures would suddenly spike across the city. My father helped me work through the calculus behind heat diffusion. Together we traced the spikes to the numerical method I was using and implemented a more stable approach using the Thomas algorithm. That kept the heat map responsive as the city changed.',
+    ],
+
     overview: `Harvard Masters in Digital Media Design capstone project creating a museum installation city builder game focused on urban reforestation and climate education.
 
       Built in Unity with C#, featuring real-time heat island simulation using the Thomas Algorithm for scientifically accurate temperature modeling.

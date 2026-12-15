@@ -37,7 +37,7 @@ export const lightformWebControllerFileSystemItem: FileSystemItem<
     thumbnail: lightformWebControllerProject.media.hero,
 
     description:
-      'PWA projection mapping controller with FTUX - AR hardware interface and creative coding',
+      'I built the software that let people set up a Lightform projector with a remote, then use their phone to shape the image on the wall.',
   },
   fileData: lightformWebControllerProject,
   renderer: {

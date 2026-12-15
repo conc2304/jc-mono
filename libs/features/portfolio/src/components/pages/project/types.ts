@@ -87,7 +87,9 @@ interface CaseStudyPresentation {
     impact?: string;
   };
   /** Sidebar label for `basics.context` (defaults to Context). */
-  organizationLabel?: 'Company' | 'Client' | 'Context';
+  organizationLabel?: 'Company' | 'Client' | 'Context' | 'Type';
+  /** Heading for the collaborators group (defaults to Team). */
+  teamLabel?: string;
   /** Override default resource link labels. */
   resourceLabels?: {
     liveDemo?: string;

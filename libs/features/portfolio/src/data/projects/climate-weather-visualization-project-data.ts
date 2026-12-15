@@ -7,7 +7,7 @@ export const climateDataVizProject: ProjectData = {
   // =============================================================================
   id: 'climate-impact-data-visualization',
   projectName: 'Planet Habitability',
-  projectSubtitle: 'Climate Impact Data Visualization',
+  projectSubtitle: 'Exploring severe weather across the United States',
   slug: 'climate-impact-data-viz',
 
   // =============================================================================
@@ -25,52 +25,46 @@ export const climateDataVizProject: ProjectData = {
       'environmental-data',
     ],
     description:
-      'Comprehensive interactive data visualization exploring correlations between rising temperatures and severe weather patterns across US states, featuring dynamic heatmaps, temporal filtering, and multi-dimensional analysis tools to reveal climate impact trends and identify most vulnerable regions.',
-    context:
-      'Harvard University - CS171 Data Visualization Course Final Project',
+      'I built interactive maps and charts to explore how the human and financial costs of severe weather vary across states.',
+    context: 'Harvard · CS171 Data Visualization',
   },
 
   // =============================================================================
   // TECHNICAL DETAILS
   // =============================================================================
   technical: {
-    technologies: [
-      'React',
-      'TypeScript',
-      'D3.js',
-      'D3-geo',
-      'Material UI',
-      'React Bootstrap',
-      'Bootstrap',
-      'React Spring (Animation)',
-      'Lodash',
-      'TopoJSON Client',
-      'HTML5 Canvas',
-      'CSS3/SCSS',
-      'Node.js',
-      'npm',
-      'GitHub Pages (Deployment)',
-      'Git Version Control',
-    ],
+    technologies: ['React', 'TypeScript', 'D3.js', 'D3 Geo'],
     timeline: {
-      startDate: undefined, // Would be semester-based
+      startDate: undefined,
       endDate: undefined,
-      duration: 'Academic semester final project',
+      duration: undefined,
     },
     myRole:
-      'Frontend Developer & Data Visualization Specialist - React/D3 integration, interactive chart development, user experience design, deployment',
+      'Frontend developer · Data visualization, interaction design and deployment',
     collaborators: [
       {
         name: 'Ben Fulroth',
-        role: 'Team Member - Data Analysis & UI Development',
+        role: 'data analysis and UI development',
         url: undefined,
       },
       {
         name: 'Patrick Niebrzydowski',
-        role: 'Team Member - Data Processing & Backend Integration',
+        role: 'data processing and backend integration',
         url: undefined,
       },
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Context',
+    teamLabel: 'Team',
+    sectionTitles: {
+      impact: 'Findings',
+    },
+    resourceLabels: {
+      liveDemo: 'Explore the data',
+      repository: 'View source',
+    },
   },
 
   // =============================================================================
@@ -198,6 +192,17 @@ export const climateDataVizProject: ProjectData = {
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'Our team wanted to understand why some places appeared to fare better than others during severe weather. We gave readers a way to compare storm frequency with injuries, deaths and property damage, alongside a timeline of global temperature changes.',
+    ],
+    caseStudySolution: [
+      'I built the project’s visualizations in React and D3, with one exception. A teammate created the opening circular bar chart, and I added the gauge that shows how temperature changed over time.',
+      'I designed the map to help readers spot regional patterns and the line charts to compare individual states over time. Readers can narrow the date range and choose a weather event, then switch from counting storms to examining their consequences.',
+    ],
+    caseStudyImpact: [
+      'The comparisons highlighted places that appeared to fare better on particular measures, such as reported property damage. The distinction matters because resilience depends on what you measure. A comparison of damage across states answers a different question from a comparison of injuries.',
+    ],
+
     overview: `Harvard CS171 final project exploring critical correlations between rising global temperatures and severe weather patterns across US states through interactive data visualization.
 
     Built with React, TypeScript, and D3.js, "Planet Habitability" features an integrated analysis combining US heatmaps, temporal temperature anomaly timelines, multi-state comparative line charts, and radar chart systems for comprehensive regional vulnerability assessment.

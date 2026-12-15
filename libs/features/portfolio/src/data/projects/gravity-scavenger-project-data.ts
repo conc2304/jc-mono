@@ -7,7 +7,7 @@ export const gravityScavengerProject: ProjectData = {
   // =============================================================================
   id: 'gravity-scavenger-physics-space-game',
   projectName: 'Gravity Scavenger',
-  projectSubtitle: 'Physics-Based Procedural Space Game',
+  projectSubtitle: 'A space game about flying with gravity',
   slug: 'gravity-scavenger',
 
   // =============================================================================
@@ -25,43 +25,32 @@ export const gravityScavengerProject: ProjectData = {
       'ui-ux',
     ],
     description:
-      'Comprehensive 2.5D space exploration game featuring advanced physics simulation, procedural world generation, and real-time trajectory prediction using calculus and gravitational mechanics. Built in Unity with sophisticated AI systems, upgrade mechanics, and infinite scrolling gameplay.',
-    context:
-      'Harvard Extension School - GD50 Game Development Final Project (Spring 2024)',
+      'I built a game where a planet’s pull can bend your flight path toward the resources you need or send you straight into trouble.',
+    context: 'Harvard Extension School · GD50 final project',
   },
 
   // =============================================================================
   // TECHNICAL DETAILS
   // =============================================================================
   technical: {
-    technologies: [
-      'Unity',
-      'C# Programming',
-      'Unity Physics System',
-      'Procedural Generation',
-      "Newton's Universal Gravitation",
-      'Calculus & Trigonometry Implementation',
-      'Unity Shader Graph',
-      'Unity UI Toolkit',
-      'Custom AI Programming',
-      'Audio Management Systems',
-      'Unity ProBuilder',
-      'Particle Effects',
-      'Parallax Scrolling',
-      'Real-time Physics Simulation',
-      'Custom Material Shaders',
-      'Singleton Pattern Implementation',
-    ],
+    technologies: ['Unity', 'C#', 'Procedural generation'],
     timeline: {
-      startDate: '2024-01', // Spring 2024 semester
+      startDate: '2024-01',
       endDate: '2024-05',
       duration: 'Spring semester final project (4-5 months)',
     },
-    myRole:
-      'Solo Game Developer - Complete game design, programming, physics implementation, procedural generation systems, AI development, UI/UX design, audio integration',
+    myRole: 'Solo game designer and developer',
     collaborators: [
       // Solo academic project - no collaborators mentioned
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Context',
+    resourceLabels: {
+      liveDemo: 'Play Gravity Scavenger',
+      repository: 'View source',
+    },
   },
 
   // =============================================================================
@@ -187,6 +176,14 @@ export const gravityScavengerProject: ProjectData = {
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'In Gravity Scavenger, you collect resources, upgrade your ship and fight other spacecraft. The interesting decision comes before you fire the thrusters. How much of the trip can you let gravity handle?',
+    ],
+    caseStudySolution: [
+      'I built a trajectory preview that shows how nearby planets will bend the ship’s path. As you steer, the prediction updates, giving you a chance to judge a maneuver before committing to it.',
+      'I also built a system that generates space in chunks as you travel. Each new arrangement of planets gives you a different route to work out.',
+    ],
+
     overview: `Harvard Extension School GD50 final project showcasing Unity game development through a 2.5D space exploration game featuring realistic physics simulation and procedural world generation.
 
     Built in C# using Unity, the game implements Newton's law of universal gravitation for authentic orbital mechanics, real-time trajectory prediction using calculus and trigonometry, and an infinite chunk-based world generation system.

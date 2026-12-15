@@ -37,7 +37,7 @@ export const gravityScavengerFileSystemItem: FileSystemItem<
     thumbnail: gravityScavengerProject.media.hero,
 
     description:
-      'Physics-based Unity space game with procedural generation and real-time gravity simulation',
+      'I built a game where a planet’s pull can bend your flight path toward the resources you need or send you straight into trouble.',
   },
   fileData: gravityScavengerProject,
   renderer: {

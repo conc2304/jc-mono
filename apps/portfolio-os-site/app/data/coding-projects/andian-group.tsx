@@ -37,7 +37,7 @@ export const andianGroupFileSystemItem: FileSystemItem<
     favorite: true,
     thumbnail: andianGroupProject.media.hero,
     description:
-      'Luxury real estate marketing site for Andian Group — Next.js, Sanity CMS, and custom Framer Motion page transitions',
+      'I built a website and a publishing tool that let Andian Group’s team add new properties while preserving the visual rhythm of the original design.',
   },
   fileData: andianGroupProject,
   renderer: {

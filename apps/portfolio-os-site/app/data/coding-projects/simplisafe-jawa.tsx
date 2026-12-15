@@ -36,7 +36,7 @@ export const simplisafeJawaFileSystemItem: FileSystemItem<
     thumbnail: simplisafeJawaProject.media.hero,
     favorite: false,
     description:
-      'SimpliSafe fulfillment system redesign - enterprise warehouse management with IoT device pairing',
+      'I changed how SimpliSafe’s warehouse software identified sensors so staff could scan them in any order and customers received fewer devices with pairing errors.',
   },
 
   fileData: simplisafeJawaProject,

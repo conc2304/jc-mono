@@ -7,7 +7,7 @@ export const vyzbyProject: ProjectData = {
   // =============================================================================
   id: 'vyzby-interactive-audio-visualizer',
   projectName: 'VYZBY',
-  projectSubtitle: 'Interactive Audio Visualizer & Digital Playground',
+  projectSubtitle: 'A visualization engine for my p5.js sketches',
   slug: 'vyzby',
 
   // =============================================================================
@@ -25,43 +25,32 @@ export const vyzbyProject: ProjectData = {
       'api-design',
     ],
     description:
-      'A sophisticated web framework for real-time parameter manipulation and interaction control in creative coding sketches (p5.js), solving the workflow friction of editing code to adjust visual parameters by providing live UI controls, MIDI integration, audio reactivity, and webcam tracking APIs.',
-    context:
-      'Personal framework development project - Solving creative coding workflow inefficiencies',
+      'I gave my sketches a control panel so I could experiment with a visual while it was still moving.',
+    context: 'Independent creative coding tool',
   },
 
   // =============================================================================
   // TECHNICAL DETAILS
   // =============================================================================
   technical: {
-    technologies: [
-      'Vue.js',
-      'Vuetify',
-      'p5.js',
-      'JavaScript (ES6+)',
-      'Web Audio API',
-      'TensorFlow.js',
-      '@tensorflow-models/posenet',
-      'MIDI Web API',
-      'WebRTC (Webcam)',
-      'HTML5 Canvas',
-      'SCSS/CSS3',
-      'Netlify (Deployment)',
-      'npm/Node.js',
-      'Vue Knob Control',
-      'NoUI Slider',
-      'Material Design Icons',
-    ],
+    technologies: ['Vue', 'p5.js', 'Web Audio API', 'TensorFlow.js', 'MIDI'],
     timeline: {
-      startDate: undefined, // Early project - would need clarification
+      startDate: undefined,
       endDate: undefined,
-      duration: 'Ongoing personal project',
+      duration: undefined,
     },
-    myRole:
-      'Framework Architect & Lead Developer - Designed and built comprehensive creative coding framework, API architecture, multi-modal interaction systems, and developer experience optimization',
+    myRole: 'Creative coder and UI developer',
     collaborators: [
       // Solo project - no collaborators mentioned
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Type',
+    resourceLabels: {
+      liveDemo: 'Try VYZBY',
+      repository: 'View source',
+    },
   },
 
   // =============================================================================
@@ -255,6 +244,14 @@ export const vyzbyProject: ProjectData = {
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'I make art under the name clyzby. VYZBY grew out of a small frustration with my creative coding process. Every time I stopped a sketch to change a number, I lost the moment that made me want to change it.',
+    ],
+    caseStudySolution: [
+      'I built a Vue interface that generates controls from the parameters I expose in a p5.js sketch. I could adjust several values together, see their current settings and watch the image respond.',
+      'I also experimented with other ways to drive those same parameters, including MIDI controls, sound and body movement tracked through a webcam.',
+    ],
+
     overview: `Web framework solving creative coding workflow friction by enabling real-time parameter manipulation in p5.js sketches without code editing.
 
     Built with Vue.js, p5.js, Web Audio API, and TensorFlow.js, featuring automatic UI generation for sketch parameters, MIDI controller integration, audio-reactive visualization, and webcam body tracking through PoseNet.

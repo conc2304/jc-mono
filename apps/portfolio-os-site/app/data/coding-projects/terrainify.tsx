@@ -37,7 +37,7 @@ export const terrainifyFileSystemItem: FileSystemItem<
     thumbnail: terrainifyProject.media.hero,
 
     description:
-      'Maya Python plugin for procedural terrain with BPM-synchronized animation and music visualization',
+      'I built a Maya plug-in that turns a flat surface into a landscape and times its movement to a beat.',
   },
   fileData: terrainifyProject,
   renderer: {

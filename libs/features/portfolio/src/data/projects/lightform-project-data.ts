@@ -7,8 +7,8 @@ export const lightformWebControllerProject: ProjectData = {
   // CORE PROJECT INFORMATION
   // =============================================================================
   id: 'lightform-web-controller',
-  projectName: 'Lightform OAK App',
-  projectSubtitle: 'Web Controller & FTUX Experience',
+  projectName: 'Lightform OAK',
+  projectSubtitle: 'Projection mapping for the home',
   slug: 'lightforms-web-app-controller',
 
   // =============================================================================
@@ -27,8 +27,8 @@ export const lightformWebControllerProject: ProjectData = {
       'projection-mapping',
     ],
     description:
-      "Progressive Web Application and First Time User Experience (FTUX) for Lightform's AR projection mapping system, enabling seamless setup and control of projection mapping experiences through mobile and desktop interfaces.",
-    context: 'Lightform Inc. - AR projection mapping hardware company',
+      'I built the software that let people set up a Lightform projector with a remote, then use their phone to shape the image on the wall.',
+    context: 'Lightform',
   },
 
   // =============================================================================
@@ -36,55 +36,32 @@ export const lightformWebControllerProject: ProjectData = {
   // =============================================================================
   technical: {
     technologies: [
-      'StencilJS',
       'TypeScript',
+      'Stencil',
       'Ionic',
-      'Stencil Store',
-      'SCSS',
-      'P5.js',
-      'Three.js',
-      'PWA',
-      'JSX',
-      'Jest',
-      'Storybooks',
-      'Rollup',
-      'Workbox',
-      'REST APIs',
-      'RPC APIs',
-      'NPM',
-      'Gulp',
-      'AWS',
+      'p5.js',
       'Android WebView',
-      'Vue.js',
     ],
     timeline: {
       startDate: '2020-08',
       endDate: '2021-06',
       duration: '11 months',
     },
-    myRole: 'Lead Frontend Engineer & Tech Stack Decision Maker',
+    myRole: 'Lead Frontend Engineer',
     collaborators: [
       {
-        name: 'UX Designers',
-        role: 'User Experience Design',
-        url: undefined,
-      },
-      {
-        name: 'C-level Executives',
-        role: 'Stakeholder Requirements',
-        url: undefined,
-      },
-      {
-        name: 'Backend Engineering Team',
-        role: 'API Integration',
-        url: undefined,
-      },
-      {
-        name: 'Firmware Team',
-        role: 'Projector Integration',
+        name: 'UX design, firmware and backend engineering',
+        role: undefined,
         url: undefined,
       },
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Company',
+    resourceLabels: {
+      repository: 'View source on GitHub',
+    },
   },
 
   // =============================================================================
@@ -220,40 +197,27 @@ export const lightformWebControllerProject: ProjectData = {
   links: {
     liveDemo: undefined, // Would need to be provided if still available
     repository: 'https://github.com/conc2304/lightform-web-controller',
-    caseStudy: 'https://www.joseconchello.com/lightforms-web-app-controller',
-    additionalLinks: [
-      {
-        title: 'Web Controller Repository',
-        url: 'https://github.com/conc2304/lightform-web-controller/tree/main/web-controller',
-        type: 'deployment',
-      },
-      {
-        title: 'Web Components Library',
-        url: 'https://github.com/conc2304/lightform-web-controller/tree/main/web-components',
-        type: 'documentation',
-      },
-      {
-        title: 'Oak App (FTUX)',
-        url: 'https://github.com/conc2304/lightform-web-controller/tree/main/oak-app',
-        type: 'deployment',
-      },
-      {
-        title: 'Lightform Company',
-        url: 'https://lightform.com/',
-        type: 'other',
-      },
-      {
-        title: 'LF2+ Product Page',
-        url: 'https://lightform.com/lf2plus',
-        type: 'documentation',
-      },
-    ],
+    caseStudy: undefined,
+    additionalLinks: [],
   },
 
   // =============================================================================
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'The hardest part of OAK was making two views of the same image agree. When someone dragged a corner on their phone, the projection across the room had to warp the way the on-screen preview suggested it would.',
+      'I led frontend engineering for the full OAK experience, from the first setup screen on the projector to the web controller people used to adjust their visuals.',
+    ],
+    caseStudySolution: [
+      'I built an alignment tool in p5.js that let people drag the four corners of a projected image into place. As they moved a corner, the controller warped the preview and sent updated coordinates to the projector in real time. I worked through how each adjustment should look on both surfaces so people could move between watching the screen and watching the wall.',
+      'Setup presented a different constraint. With only a directional pad to navigate, even typing a Wi-Fi password took careful interaction design. I built an on-screen keyboard and handled remote input throughout the setup flow.',
+      'I also built a shared component library from scratch in Stencil. Both the projector’s Android setup app and the browser-based controller used the same UI components.',
+    ],
+    caseStudyImpact: [
+      'Both apps shipped as part of OAK. People could connect the projector to Wi-Fi, install firmware updates and register the device with the supplied remote. Once set up, they could switch visuals and adjust the projection from a phone or computer.',
+    ],
+
     overview: `Led development of a comprehensive web-based ecosystem for Lightform's AR projection mapping hardware, consisting of two integrated applications: a First Time User Experience (FTUX) app for device setup running through Android WebView, and a Progressive Web App controller for real-time projection mapping management.
 
     Built with StencilJS and TypeScript, the system features a custom virtual keyboard for D-pad navigation, P5.js-powered corner pinning for precision alignment, and cross-platform PWA functionality.

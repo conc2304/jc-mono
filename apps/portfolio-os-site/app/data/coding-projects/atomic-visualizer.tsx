@@ -35,7 +35,7 @@ export const atomicVisualizerFileSystemItem: FileSystemItem<
     favorite: false,
     thumbnail: atomicVisualizerProject.media.hero,
     description:
-      '3D WebGL periodic table explorer with animated atomic structures',
+      'I built a browser-based explorer that turns the electron configurations of all 118 elements into animated 3D models.',
   },
   fileData: atomicVisualizerProject,
   renderer: {

@@ -37,7 +37,7 @@ export const solarThermalFileSystemItem: FileSystemItem<
     favorite: true,
     thumbnail: solarThermalSimulationProject.media.hero,
     description:
-      'Interactive 3D web application simulating solar thermal heating systems with real-time thermodynamic physics and visualization',
+      'I built a 3D simulation that shows how a solar collector heats fluid and how that energy reaches a storage tank.',
   },
   fileData: solarThermalSimulationProject,
   renderer: {

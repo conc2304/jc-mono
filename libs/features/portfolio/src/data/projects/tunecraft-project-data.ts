@@ -7,7 +7,7 @@ export const tunecraftProject: ProjectData = {
   // =============================================================================
   id: 'tunecraft-6d-object-tracking-audio-control',
   projectName: 'TuneCraft',
-  projectSubtitle: 'Dynamic Audio Control via 6D Object Tracking',
+  projectSubtitle: 'A musical instrument you play with a shoe',
   slug: 'tune-craft-cv',
 
   // =============================================================================
@@ -25,9 +25,8 @@ export const tunecraftProject: ProjectData = {
       'audio-visual-sync',
     ],
     description:
-      "Innovative computer vision art project leveraging MediaPipe's 6D object pose detection to create real-time music control through physical object manipulation, featuring TouchDesigner integration, Ableton Live audio control, and projected augmented reality interface.",
-    context:
-      'Harvard Extension School - DGMD E-14: Wearable Devices and Computer Vision (Fall 2023)',
+      'I used a camera to turn the position and rotation of a shoe into live controls for Ableton Live.',
+    context: 'Harvard Extension School · Wearable Devices and Computer Vision',
   },
 
   // =============================================================================
@@ -38,30 +37,25 @@ export const tunecraftProject: ProjectData = {
       'MediaPipe Objectron',
       'TouchDesigner',
       'Ableton Live',
-      'TDAbleton Integration',
       'Python',
       'OpenCV',
-      'Computer Vision',
-      '6D Pose Estimation',
-      'ArUco Marker Detection',
-      'Real-time Processing',
-      'Anaconda Environment',
-      'NumPy',
-      'Projection Mapping',
-      'Audio Parameter Mapping',
-      'Visual Programming',
-      'Real-time Audio Control',
     ],
     timeline: {
-      startDate: '2023-09', // Fall 2023 semester
+      startDate: '2023-09',
       endDate: '2023-12',
       duration: 'Fall semester final project (3-4 months)',
     },
-    myRole:
-      'Solo Developer & Researcher - Computer vision implementation, TouchDesigner programming, audio-visual integration, system architecture design, academic research and documentation',
+    myRole: 'Solo developer and researcher',
     collaborators: [
       // Solo academic project - no collaborators mentioned
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Context',
+    resourceLabels: {
+      repository: 'View source',
+    },
   },
 
   // =============================================================================
@@ -232,6 +226,15 @@ export const tunecraftProject: ProjectData = {
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'Why a shoe? The tracking model I was using already recognized a handful of objects. A shoe was one of them, and I had one handy.',
+      'That gave me a way to explore a question for my computer vision course. How much of a piece of music could I control by moving a single object through space?',
+    ],
+    caseStudySolution: [
+      'I used MediaPipe Objectron to track the shoe in three dimensions, then mapped its movement to musical controls in TouchDesigner. I could switch instruments, choose a MIDI progression and adjust delay, reverb and distortion as the music played.',
+      'I also projected visual feedback into the space. Using printed markers to align the camera and projector let me connect what I saw with what I heard as I moved the shoe.',
+    ],
+
     overview: `TuneCraft represents an innovative exploration of human-computer interaction, reimagining how we interface with technology by creating a physio-digital approach to audio control through tangible object manipulation. Developed as a final project for Harvard Extension School's DGMD E-14 course, the project successfully demonstrates the transformative potential of combining cutting-edge computer vision with interactive digital media.
 
 The project addresses the challenge of moving beyond traditional screen-based and mouse/keyboard interactions by leveraging MediaPipe's Objectron solution for 6D object pose detection. Through real-time tracking of a shoe's position and rotation in 3D space, TuneCraft creates an immersive musical instrument where physical movements directly control audio parameters in Ableton Live, while simultaneously providing visual feedback through projected augmented reality interfaces.

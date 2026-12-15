@@ -36,7 +36,7 @@ export const vyzbyFileSystemItem: FileSystemItem<
     favorite: true,
     thumbnail: vyzbyProject.media.hero,
     description:
-      'Interactive audio visualizer framework - real-time parameter control for creative coding workflows',
+      'I gave my sketches a control panel so I could experiment with a visual while it was still moving.',
   },
   fileData: vyzbyProject,
   renderer: {

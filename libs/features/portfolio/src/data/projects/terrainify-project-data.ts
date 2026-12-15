@@ -7,7 +7,7 @@ export const terrainifyProject: ProjectData = {
   // =============================================================================
   id: 'terrainify-procedural-terrain-generator',
   projectName: 'Terrainify',
-  projectSubtitle: 'Procedural Terrain Generator with BPM Animation',
+  projectSubtitle: 'Animating landscapes to a musical tempo',
   slug: 'terrainify',
 
   // =============================================================================
@@ -25,8 +25,8 @@ export const terrainifyProject: ProjectData = {
       'audio-visual-sync',
     ],
     description:
-      'Advanced Maya Python plugin for procedural terrain generation featuring custom shading networks, displacement-based 3D geometry creation, and innovative BPM-synchronized animation system for music-reactive visual performances and motion graphics workflows.',
-    context: 'Personal creative coding project - Maya plugin development',
+      'I built a Maya plug-in that turns a flat surface into a landscape and times its movement to a beat.',
+    context: undefined,
   },
 
   // =============================================================================
@@ -34,31 +34,26 @@ export const terrainifyProject: ProjectData = {
   // =============================================================================
   technical: {
     technologies: [
+      'Autodesk Maya',
       'Python',
       'Maya API',
-      'Maya Python Scripting',
-      'Maya Shading Networks',
-      'Displacement Shaders',
-      'Volume Noise Generation',
-      '3D Texture Processing',
-      'Procedural Animation',
-      'Custom UI Development',
-      'BPM Analysis & Sync',
-      'Keyframe Animation',
-      '3D Geometry Manipulation',
-      'Maya Node Networks',
-      'MEL Integration',
+      'Displacement shaders',
     ],
     timeline: {
-      startDate: undefined, // Personal project - would need clarification
+      startDate: undefined,
       endDate: undefined,
-      duration: 'Ongoing personal tool development',
+      duration: undefined,
     },
-    myRole:
-      'Solo Developer - Maya plugin architecture, Python scripting, procedural generation algorithms, BPM synchronization system, custom UI development',
+    myRole: 'Solo plug-in developer',
     collaborators: [
       // Solo project - no collaborators mentioned
     ],
+  },
+
+  caseStudy: {
+    resourceLabels: {
+      repository: 'View source',
+    },
   },
 
   // =============================================================================
@@ -139,6 +134,14 @@ export const terrainifyProject: ProjectData = {
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'Making a landscape in Maya involves connecting a series of nodes that control the shape and color of the surface. I wanted to experiment with different landscapes and rhythms without rebuilding those connections each time.',
+    ],
+    caseStudySolution: [
+      'I wrote a Python tool that builds the network from controls in a Maya panel. A noise pattern determines where the terrain rises and falls, and a color ramp gives the surface its palette.',
+      'For animation, the plug-in uses the tempo in beats per minute to place keyframes on the timeline. That let me create looping terrain movements timed to the music.',
+    ],
+
     overview: `Maya Python plugin for procedural terrain generation featuring BPM-synchronized animation system for music-reactive visual performances.
 
     Built using Maya API, Python scripting, and custom shading networks with displacement shaders and volume noise generation.

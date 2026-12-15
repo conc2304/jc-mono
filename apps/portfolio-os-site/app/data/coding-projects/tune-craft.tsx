@@ -37,7 +37,7 @@ export const tunecraftFileSystemItem: FileSystemItem<
     thumbnail: tunecraftProject.media.hero,
 
     description:
-      '6D object tracking for real-time music control - computer vision meets interactive audio',
+      'I used a camera to turn the position and rotation of a shoe into live controls for Ableton Live.',
   },
   fileData: tunecraftProject,
   renderer: {

@@ -4,7 +4,7 @@ export const solarThermalSimulationProject: ProjectData = {
   // Core identification
   id: 'solar-thermal-system-simulator',
   projectName: 'Solar Thermal System Simulator',
-  projectSubtitle: 'Interactive 3D Physics Simulation of Solar Heating Systems',
+  projectSubtitle: 'Following heat through a solar heating system',
   slug: 'solar-thermal-system-simulator',
 
   // Basic information
@@ -19,39 +19,25 @@ export const solarThermalSimulationProject: ProjectData = {
     ],
 
     description:
-      'Real-time 3D web application simulating solar thermal heating systems with accurate thermodynamic physics and interactive visualization',
-    context:
-      'Personal educational project exploring the intersection of physics simulation, 3D graphics, and web technologies',
+      'I built a 3D simulation that shows how a solar collector heats fluid and how that energy reaches a storage tank.',
+    context: 'Climate tech interview assignment',
   },
 
   // Technical details
   technical: {
-    technologies: [
-      // Frontend & Framework
-      'React 19',
-      'TypeScript',
-      'Vite',
-
-      // 3D Graphics
-      'Three.js',
-      'React Three Fiber',
-      '@react-three/drei',
-
-      // Visualization & UI
-      'D3.js',
-      'Theme UI',
-      'Emotion (CSS-in-JS)',
-
-      // Testing & Quality
-      'Jest',
-      'Testing Library',
-      'Storybook',
-    ],
+    technologies: ['TypeScript', 'React', 'Three.js', 'React Three Fiber'],
     timeline: {
-      duration: 'ongoing',
+      duration: undefined,
     },
-    myRole:
-      'Frontend developer - Architecture, physics engine implementation, 3D visualization, UI/UX design',
+    myRole: 'Frontend developer · Simulation, 3D graphics and interface design',
+  },
+
+  caseStudy: {
+    organizationLabel: 'Type',
+    resourceLabels: {
+      liveDemo: 'Try the simulator',
+      repository: 'View source',
+    },
   },
 
   // Media assets
@@ -121,17 +107,19 @@ export const solarThermalSimulationProject: ProjectData = {
   links: {
     liveDemo: 'https://conc2304.github.io/solar-thermal-system-simulator/',
     repository: 'https://github.com/conc2304/solar-thermal-system-simulator',
-    additionalLinks: [
-      {
-        title: 'Storybook Component Library',
-        url: 'https://conc2304.github.io/solar-thermal-system-simulator/storybook',
-        type: 'documentation',
-      },
-    ],
+    additionalLinks: [],
   },
 
   // Content
   content: {
+    caseStudyOverview: [
+      'For a climate tech interview assignment, I needed to understand a solar heating system well enough to model it in a browser. I started by tracing a single loop through the collector, pump, pipes and tank. That gave me a way to organize the code and a visual path for someone exploring the system.',
+    ],
+    caseStudySolution: [
+      'I modeled each component separately, with a shared way to track temperature and flow. The collector adds heat, the pump keeps fluid moving and the tank stores thermal energy.',
+      'I used two visual cues to show what’s happening inside the pipes. Animation shows which way the fluid travels. Color shows how its temperature changes. Together they let you follow the flow around the circuit and see where the fluid warms or cools.',
+    ],
+
     overview: [
       'An interactive 3D web application that simulates a complete solar thermal heating system with real-time physics modeling and visualization.',
       'The simulation accurately models heat collection by solar panels, thermal storage in an insulated tank, and fluid circulation through a system of pipes and a pump.',

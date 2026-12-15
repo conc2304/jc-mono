@@ -36,7 +36,7 @@ export const climateDataVizFileSystemItem: FileSystemItem<
     favorite: true,
     thumbnail: climateDataVizProject.media.hero,
     description:
-      'Interactive climate impact visualization exploring temperature and weather correlations',
+      'I built interactive maps and charts to explore how the human and financial costs of severe weather vary across states.',
   },
   fileData: climateDataVizProject,
   renderer: {

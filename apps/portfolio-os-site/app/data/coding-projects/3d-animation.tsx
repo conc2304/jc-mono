@@ -38,7 +38,7 @@ export const dgmdE45AnimationFileSystemItem: FileSystemItem<
     favorite: false,
     thumbnail: dgmdE45AnimationProject.media.hero,
     description:
-      'Comprehensive 3D animation coursework from Harvard Extension School featuring character performance animation, modeling, texturing, rigging, and rendering',
+      'I spent six weeks animating eleven seconds of character performance, from the first storyboard to the final render.',
   },
   fileData: dgmdE45AnimationProject,
   renderer: {

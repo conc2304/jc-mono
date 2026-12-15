@@ -6,8 +6,8 @@ export const simplisafeJawaProject: ProjectData = {
   // CORE PROJECT INFORMATION
   // =============================================================================
   id: 'simplisafe-project-jawa',
-  projectName: 'Project Jawa',
-  projectSubtitle: 'SimpliSafe Fulfillment System Redesign',
+  projectName: 'SimpliSafe — Project Jawa',
+  projectSubtitle: 'Redesigning warehouse order fulfillment',
   slug: 'project-jawa',
 
   // =============================================================================
@@ -26,61 +26,32 @@ export const simplisafeJawaProject: ProjectData = {
       'business-intelligence',
     ],
     description:
-      "Complete redesign and replacement of SimpliSafe's legacy Flash-based fulfillment software with a modern web application that enables over-the-air sensor pairing, real-time inventory tracking, advanced barcode validation, and comprehensive analytics for warehouse operations.",
-    context: 'SimpliSafe Inc. - Boston-based home security technology company',
+      'I changed how SimpliSafe’s warehouse software identified sensors so staff could scan them in any order and customers received fewer devices with pairing errors.',
+    context: 'SimpliSafe',
   },
 
   // =============================================================================
   // TECHNICAL DETAILS
   // =============================================================================
   technical: {
-    technologies: [
-      'Frontend UI Development',
-      'Angular.js',
-      'Drupal',
-      'PHP',
-      'MySQL',
-      'Backend APIs',
-      'Web Services',
-      'Database Systems',
-      'Barcode Scanning Integration',
-      'Wireless Communication Protocols',
-      'Real-time Data Processing',
-      'Analytics & Reporting',
-      'User Authentication Systems',
-      'Inventory Management Systems',
-      'Quality Assurance Testing',
-      'Enterprise Integration',
-    ],
+    technologies: ['AngularJS', 'PHP', 'MySQL'],
     timeline: {
       startDate: undefined,
       endDate: undefined,
-      duration: undefined,
+      duration: 'Approximately 3–4 years',
     },
-    myRole:
-      'Technical and Design Lead - Full-stack development, UX design, user research oversight, API development, business requirements definition',
+    myRole: 'Technical & Design Lead',
     collaborators: [
       {
-        name: 'SimpliSafe CEO',
-        role: 'Executive Stakeholder & Requirements Definition',
-        url: undefined,
-      },
-      {
-        name: 'SimpliSafe COO',
-        role: 'Operations Stakeholder & Business Requirements',
-        url: undefined,
-      },
-      {
-        name: 'Fulfillment Team',
-        role: 'End Users & User Testing Participants',
-        url: undefined,
-      },
-      {
-        name: 'Warehouse Operations Staff',
-        role: 'Subject Matter Experts & Process Consultants',
+        name: 'Fulfillment staff and warehouse operations',
+        role: undefined,
         url: undefined,
       },
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Company',
   },
 
   // =============================================================================
@@ -150,29 +121,25 @@ export const simplisafeJawaProject: ProjectData = {
     liveDemo: undefined, // Internal enterprise software - no public demo
     repository: undefined, // Proprietary SimpliSafe code
     caseStudy: undefined,
-    additionalLinks: [
-      {
-        title: 'SimpliSafe Company',
-        url: 'https://simplisafe.com/',
-        type: 'other',
-      },
-      {
-        title: 'SimpliSafe Home Security Systems',
-        url: 'https://simplisafe.com/alarm-sensors',
-        type: 'documentation',
-      },
-      {
-        title: 'SimpliSafe LinkedIn',
-        url: 'https://www.linkedin.com/company/simplisafe',
-        type: 'other',
-      },
-    ],
+    additionalLinks: [],
   },
 
   // =============================================================================
   // PROJECT CONTENT & NARRATIVE
   // =============================================================================
   content: {
+    caseStudyOverview: [
+      'A scanning mistake in the warehouse could become a setup problem in someone’s home. SimpliSafe’s fulfillment software expected devices in a fixed sequence. If an employee scanned a sensor out of order, it could ship without being paired to the customer’s base station. The customer then had to pair it manually or call support.',
+      'As technical and design lead, I worked with fulfillment staff to trace the problem back to how the software identified each device.',
+    ],
+    caseStudySolution: [
+      'I changed the barcode format to include the device type. That gave the software enough information to recognize what an employee had picked up, regardless of when they scanned it.',
+      'I designed the workstation interface and built the web application and backend APIs that replaced the existing Flash system. The new application validated scans, paired sensors wirelessly with the base station and updated inventory as staff assembled each order.',
+    ],
+    caseStudyImpact: [
+      'Warehouse staff could assemble orders faster, and pairing errors dropped. Fewer customers had to finish pairing a sensor themselves or get help from support.',
+    ],
+
     overview: `Led complete redesign of SimpliSafe's legacy Flash-based fulfillment software as Technical and Design Lead, collaborating with CEO and COO stakeholders.
 
     Built modern web application with Angular.js, PHP, and MySQL featuring over-the-air sensor pairing, real-time inventory tracking, and enhanced barcode validation.

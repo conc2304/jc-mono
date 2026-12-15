@@ -3,8 +3,8 @@ import { ProjectData } from '../../components';
 export const dgmdE45AnimationProject: ProjectData = {
   // Core Information
   id: 'dgmd-e45-3d-animation',
-  projectName: 'DGMD E-45: 3D Animation & VR Coursework',
-  projectSubtitle: 'Character Animation, Modeling & Rendering',
+  projectName: '3D Animation & Modeling',
+  projectSubtitle: 'Health Problems · An 11-second character study',
   slug: 'dgmd-e45-3d-animation',
 
   // Basics
@@ -13,34 +13,33 @@ export const dgmdE45AnimationProject: ProjectData = {
     category: '3d-animation',
     subcategories: ['3d-modeling', 'character-animation', 'rendering'],
     description:
-      'Comprehensive 3D animation coursework including character performance animation, hard surface and organic modeling, rigging, and AR integration',
-    context:
-      'Harvard Extension School - DGMD E-45 Introduction to 3D Animation and Virtual Reality',
+      'I spent six weeks animating eleven seconds of character performance, from the first storyboard to the final render.',
+    context: 'Harvard Extension School · DGMD E-45',
   },
 
   // Technical Details
   technical: {
-    technologies: [
-      'Autodesk Maya',
-      'Arnold Renderer',
-      'Unity',
-      'Adobe Photoshop',
-      'Adobe After Effects',
-    ],
+    technologies: ['Autodesk Maya', 'Arnold', 'Adobe After Effects'],
     timeline: {
       startDate: '2023-01',
       endDate: '2023-05',
       duration: '5 months',
     },
-    myRole:
-      'Student - 3D Generalist (modeling, rigging, animation, lighting, rendering)',
+    myRole: '3D generalist · Modeling, animation, lighting and rendering',
     collaborators: [
       {
-        name: 'Jason Wiser',
-        role: 'Instructor',
+        name: 'Eleven',
+        role: 'Character rig',
         url: undefined,
       },
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Context',
+    sectionTitles: {
+      solution: 'Process',
+    },
   },
 
   // Media
@@ -116,6 +115,14 @@ export const dgmdE45AnimationProject: ProjectData = {
 
   // Content
   content: {
+    caseStudyOverview: [
+      'For my final animation project, I worked with an existing audio clip and the Eleven character rig. With only eleven seconds to tell the story, I had to decide what the audience needed to see in each shot and when to cut.',
+    ],
+    caseStudySolution: [
+      'I blocked out the set with simple shapes and used a stand-in character to plan the camera moves. Once the shots were in place, I animated the performance in passes, starting with body movement and working down to hand gestures and facial expressions.',
+      'I lit and rendered the film in Arnold. The gallery also includes two modeling studies from the course, an APC40 MIDI controller and a cactus.',
+    ],
+
     overview: [
       'Completed comprehensive coursework in 3D animation and virtual reality at Harvard Extension School, covering the full production pipeline from concept to final render.',
       'Projects included character performance animation, hard surface and organic modeling, texturing, rigging, lighting, and rendering using industry-standard tools and workflows.',

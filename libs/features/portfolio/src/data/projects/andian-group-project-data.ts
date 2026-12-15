@@ -2,8 +2,9 @@ import { ProjectData } from '../../components';
 
 export const andianGroupProject: ProjectData = {
   id: 'andian-group-real-estate-site',
-  projectName: 'Andian Group Real Estate Site',
-  projectSubtitle: 'Luxury Real Estate Marketing Site — Miami Beach',
+  projectName: 'Andian Group',
+  projectSubtitle:
+    'A photography-led portfolio for luxury real estate in Miami',
   slug: 'andian-group',
 
   basics: {
@@ -11,33 +12,24 @@ export const andianGroupProject: ProjectData = {
     category: 'web',
     subcategories: ['cms', 'animation', 'ui-ux', 'page-builder', 'seo'],
     description:
-      'A custom marketing site for Andian Group, a boutique luxury construction and development firm building waterfront homes in Miami Beach. Built with Next.js and Sanity CMS, with page transition animations, a block-based page builder, and SEO tuned for the luxury real estate market.',
-    context:
-      'Client engagement for Andian Group — sole developer from Schema UI / Next.js + Sanity starter through production deployment, analytics setup, and Studio handoff',
+      'I built a website and a publishing tool that let Andian Group’s team add new properties while preserving the visual rhythm of the original design.',
+    context: 'Andian Group',
   },
 
   technical: {
     technologies: [
       'Next.js',
-      'React',
       'TypeScript',
-      'Sanity.io / next-sanity',
-      'Tailwind CSS',
+      'Sanity',
       'Framer Motion',
-      'Embla Carousel',
-      'Google Maps (@vis.gl/react-google-maps)',
-      'GTM / GA4 (@next/third-parties)',
-      'Radix UI',
-      'Zod + React Hook Form',
-      'Resend',
+      'Tailwind CSS',
     ],
     timeline: {
       startDate: '2025-09',
       endDate: '2026-04',
       duration: '8 months',
     },
-    myRole:
-      'Lead and sole developer — frontend development, CMS architecture, custom Studio components/flows, SEO implementation, deployment and client handoff',
+    myRole: 'Sole Developer',
     collaborators: [
       {
         name: 'Lucia Conchello',
@@ -45,6 +37,13 @@ export const andianGroupProject: ProjectData = {
         url: undefined,
       },
     ],
+  },
+
+  caseStudy: {
+    organizationLabel: 'Client',
+    resourceLabels: {
+      liveDemo: 'Website',
+    },
   },
 
   media: {
@@ -94,6 +93,18 @@ export const andianGroupProject: ProjectData = {
   },
 
   content: {
+    caseStudyOverview: [
+      'Andian Group sells luxury real estate in Miami. Its portfolio pairs wide architectural shots with close-ups of design details, giving each property page the feel of a magazine spread. The team wanted to keep that presentation consistent as they added new listings.',
+      'Lucia Conchello designed the site. As the sole developer, I built the frontend and the editing tools, deployed the site and walked the team through publishing.',
+    ],
+    caseStudySolution: [
+      'The most demanding interaction was opening a property from the carousel. Browsing needed to feel immediate, but selecting a home had to carry the same photograph smoothly into the property page. I used Framer Motion to separate the browsing gestures from the page transition so the two animations wouldn’t compete.',
+      'I also saw an opportunity to simplify the team’s work behind the scenes. The gallery design alternated one full-width photograph with a pair of half-width images. I built a custom editor in Sanity that guided the team through that sequence. Editors could concentrate on which photographs belonged together without having to recreate the layout row by row.',
+    ],
+    caseStudyImpact: [
+      'Since launch, Andian Group’s team has independently published new property listings and added pages to the site. The custom gallery editor carries the original design into each new listing.',
+    ],
+
     overview: [
       'Andian Group is a boutique construction and development firm known for ultra-luxury waterfront residences in Miami Beach and Sunset Islands. They needed a site that matched the quality of their builds and that their team could update without a developer.',
       'I turned the client’s design into a responsive multi-page site using Next.js, with Sanity as a headless CMS. Pages are built from reusable content blocks (text sections, team grids, press grids), so the client can create and rearrange pages themselves. Each project page follows the firm’s editorial layout: a full-bleed hero, image rows that alternate between paired and full-width shots, and a next-project link that keeps visitors moving through the portfolio.',
