@@ -69,22 +69,24 @@ export const TileGrid = ({
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
+  /** Measure the scroll stage (where absolute tiles live), not the outer border box. */
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (containerRef.current) {
-      const updateWidth = (): void => {
-        if (containerRef.current) {
-          setContainerWidth(containerRef.current.offsetWidth);
-        }
-      };
+    const stage = stageRef.current;
+    if (!stage) return;
 
-      updateWidth();
+    const updateWidth = (): void => {
+      // clientWidth = padding box; matches the absolute-position containing block.
+      setContainerWidth(stage.clientWidth);
+    };
 
-      const resizeObserver = new ResizeObserver(updateWidth);
-      resizeObserver.observe(containerRef.current);
+    updateWidth();
 
-      return () => resizeObserver.disconnect();
-    }
+    const resizeObserver = new ResizeObserver(updateWidth);
+    resizeObserver.observe(stage);
+
+    return () => resizeObserver.disconnect();
   }, []);
 
   // Update tile order when tiles change (add/remove)
@@ -342,8 +344,9 @@ export const TileGrid = ({
           >
             <TileGridIdentityBanner />
 
-            {/* Scroll Container */}
+            {/* Scroll Container — width source for placement/centering */}
             <Box
+              ref={stageRef}
               sx={{
                 position: 'relative',
                 height: '100%',
