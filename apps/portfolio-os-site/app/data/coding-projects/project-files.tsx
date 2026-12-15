@@ -2,6 +2,7 @@ import { createNavigationGroup, FileSystemItem } from '@jc/file-system';
 import { BrutalistTemplateProps, ProjectData } from '@jc/portfolio';
 
 import {
+  andianGroupFileSystemItem,
   atomicVisualizerFileSystemItem,
   climateDataVizFileSystemItem,
   gravityScavengerFileSystemItem,
@@ -20,6 +21,7 @@ export const allPortfolioProjectFiles: FileSystemItem<
   ProjectData,
   BrutalistTemplateProps
 >[] = [
+  andianGroupFileSystemItem,
   lightformWebControllerFileSystemItem,
   climateDataVizFileSystemItem,
   gravityScavengerFileSystemItem,
