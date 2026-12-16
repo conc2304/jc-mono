@@ -5,6 +5,18 @@ import { FileSystemItem } from '@jc/file-system';
 import { ProjectsTileContent } from '@jc/portfolio';
 
 import { allPortfolioProjectFiles } from './project-files';
+import {
+  comparePortfolioProjectItems,
+  sortPortfolioProjectData,
+} from './project-order';
+
+const orderedProjectTileData = sortPortfolioProjectData(
+  allPortfolioProjectFiles
+    .map((projectFile) => projectFile.fileData)
+    .filter((project): project is NonNullable<typeof project> =>
+      Boolean(project)
+    )
+);
 
 export const ProjectsFileSystemItem: FileSystemItem<object, object> = {
   id: uuidv4(),
@@ -22,6 +34,9 @@ export const ProjectsFileSystemItem: FileSystemItem<object, object> = {
       'A collection of professional and personal projects spanning from web development to creative technology.',
   },
   children: [...allPortfolioProjectFiles],
+  folderSort: {
+    compareRecommended: comparePortfolioProjectItems,
+  },
   tileRenderer: {
     component: ProjectsTileContent,
     config: {
@@ -31,5 +46,5 @@ export const ProjectsFileSystemItem: FileSystemItem<object, object> = {
       updateInterval: 5000,
     },
   },
-  tileData: allPortfolioProjectFiles.map((projectData) => projectData.fileData),
+  tileData: orderedProjectTileData,
 };

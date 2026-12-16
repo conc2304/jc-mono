@@ -16,6 +16,7 @@ import {
   dgmdE45AnimationFileSystemItem,
 } from '.';
 import { NAVIGATION_GROUPS } from '../constants';
+import { comparePortfolioProjectItems } from './project-order';
 
 export const allPortfolioProjectFiles: FileSystemItem<
   ProjectData,
@@ -52,16 +53,6 @@ export const PROJECT_NAVIGATION_GROUP = createNavigationGroup(
   'Portfolio Projects',
   (item) => item.name.endsWith('.proj') && item.type === 'file',
   {
-    sortBy: (a, b) => {
-      // Sort by favorite first, then by date modified
-      const aFavorite = a.metadata.favorite ? 1 : 0;
-      const bFavorite = b.metadata.favorite ? 1 : 0;
-
-      if (aFavorite !== bFavorite) {
-        return bFavorite - aFavorite; // Favorites first
-      }
-
-      return b.dateModified.getTime() - a.dateModified.getTime(); // Newest first
-    },
+    sortBy: comparePortfolioProjectItems,
   }
 );

@@ -48,9 +48,9 @@ export class FileSystemNavigationManager {
     //     group.filter(item)
     // );
 
-    // Apply custom sorting if defined
+    // Sort a copy so shared filesystem arrays are never mutated.
     if (group.sortBy) {
-      items.sort(group.sortBy);
+      return [...items].sort(group.sortBy);
     }
 
     return items;

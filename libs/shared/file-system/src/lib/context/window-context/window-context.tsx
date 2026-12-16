@@ -12,7 +12,7 @@ import { useMediaQuery, useTheme } from '@mui/material';
 
 import { remToPixels } from '@jc/themes';
 
-import { FileManager } from '../../components';
+import { clearFolderSortStateForWindow, FileManager } from '../../components';
 import {
   FileSystemItem,
   ItemPosition,
@@ -318,6 +318,7 @@ export const WindowProvider: React.FC<{
     (windowId: string) => {
       setWindows((prev) => prev.filter((w) => w.id !== windowId));
       clearWindowAnimationTimeouts(windowId);
+      clearFolderSortStateForWindow(windowId);
     },
     [clearWindowAnimationTimeouts]
   );

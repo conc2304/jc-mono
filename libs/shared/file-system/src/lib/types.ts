@@ -14,6 +14,19 @@ export type {
   ReplaceWindowContentOptions,
 } from './types/window-focus';
 
+export type FolderItemComparator = (
+  a: BaseFileSystemItem,
+  b: BaseFileSystemItem
+) => number;
+
+/**
+ * Optional folder-owned sort. FileManager stays independent of feature ranking.
+ * Keep this on runtime folder definitions; do not serialize the comparator.
+ */
+export interface FolderSortCapability {
+  compareRecommended: FolderItemComparator;
+}
+
 export interface BaseFileSystemItem {
   id: string;
   name: string;
@@ -28,6 +41,7 @@ export interface BaseFileSystemItem {
   parentId?: string | null;
   children?: BaseFileSystemItem[];
   metadata: FileSystemMetaData;
+  folderSort?: FolderSortCapability;
 
   tileRenderer?: TileRenderer<any, any>;
   tileData?: any; // Custom data for the tile

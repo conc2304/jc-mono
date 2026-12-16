@@ -20,12 +20,26 @@ import {
 import { SortBy, ViewMode } from '@jc/ui-components';
 
 import { FileSystemContext } from '../../context';
+import { FolderSortBy } from '../file-manager/sort-folder-items';
+
+const EXPLICIT_SORTS: SortBy[] = ['name', 'date', 'size', 'type'];
+
+function sortLabel(sortBy: FolderSortBy | undefined): string {
+  if (!sortBy) return 'Sort';
+  if (sortBy === 'recommended') return 'Recommended';
+  return sortBy.charAt(0).toUpperCase() + sortBy.slice(1);
+}
 
 export const ViewControls = () => {
   const context = useContext(FileSystemContext);
   const [sortMenuAnchor, setSortMenuAnchor] = useState<null | HTMLElement>(
     null
   );
+  const recommendedAvailable = Boolean(context?.recommendedSortAvailable);
+  const sortOptions: FolderSortBy[] = recommendedAvailable
+    ? ['recommended', ...EXPLICIT_SORTS]
+    : EXPLICIT_SORTS;
+  const reverseDisabled = context?.sortBy === 'recommended';
 
   const viewModeIcons = {
     details: <ListIcon size={16} />,
@@ -68,15 +82,28 @@ export const ViewControls = () => {
 
       <IconButton
         size="small"
+        aria-label={`Sort by ${sortLabel(context?.sortBy)}`}
+        aria-haspopup="menu"
+        aria-expanded={Boolean(sortMenuAnchor)}
         onClick={(e) => setSortMenuAnchor(e.currentTarget)}
       >
         <ArrowUpDown size={16} />
       </IconButton>
+      <Box
+        component="span"
+        aria-live="polite"
+        sx={{ fontSize: 12, color: 'text.secondary', minWidth: 0 }}
+      >
+        {sortLabel(context?.sortBy)}
+      </Box>
 
       <Menu
         anchorEl={sortMenuAnchor}
         open={Boolean(sortMenuAnchor)}
         onClose={() => setSortMenuAnchor(null)}
+        MenuListProps={{
+          'aria-label': 'Sort folder items',
+        }}
         onKeyDown={(e) => {
           // Consume Escape so the window hierarchy does not close the window
           if (e.key === 'Escape') {
@@ -84,21 +111,29 @@ export const ViewControls = () => {
           }
         }}
       >
-        {(['name', 'date', 'size', 'type'] as SortBy[]).map((sortBy) => (
+        {sortOptions.map((sortBy) => (
           <MenuItem
             key={sortBy}
+            selected={context?.sortBy === sortBy}
+            aria-checked={context?.sortBy === sortBy}
+            role="menuitemradio"
             onClick={() => {
-              context?.setSorting(sortBy, context.sortOrder);
+              context?.setSorting(
+                sortBy,
+                sortBy === 'recommended' ? 'asc' : context.sortOrder
+              );
               setSortMenuAnchor(null);
             }}
           >
-            {sortBy.charAt(0).toUpperCase() + sortBy.slice(1)}
+            {sortLabel(sortBy)}
           </MenuItem>
         ))}
         <Divider />
         <MenuItem
+          disabled={reverseDisabled}
           onClick={() => {
-            context?.setSorting(
+            if (!context || reverseDisabled) return;
+            context.setSorting(
               context.sortBy,
               context.sortOrder === 'asc' ? 'desc' : 'asc'
             );

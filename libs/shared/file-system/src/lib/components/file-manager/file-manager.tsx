@@ -3,7 +3,7 @@ import { Box, useTheme } from '@mui/material';
 import { useMediaQuery } from '@mui/system';
 import { Computer } from 'lucide-react';
 
-import { SortBy, SortOrder, ViewMode } from '@jc/ui-components';
+import { SortOrder, ViewMode } from '@jc/ui-components';
 
 import { FileSystemContext, useWindowContentActions } from '../../context';
 import { BaseFileSystemItem } from '../../types';
@@ -13,6 +13,14 @@ import { FileListView } from '../file-list-view';
 import { ViewControls } from '../file-view-controls';
 import { PreviewPanel } from '../preview-panel';
 import { QuickAccessPanel } from '../quick-access-panel';
+import {
+  findFolderByPath,
+  FolderSortBy,
+  getRecommendedComparator,
+  resolveFolderSortState,
+  sortFolderItems,
+  writeFolderSortState,
+} from './sort-folder-items';
 
 /** Per-window map of parentPath → child folder id last entered (for Backspace restore). */
 const focusRestoreByWindow = new Map<string, Record<string, string>>();
@@ -60,8 +68,15 @@ export const FileManager = ({
     useState<string[]>(initialSelectedIds);
 
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
-  const [sortBy, setSortBy] = useState<SortBy>('name');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const initialFolder = findFolderByPath(fileSystemItems, initialPath);
+  const initialRecommendedCompare = getRecommendedComparator(initialFolder);
+  const initialSort = resolveFolderSortState({
+    windowId,
+    path: initialPath,
+    hasRecommendedSort: Boolean(initialRecommendedCompare),
+  });
+  const [sortBy, setSortBy] = useState<FolderSortBy>(initialSort.sortBy);
+  const [sortOrder, setSortOrder] = useState<SortOrder>(initialSort.sortOrder);
   const [draggedItems, setDraggedItems] = useState<string[]>([]);
 
   const currentPathRef = useRef(currentPath);
@@ -123,9 +138,18 @@ export const FileManager = ({
           }
         );
       } else {
+        const nextFolder = findFolderByPath(fileSystemItems, path);
+        const nextRecommended = getRecommendedComparator(nextFolder);
+        const nextSort = resolveFolderSortState({
+          windowId,
+          path,
+          hasRecommendedSort: Boolean(nextRecommended),
+        });
         setCurrentPath(path);
         setFolderContents(contents);
         setSelectedItems(selectedIds);
+        setSortBy(nextSort.sortBy);
+        setSortOrder(nextSort.sortOrder);
         updateWindowName(title, icon);
       }
     },
@@ -203,15 +227,28 @@ export const FileManager = ({
     }
   }, []);
 
-  const setSorting = (newSortBy: SortBy, newSortOrder: SortOrder) => {
+  const setSorting = (newSortBy: FolderSortBy, newSortOrder: SortOrder) => {
+    const nextOrder: SortOrder =
+      newSortBy === 'recommended' ? 'asc' : newSortOrder;
     setSortBy(newSortBy);
-    setSortOrder(newSortOrder);
+    setSortOrder(nextOrder);
+    writeFolderSortState(windowId, currentPathRef.current, {
+      sortBy: newSortBy,
+      sortOrder: nextOrder,
+    });
   };
 
   const moveItems = (itemIds: string[], targetPath: string) => {
     console.log('Moving items:', itemIds, 'to:', targetPath);
     setDraggedItems([]);
   };
+
+  const currentFolder = useMemo(
+    () => findFolderByPath(fileSystemItems, currentPath),
+    [fileSystemItems, currentPath]
+  );
+  const recommendedCompare = getRecommendedComparator(currentFolder);
+  const recommendedSortAvailable = Boolean(recommendedCompare);
 
   const folderItems = useMemo(() => {
     const items = folderContents.filter((item) => {
@@ -221,34 +258,12 @@ export const FileManager = ({
       return item.path.startsWith(currentPath) && item.path !== currentPath;
     });
 
-    items.sort((a, b) => {
-      const aIsFavorite = a.metadata?.favorite === true;
-      const bIsFavorite = b.metadata?.favorite === true;
-
-      if (aIsFavorite && !bIsFavorite) return -1;
-      if (!aIsFavorite && bIsFavorite) return 1;
-
-      let comparison = 0;
-      switch (sortBy) {
-        case 'name':
-          comparison = a.name.localeCompare(b.name);
-          break;
-        case 'date':
-          comparison = a.dateModified.getTime() - b.dateModified.getTime();
-          break;
-        case 'size':
-          comparison = (a.size || 0) - (b.size || 0);
-          break;
-        case 'type':
-          comparison = a.type.localeCompare(b.type);
-          break;
-      }
-
-      return sortOrder === 'asc' ? comparison : -comparison;
+    return sortFolderItems(items, {
+      sortBy,
+      sortOrder,
+      recommendedCompare,
     });
-
-    return items;
-  }, [folderContents, currentPath, sortBy, sortOrder]);
+  }, [folderContents, currentPath, sortBy, sortOrder, recommendedCompare]);
 
   const contextValue = {
     fs: fileSystemItems,
@@ -258,6 +273,7 @@ export const FileManager = ({
     viewMode,
     sortBy,
     sortOrder,
+    recommendedSortAvailable,
     navigateToPath,
     navigateToParent,
     selectItem,
