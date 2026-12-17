@@ -2,10 +2,15 @@ import { ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { Box, useTheme } from '@mui/material';
 import { useMediaQuery } from '@mui/system';
 import { Computer } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { SortOrder, ViewMode } from '@jc/ui-components';
 
-import { FileSystemContext, useWindowContentActions } from '../../context';
+import {
+  FileSystemContext,
+  useWindowActions,
+  useWindowContentActions,
+} from '../../context';
 import { BaseFileSystemItem } from '../../types';
 import { useFileSystemManager } from '../../use-file-system-manager';
 import { BreadcrumbNavigation } from '../breadcrumb-navigation';
@@ -13,6 +18,11 @@ import { FileListView } from '../file-list-view';
 import { ViewControls } from '../file-view-controls';
 import { PreviewPanel } from '../preview-panel';
 import { QuickAccessPanel } from '../quick-access-panel';
+import { activateFileSystemItem } from './search/activate-file-system-item';
+import { FileManagerSearchResults } from './search/file-manager-search-results';
+import { FileManagerSearchToolbar } from './search/file-manager-search-toolbar';
+import { folderScopeLabel } from './search/format-search-location';
+import { useFileManagerSearch } from './search/use-file-manager-search';
 import {
   findFolderByPath,
   FolderSortBy,
@@ -21,6 +31,8 @@ import {
   sortFolderItems,
   writeFolderSortState,
 } from './sort-folder-items';
+
+import type { FileSystemSearchHit } from '../../search/types';
 
 /** Per-window map of parentPath → child folder id last entered (for Backspace restore). */
 const focusRestoreByWindow = new Map<string, Record<string, string>>();
@@ -59,6 +71,10 @@ export const FileManager = ({
   const theme = useTheme();
   const isLg = useMediaQuery(theme.breakpoints.up('md'));
   const { getItemById } = useFileSystemManager(fileSystemItems);
+  const { openWindow } = useWindowActions();
+  const navigate = useNavigate();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const folderScrollRef = useRef<HTMLDivElement | null>(null);
 
   const [folderContents, setFolderContents] = useState(folderContentsProp);
   const [quickAccessCollapsed, setQuickAccessCollapsed] = useState(true);
@@ -117,6 +133,7 @@ export const FileManager = ({
         replaceWindowContent(
           windowId,
           <FileManager
+            key={path}
             windowId={windowId}
             initialPath={path}
             folderContents={contents}
@@ -137,19 +154,24 @@ export const FileManager = ({
             },
           }
         );
-      } else {
-        const nextFolder = findFolderByPath(fileSystemItems, path);
-        const nextRecommended = getRecommendedComparator(nextFolder);
-        const nextSort = resolveFolderSortState({
-          windowId,
-          path,
-          hasRecommendedSort: Boolean(nextRecommended),
-        });
-        setCurrentPath(path);
-        setFolderContents(contents);
-        setSelectedItems(selectedIds);
-        setSortBy(nextSort.sortBy);
-        setSortOrder(nextSort.sortOrder);
+      }
+
+      // React reuses FileManager when replaceWindowContent swaps a same-type
+      // element. Apply the destination locally so breadcrumbs and folder opens
+      // honor the requested path even if the instance is not remounted.
+      const nextFolder = findFolderByPath(fileSystemItems, path);
+      const nextRecommended = getRecommendedComparator(nextFolder);
+      const nextSort = resolveFolderSortState({
+        windowId,
+        path,
+        hasRecommendedSort: Boolean(nextRecommended),
+      });
+      setCurrentPath(path);
+      setFolderContents(contents);
+      setSelectedItems(selectedIds);
+      setSortBy(nextSort.sortBy);
+      setSortOrder(nextSort.sortOrder);
+      if (!(windowId && replaceWindowContent)) {
         updateWindowName(title, icon);
       }
     },
@@ -163,8 +185,25 @@ export const FileManager = ({
     ]
   );
 
+  const search = useFileManagerSearch({
+    windowId,
+    currentPath,
+    fileSystemItems,
+    rootRef,
+    folderScrollRef,
+    selectedItems,
+    viewMode,
+    sortBy,
+    sortOrder,
+    setSelectedItems,
+  });
+
+  const exitSearchRef = useRef(search.exitSearch);
+  exitSearchRef.current = search.exitSearch;
+
   const navigateToPath = useCallback(
     (path: string, options?: { restoreSelection?: boolean }) => {
+      exitSearchRef.current(false);
       const fromPath = currentPathRef.current;
       const restoreSelection = options?.restoreSelection ?? false;
 
@@ -285,15 +324,104 @@ export const FileManager = ({
   };
 
   const selectedItem = getItemById(selectedItems[0]);
+  const listboxId = `${search.idPrefix}-listbox`;
+  const inputId = `${search.idPrefix}-input`;
+  const optionIdFor = (targetKey: string) =>
+    `${search.idPrefix}-option-${encodeURIComponent(targetKey)}`;
+  const activeHit = search.hits.find(
+    (hit) => hit.targetKey === search.activeKey
+  );
+  const scopeLabel = search.inFolder
+    ? folderScopeLabel(currentPath)
+    : 'All files';
+
+  const activateHit = useCallback(
+    (hit: FileSystemSearchHit<BaseFileSystemItem>) => {
+      if (search.activatingRef.current) return;
+      search.activatingRef.current = true;
+      const live = search.resolveLiveItem(hit);
+      activateFileSystemItem(live, {
+        navigate,
+        openWindow,
+        navigateToPath,
+      });
+      requestAnimationFrame(() => {
+        search.activatingRef.current = false;
+      });
+    },
+    [navigate, navigateToPath, openWindow, search]
+  );
+
+  const activateActiveHit = useCallback(() => {
+    const liveQuery = search.inputRef.current?.value ?? search.query;
+    const liveHits =
+      liveQuery.trim() === search.query.trim()
+        ? search.hits
+        : search.queryHits(liveQuery);
+    if (!liveHits.length) return;
+    const hit =
+      liveQuery.trim() === search.query.trim()
+        ? liveHits.find((entry) => entry.targetKey === search.activeKey) ??
+          liveHits[0]
+        : liveHits[0];
+    activateHit(hit);
+  }, [activateHit, search]);
 
   return (
     <FileSystemContext.Provider value={contextValue}>
       <Box
+        ref={rootRef}
         className="FileManager--root"
         sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}
       >
         <BreadcrumbNavigation />
-        <ViewControls />
+        <ViewControls
+          disabled={search.showingResults}
+          search={
+            search.enabled ? (
+              <FileManagerSearchToolbar
+                query={search.query}
+                scope={search.scope}
+                currentPath={currentPath}
+                currentFolderName={currentFolder?.name ?? 'Home'}
+                compact={search.compact}
+                compactExpanded={search.compactExpanded}
+                showingResults={search.showingResults}
+                activeDescendantId={
+                  activeHit ? optionIdFor(activeHit.targetKey) : undefined
+                }
+                listboxId={listboxId}
+                inputId={inputId}
+                inputRef={search.inputRef}
+                onQueryChange={search.setQuery}
+                onScopeChange={search.setScope}
+                onClear={search.clearQuery}
+                onExpand={search.focusSearch}
+                onCollapse={() => search.exitSearch(true)}
+                onInputKeyDown={(event) => {
+                  search.onInputKeyDown(event);
+                  if (
+                    event.key === 'Enter' &&
+                    !event.nativeEvent.isComposing &&
+                    !search.composingRef.current
+                  ) {
+                    activateActiveHit();
+                  }
+                }}
+                onCompositionStart={() => {
+                  search.composingRef.current = true;
+                }}
+                onCompositionEnd={() => {
+                  search.composingRef.current = false;
+                }}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  activateActiveHit();
+                }}
+              />
+            ) : null
+          }
+        />
 
         <Box sx={{ flex: 1, display: 'flex', minHeight: 0 }}>
           {hasQuickAccessPanel && isLg && (
@@ -303,8 +431,32 @@ export const FileManager = ({
             />
           )}
 
-          <Box sx={{ flex: 2, overflow: 'auto' }}>
-            <FileListView items={folderItems} />
+          <Box
+            ref={folderScrollRef}
+            sx={{
+              flex: 2,
+              overflow: search.showingResults ? 'hidden' : 'auto',
+              minHeight: 0,
+            }}
+          >
+            {search.showingResults ? (
+              <FileManagerSearchResults
+                query={search.query}
+                hits={search.hits}
+                activeKey={search.activeKey}
+                listboxId={listboxId}
+                optionIdFor={optionIdFor}
+                scopeLabel={scopeLabel}
+                compact={search.compact}
+                scoped={search.inFolder}
+                onActivate={activateHit}
+                onActiveChange={search.setActiveKey}
+                onClear={search.clearQuery}
+                onSearchAll={() => search.setScope('all')}
+              />
+            ) : (
+              <FileListView items={folderItems} />
+            )}
           </Box>
 
           {hasPreviewPanel && isLg && (

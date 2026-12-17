@@ -6,6 +6,7 @@ import React, {
   useState,
 } from 'react';
 import { Box } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 import { IconsView, ListView, DetailsView } from './views';
 import { HolographicCardView } from './views/holographic-card-view';
@@ -16,6 +17,7 @@ import {
   useCompositeNavigation,
 } from '../../hooks/use-composite-navigation';
 import { BaseFileSystemItem } from '../../types';
+import { activateFileSystemItem } from '../file-manager/search/activate-file-system-item';
 
 const FOCUS_VISIBLE_SX = {
   '& [data-composite-item]:focus': {
@@ -31,18 +33,19 @@ const FOCUS_VISIBLE_SX = {
 export const FileListView = ({ items }: { items: BaseFileSystemItem[] }) => {
   const context = useContext(FileSystemContext);
   const { openWindow } = useWindowActions();
+  const navigate = useNavigate();
   const [gridColumns, setGridColumns] = useState(3);
   const collectionRef = React.useRef<HTMLDivElement>(null);
 
   const activateItem = useCallback(
     (item: BaseFileSystemItem) => {
-      if (item.type === 'folder') {
-        context?.navigateToPath(item.path);
-      } else {
-        openWindow(item.id);
-      }
+      activateFileSystemItem(item, {
+        navigate,
+        openWindow,
+        navigateToPath: context?.navigateToPath,
+      });
     },
-    [context, openWindow]
+    [context, navigate, openWindow]
   );
 
   const activateById = useCallback(

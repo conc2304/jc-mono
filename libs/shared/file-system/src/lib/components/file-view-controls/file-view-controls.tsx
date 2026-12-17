@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { ReactNode, useContext, useState } from 'react';
 import {
   Box,
   ButtonGroup,
@@ -30,7 +30,13 @@ function sortLabel(sortBy: FolderSortBy | undefined): string {
   return sortBy.charAt(0).toUpperCase() + sortBy.slice(1);
 }
 
-export const ViewControls = () => {
+export const ViewControls = ({
+  search,
+  disabled = false,
+}: {
+  search?: ReactNode;
+  disabled?: boolean;
+}) => {
   const context = useContext(FileSystemContext);
   const [sortMenuAnchor, setSortMenuAnchor] = useState<null | HTMLElement>(
     null
@@ -57,44 +63,59 @@ export const ViewControls = () => {
         display: 'flex',
         gap: 1,
         alignItems: 'center',
+        flexWrap: 'wrap',
       }}
     >
-      <ButtonGroup size="small">
-        {Object.entries(viewModeIcons).map(([mode, icon]) => (
-          <Tooltip
-            key={mode}
-            title={`${capitalize(mode)} View`}
-            placement="bottom"
-          >
-            <IconButton
-              key={mode}
-              size="small"
-              color={context?.viewMode === mode ? 'primary' : 'default'}
-              onClick={() => context?.setViewMode(mode as ViewMode)}
-            >
-              {icon}
-            </IconButton>
-          </Tooltip>
-        ))}
-      </ButtonGroup>
-
-      <Divider orientation="vertical" flexItem />
-
-      <IconButton
-        size="small"
-        aria-label={`Sort by ${sortLabel(context?.sortBy)}`}
-        aria-haspopup="menu"
-        aria-expanded={Boolean(sortMenuAnchor)}
-        onClick={(e) => setSortMenuAnchor(e.currentTarget)}
-      >
-        <ArrowUpDown size={16} />
-      </IconButton>
+      {search}
       <Box
-        component="span"
-        aria-live="polite"
-        sx={{ fontSize: 12, color: 'text.secondary', minWidth: 0 }}
+        sx={{
+          display: 'flex',
+          gap: 1,
+          alignItems: 'center',
+          opacity: disabled ? 0.45 : 1,
+          pointerEvents: disabled ? 'none' : 'auto',
+        }}
+        aria-disabled={disabled || undefined}
       >
-        {sortLabel(context?.sortBy)}
+        <ButtonGroup size="small">
+          {Object.entries(viewModeIcons).map(([mode, icon]) => (
+            <Tooltip
+              key={mode}
+              title={`${capitalize(mode)} View`}
+              placement="bottom"
+            >
+              <IconButton
+                key={mode}
+                size="small"
+                disabled={disabled}
+                color={context?.viewMode === mode ? 'primary' : 'default'}
+                onClick={() => context?.setViewMode(mode as ViewMode)}
+              >
+                {icon}
+              </IconButton>
+            </Tooltip>
+          ))}
+        </ButtonGroup>
+
+        <Divider orientation="vertical" flexItem />
+
+        <IconButton
+          size="small"
+          disabled={disabled}
+          aria-label={`Sort by ${sortLabel(context?.sortBy)}`}
+          aria-haspopup="menu"
+          aria-expanded={Boolean(sortMenuAnchor)}
+          onClick={(e) => setSortMenuAnchor(e.currentTarget)}
+        >
+          <ArrowUpDown size={16} />
+        </IconButton>
+        <Box
+          component="span"
+          aria-live="polite"
+          sx={{ fontSize: 12, color: 'text.secondary', minWidth: 0 }}
+        >
+          {sortLabel(context?.sortBy)}
+        </Box>
       </Box>
 
       <Menu
