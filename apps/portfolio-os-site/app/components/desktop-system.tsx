@@ -5,6 +5,7 @@ import { ContactInfoWidget } from '@jc/portfolio';
 
 import { PROJECT_NAVIGATION_GROUP } from '../data/coding-projects/project-files';
 import { FileSystem } from '../data/file-system';
+import { buildPortfolioSearchDocuments } from '../data/search-adapter';
 
 type DesktopSystemProps = {
   onOpenWindow?: (fsId: string) => void;
@@ -28,6 +29,7 @@ const DesktopSystem = ({
       onOpenWindow={onOpenWindow}
       onReplaceWindowContent={onReplaceWindowContent}
       sideEffects={sideEffects}
+      searchDocumentsAdapter={buildPortfolioSearchDocuments}
     />
   );
 };

@@ -2,9 +2,12 @@ import { ReactNode } from 'react';
 
 import {
   BaseFileSystemItem,
+  FileSystemSearchProvider,
   NavigationGroup,
+  SearchDocumentsAdapter,
   WindowProvider,
 } from '@jc/file-system';
+
 import { DesktopContent } from './desktop-content';
 
 type DesktopOSProps = {
@@ -18,6 +21,7 @@ type DesktopOSProps = {
   ) => void;
   /** Rendered inside WindowProvider — use to mount context-dependent hooks. */
   sideEffects?: ReactNode;
+  searchDocumentsAdapter?: SearchDocumentsAdapter;
 };
 
 export const DesktopOS = ({
@@ -27,6 +31,7 @@ export const DesktopOS = ({
   onOpenWindow,
   onReplaceWindowContent,
   sideEffects,
+  searchDocumentsAdapter,
 }: DesktopOSProps) => {
   return (
     <WindowProvider
@@ -36,8 +41,13 @@ export const DesktopOS = ({
       onOpenWindow={onOpenWindow}
       onReplaceWindowContent={onReplaceWindowContent}
     >
-      {sideEffects}
-      <DesktopContent footer={footer} />
+      <FileSystemSearchProvider
+        fileSystemItems={fileSystem}
+        searchDocumentsAdapter={searchDocumentsAdapter}
+      >
+        {sideEffects}
+        <DesktopContent footer={footer} />
+      </FileSystemSearchProvider>
     </WindowProvider>
   );
 };

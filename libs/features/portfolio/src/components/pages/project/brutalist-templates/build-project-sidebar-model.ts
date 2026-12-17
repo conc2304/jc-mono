@@ -151,21 +151,23 @@ export function buildProjectSidebarModel(
       url: c.url?.trim() || undefined,
     }));
 
-  const detailCredits = allCollaborators.filter((c) =>
-    Boolean(detailCreditLabel(c.role))
-  );
-  const teamCollaborators = allCollaborators.filter(
-    (c) => !detailCreditLabel(c.role)
-  );
-
-  for (const credit of detailCredits) {
-    const label = detailCreditLabel(credit.role)!;
-    details.push({
-      id: `${label.toLowerCase().replace(/\s+/g, '-')}-${credit.name}`,
-      label,
-      value: credit.name,
-      href: credit.url,
-    });
+  const detailCredits: typeof allCollaborators = [];
+  const teamCollaborators: typeof allCollaborators = [];
+  for (const collaborator of allCollaborators) {
+    const creditLabel = detailCreditLabel(collaborator.role);
+    if (creditLabel) {
+      detailCredits.push(collaborator);
+      details.push({
+        id: `${creditLabel.toLowerCase().replace(/\s+/g, '-')}-${
+          collaborator.name
+        }`,
+        label: creditLabel,
+        value: collaborator.name,
+        href: collaborator.url,
+      });
+    } else {
+      teamCollaborators.push(collaborator);
+    }
   }
 
   const startLabel = formatMonthYear(data.technical?.timeline?.startDate);

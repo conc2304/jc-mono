@@ -27,13 +27,16 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   autoGlitch = false,
   autoGlitchInterval = 3000,
   scrambleOnLeave = true,
+  component = 'span',
+  variant,
+  sx: sxProp,
   ...typographyProps
 }) => {
   const textRef = useRef<HTMLSpanElement>(null);
   const containerRef = useRef<HTMLSpanElement>(null);
   const isGlitching = useRef<boolean>(false);
   const isScrambling = useRef<boolean>(false);
-  const sx = typographyProps.sx || {};
+  const sx = sxProp || {};
 
   useEffect(() => {
     const setupGlitchEffects = () => {
@@ -423,7 +426,8 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   ]);
   return (
     <Typography
-      component="span"
+      component={component}
+      variant={variant}
       ref={containerRef}
       className={`select-none ${className}`}
       sx={{
@@ -436,9 +440,10 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
       }}
       {...typographyProps}
     >
+      {/* Inner layer must stay a span — nesting the same heading component hydrates invalid HTML */}
       <Typography
-        component={typographyProps.component || 'span'}
-        variant={typographyProps.variant}
+        component="span"
+        variant={variant}
         ref={textRef}
         sx={[
           ...(Array.isArray(sx) ? sx : [sx]),
@@ -461,7 +466,6 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
             },
           }),
         ]}
-        // {...typographyProps}
       >
         {children}
       </Typography>
