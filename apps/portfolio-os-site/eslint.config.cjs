@@ -17,6 +17,7 @@ module.exports = [
       parser: tsParser,
       globals: {
         ...globals.node,
+        ...globals.browser,
       },
     },
     // rules: {

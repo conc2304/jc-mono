@@ -2,10 +2,42 @@
   "name": "portfolio-os-site",
   "private": true,
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "stage-ecopunk": "node ./scripts/stage-ecopunk-runtime.mjs"
+  },
   "sideEffects": false,
   "nx": {
-    "name": "portfolio-os-site"
+    "name": "portfolio-os-site",
+    "targets": {
+      "stage-ecopunk": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/portfolio-os-site",
+          "command": "node ./scripts/stage-ecopunk-runtime.mjs"
+        }
+      },
+      "dev": {
+        "dependsOn": [
+          "stage-ecopunk"
+        ]
+      },
+      "build": {
+        "dependsOn": [
+          "stage-ecopunk",
+          "^build"
+        ]
+      },
+      "preview-coi": {
+        "executor": "nx:run-commands",
+        "dependsOn": [
+          "build"
+        ],
+        "options": {
+          "cwd": "apps/portfolio-os-site",
+          "command": "node ./scripts/serve-build-coi.mjs"
+        }
+      }
+    }
   },
   "dependencies": {
     "@react-router/node": "^7.2.0",

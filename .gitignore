@@ -44,6 +44,9 @@ testem.log
 .DS_Store
 Thumbs.db
 
+# Staged Ecopunk Wasm package (regenerate via nx run portfolio-os-site:stage-ecopunk)
+apps/portfolio-os-site/public/modules/ecopunk/
+
 .nx/cache
 .nx/workspace-data
 

@@ -1,0 +1,139 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+(node:39982) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ NX   Running target build for project portfolio-os-site and 4 tasks it depends on:
+
+
+
+> nx run portfolio-os-site:stage-ecopunk
+
+> node ./scripts/stage-ecopunk-runtime.mjs
+
+
+> nx run shared-utils:build  [local cache]
+
+
+> nx run boids:build  [local cache]
+
+
+> nx run games-lib:build  [local cache]
+
+[stage-ecopunk] staged /Users/joseconchello/Documents/ME/ecopunk/dist/web-runtime/f402a66
+[stage-ecopunk] -> /Users/joseconchello/Documents/ME/jc-mono/apps/portfolio-os-site/public/modules/ecopunk/26da4a2674431d1c
+[stage-ecopunk] digest=26da4a2674431d1c
+[stage-ecopunk] wasm=d82cba61ef5cfcd58d291eccf8a5708e05b62063fc32cf3351993bf6afc4574f
+[stage-ecopunk] index.data=1687499 B
+[stage-ecopunk] base=/modules/ecopunk/26da4a2674431d1c/index.html
+
+> nx run portfolio-os-site:build
+
+> react-router build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 14097 modules transformed.
+Export "GradientPatternSelector" of module "../../libs/shared/components/src/lib/organisms/color-gradient-editor/GradientPatternSelector.tsx" was reexported through module "../../libs/shared/components/src/lib/organisms/color-gradient-editor/index.ts" while both modules are dependencies of each other and will end up in different chunks by current Rollup settings. This scenario is not well supported at the moment as it will produce a circular dependency between chunks and will likely lead to broken execution order.
+Either change the import in "../../libs/features/led-controls/src/lib/components/pages/led-controller-dashboard/LedControllerDashboard.tsx" to point directly to the exporting module or reconfigure "output.manualChunks" to ensure these modules end up in the same chunk.
+rendering chunks...
+computing gzip size...
+build/client/.vite/manifest.json                               20.06 kB │ gzip:   2.21 kB
+build/client/assets/root-DRErhP9M.css                         165.53 kB │ gzip:  17.19 kB
+build/client/assets/PlayArrow-Dp4WHeXF.js                       0.16 kB │ gzip:   0.16 kB
+build/client/assets/Box-r0mxojm4.js                             0.18 kB │ gzip:   0.16 kB
+build/client/assets/body-L_gFxdV4-CmAzLg8M.js                   0.39 kB │ gzip:   0.25 kB
+build/client/assets/app-BQPaurs2.js                             0.47 kB │ gzip:   0.29 kB
+build/client/assets/footer-CuNCANjN.js                          0.56 kB │ gzip:   0.38 kB
+build/client/assets/floor-DJ3_63K8-BVMpezbI.js                  0.57 kB │ gzip:   0.38 kB
+build/client/assets/hero-text-D5YUAs44.js                       0.59 kB │ gzip:   0.38 kB
+build/client/assets/home-DhVujrDh.js                            0.67 kB │ gzip:   0.39 kB
+build/client/assets/box-BuSt2v7D-BAhJwNuc.js                    0.74 kB │ gzip:   0.47 kB
+build/client/assets/LinkedIn-DPo53fY7.js                        1.05 kB │ gzip:   0.57 kB
+build/client/assets/simulation-DAjOEB0N-LwxoFKZq.js             1.08 kB │ gzip:   0.60 kB
+build/client/assets/led-controller-DQ_UGcKf.js                  1.09 kB │ gzip:   0.59 kB
+build/client/assets/augmented-panel-BsbWdrQa.js                 1.12 kB │ gzip:   0.45 kB
+build/client/assets/preload-helper-ckwbz45p.js                  1.14 kB │ gzip:   0.66 kB
+build/client/assets/media-cloudflare-D9-UkEHC.js                1.23 kB │ gzip:   0.51 kB
+build/client/assets/boot-text-panel-n5VieL-U.js                 1.23 kB │ gzip:   0.71 kB
+build/client/assets/torus-progress-panel-de4Z7WhZ.js            1.30 kB │ gzip:   0.66 kB
+build/client/assets/page-view-tracker-CW2hcQXZ.js               1.50 kB │ gzip:   0.80 kB
+build/client/assets/diagonal-lines-DUc8pJ7U.js                  1.76 kB │ gzip:   0.73 kB
+build/client/assets/RestartAlt-BnuuISYO.js                      2.31 kB │ gzip:   1.08 kB
+build/client/assets/stats.min-eqWYLnRX.js                       2.34 kB │ gzip:   1.25 kB
+build/client/assets/loading-fallback-Bdgfbd0R.js                2.62 kB │ gzip:   0.96 kB
+build/client/assets/tablet-layout-CEHxjX4r.js                   2.75 kB │ gzip:   1.19 kB
+build/client/assets/mobile-layout-AQJ-2AOw.js                   2.77 kB │ gzip:   1.20 kB
+build/client/assets/themed-background-texture-BcNocbd9.js       3.09 kB │ gzip:   0.77 kB
+build/client/assets/minimal-theme-switcher-C7dgfWES.js          4.21 kB │ gzip:   1.91 kB
+build/client/assets/glitch-text-CPQRKAS0.js                     4.99 kB │ gzip:   2.06 kB
+build/client/assets/ecopunk-runtime-host-c51q9sky.js            5.42 kB │ gzip:   2.48 kB
+build/client/assets/gif-container-Diw2XOut.js                   6.15 kB │ gzip:   2.24 kB
+build/client/assets/desktop-layout-C7yeX25o.js                 14.52 kB │ gzip:   5.23 kB
+build/client/assets/enhanced-theme-provider-Cy1OXC9l.js        21.19 kB │ gzip:   6.76 kB
+build/client/assets/mutation-C_6p_lg_.js                       21.80 kB │ gzip:   7.07 kB
+build/client/assets/desktop-system-C6NuyKDW.js                 28.88 kB │ gzip:  11.24 kB
+build/client/assets/404-CSMkC7Qo.js                            31.94 kB │ gzip:   8.60 kB
+build/client/assets/art-gallery-data-xLPPjnWj.js               33.35 kB │ gzip:   4.76 kB
+build/client/assets/root-CcHFeh-5.js                           38.21 kB │ gzip:  11.18 kB
+build/client/assets/LedControllerPage-CvNp5_1w.js              47.67 kB │ gzip:  14.31 kB
+build/client/assets/vendor-d3-BnwKtAnl.js                      70.49 kB │ gzip:  23.69 kB
+build/client/assets/app-wROfDXqE.js                            81.33 kB │ gzip:  30.28 kB
+build/client/assets/enhanced-theme-switcher-page-oAV9YiqD.js   86.34 kB │ gzip:  23.32 kB
+build/client/assets/index-DRZMFSWj.js                         127.74 kB │ gzip:  42.89 kB
+build/client/assets/vendor-gsap-V2XuefSE.js                   139.03 kB │ gzip:  54.16 kB
+build/client/assets/debug-panel-DHGjF3Aq-BofulWep.js          149.18 kB │ gzip:  31.39 kB
+build/client/assets/entry.client-BJ5J5Abr.js                  178.83 kB │ gzip:  57.04 kB
+build/client/assets/project-data-B-JV8dSq.js                  207.42 kB │ gzip:  53.60 kB
+build/client/assets/CustomGradientEditorModal-Cq6ahcLK.js     332.47 kB │ gzip: 103.99 kB
+build/client/assets/vendor-three-DtfXBwEx.js                  603.64 kB │ gzip: 156.88 kB
+build/client/assets/home-Bg8v-GcA.js                          614.13 kB │ gzip: 192.19 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.06s
+  ⚠️  Future Flag Warning: Route middleware support is changing in React Router v8.
+     You can use the `future.v8_middleware` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_middleware
+  ⚠️  Future Flag Warning: Route module splitting behavior is changing in React Router v8.
+     You can use the `future.v8_splitRouteModules` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_splitroutemodules
+  ⚠️  Future Flag Warning: Vite Environment API usage is changing in React Router v8.
+     You can use the `future.v8_viteEnvironmentApi` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_viteenvironmentapi
+  ⚠️  Future Flag Warning: Request handling behavior is changing in React Router v8.
+     You can use the `future.v8_passThroughRequests` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_passthroughrequests
+  ⚠️  Future Flag Warning: Data request URL formats are changing in React Router v8.
+     You can use the `future.v8_trailingSlashAwareDataRequests` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_trailingslashawaredatarequests
+vite v6.4.6 building SSR bundle for production...
+transforming...
+✓ 184 modules transformed.
+rendering chunks...
+build/server/.vite/manifest.json                 0.23 kB
+build/server/assets/server-build-DRErhP9M.css  165.53 kB
+build/server/index.js                          217.71 kB
+
+✓ 1 asset cleaned from React Router server build.
+build/server/assets/server-build-DRErhP9M.css
+
+SPA Mode: Generated build/client/index.html
+Removing the server build in /Users/joseconchello/Documents/ME/jc-mono/apps/portfolio-os-site/build/server due to ssr:false
+✓ built in 16.23s
+
+
+
+ NX   Successfully ran target build for project portfolio-os-site and 4 tasks it depends on
+
+Nx read the output from the cache instead of running the command for 3 out of 5 tasks.
+
+
+ NX   Nx Cloud wasn't able to store artifacts to the remote cache.
+
+
+ NX   Nx Cloud encountered some problems
+
+This workspace is more than three days old and is not connected. Workspaces must be connected within 3 days of creation. Claim your workspace at https://cloud.nx.app. (code: 401)
+

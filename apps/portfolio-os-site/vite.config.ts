@@ -4,6 +4,8 @@ import { reactRouter } from '@react-router/dev/vite';
 import { defineConfig } from 'vite';
 import { analyzer } from 'vite-bundle-analyzer';
 
+import { ecopunkCoiHeadersPlugin } from './app/ecopunk/vite-ecopunk-coi-plugin';
+
 export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/portfolio-os-site',
@@ -18,6 +20,7 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [
+    ecopunkCoiHeadersPlugin(),
     !process.env.VITEST && reactRouter(),
     // process.env.ANALYZE == 'true' &&
     //   visualizer({

@@ -5,7 +5,9 @@ import { DefaultTileContent, FileSystemItem } from '@jc/file-system';
 
 import { BoidsFileSystemItem } from './boids-file-item';
 import { ConnectFourFileSystemItem } from './connect-four-file-item';
+import { FragmentTrailFileSystemItem } from './fragment-trail-file-item';
 import { GradientShaderScreenSaverFileSystemItem } from './gradient-shader-screen-saver-file-item';
+import { QuadrantCrosshairFileSystemItem } from './quadrant-crosshair-file-item';
 
 export const MiscFileSystemItem: FileSystemItem = {
   id: uuidv4(),
@@ -20,7 +22,13 @@ export const MiscFileSystemItem: FileSystemItem = {
     favorite: false,
     description: 'Miscellaneous interactive experiences.',
   },
-  children: [ConnectFourFileSystemItem, GradientShaderScreenSaverFileSystemItem, BoidsFileSystemItem],
+  children: [
+    QuadrantCrosshairFileSystemItem,
+    FragmentTrailFileSystemItem,
+    ConnectFourFileSystemItem,
+    GradientShaderScreenSaverFileSystemItem,
+    BoidsFileSystemItem,
+  ],
   tileRenderer: {
     component: DefaultTileContent,
     config: {
