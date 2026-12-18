@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -7,11 +7,18 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
+import { useLocation, useNavigate } from 'react-router';
 
 import {
-  ECOPUNK_DEFAULT_MODE,
+  ECOPUNK_APP_PATH,
+  ECOPUNK_DEFAULT_SCENE,
   ECOPUNK_DEFAULT_SKIN,
-  type EcopunkSceneId,
+  ECOPUNK_SCENES,
+  type EcopunkLaunchMode,
+  ecopunkSceneUrl,
+  parseEcopunkQuery,
+  sceneTitle,
+  withScene,
 } from '../../ecopunk/scenes';
 import {
   ECOPUNK_PACKAGE_AVAILABLE,
@@ -19,70 +26,109 @@ import {
   ECOPUNK_PACKAGE_DIGEST,
   ECOPUNK_PACKAGE_WASM_SHA256,
 } from '../../ecopunk/staged-package';
+import { navigationUrlSyncRef } from '../../hooks/use-route-windows';
 
 type HostPhase =
   | 'probing'
   | 'loading'
   | 'runtime-initialized'
   | 'ready'
-  | 'moving-media'
   | 'error'
   | 'missing';
 
-type RuntimeEnvelope = {
+/** Runtime → host messages (docs/phase4-web-runtime/host-contract.md in the ecopunk repo). */
+type RuntimeMessage = {
   source?: string;
+  session?: string;
   type?: string;
   trigger?: string;
   text?: string;
   code?: string;
   stage?: string;
   message?: string;
-  launch?: {
-    mode?: string;
-    scene?: string;
-    skin?: string;
-    media?: string;
-  };
+  requestId?: string;
+  sceneId?: string;
+  cause?: 'launch' | 'host' | 'user' | 'rotation';
+  unchanged?: boolean;
+  selectionAvailable?: boolean;
+  scenes?: { id: string; displayName: string }[];
 };
 
-type TimingMarks = {
-  launchedAt: number;
-  runtimeInitializedMs: number | null;
-  readyMs: number | null;
-  movingMediaMs: number | null;
+type Launch = {
+  session: string;
+  mode: EcopunkLaunchMode;
+  scene: string;
+  attempt: number;
 };
 
-const READY_TIMEOUT_MS = 90_000;
+type Notice =
+  | { kind: 'invalid'; requested: string }
+  | { kind: 'rejected'; scene: string; code: string };
 
-function buildLaunchUrl(sceneId: EcopunkSceneId, attempt: number): string {
+const BOOT_TIMEOUT_MS = 90_000;
+const SUPPORTED = ECOPUNK_SCENES.map((s) => s.id);
+
+let sessionCounter = 0;
+function newSession(): string {
+  sessionCounter += 1;
+  return `s${Date.now().toString(36)}-${sessionCounter}`;
+}
+
+function buildLaunchUrl(launch: Launch): string {
   const params = new URLSearchParams({
-    mode: ECOPUNK_DEFAULT_MODE,
-    scene: sceneId,
+    mode: launch.mode,
+    scene: launch.scene,
     skin: ECOPUNK_DEFAULT_SKIN,
     embed: '1',
-    // Cache-bust retries; package digest already versions the directory.
-    _r: String(attempt),
+    session: launch.session,
   });
   return `${ECOPUNK_PACKAGE_BASE}/index.html?${params.toString()}`;
 }
 
-function resolveRuntimeOrigin(): string {
-  if (typeof window === 'undefined') return '';
-  return window.location.origin;
+function isOwnRoute(pathname: string): boolean {
+  return pathname.replace(/\/+$/, '') === ECOPUNK_APP_PATH;
+}
+
+function initialLaunch(
+  pathname: string,
+  search: string
+): {
+  launch: Launch;
+  notice: Notice | null;
+} {
+  const q = isOwnRoute(pathname) ? parseEcopunkQuery(search, SUPPORTED) : null;
+  const scene = q?.sceneValid && q.scene ? q.scene : ECOPUNK_DEFAULT_SCENE;
+  return {
+    launch: {
+      session: newSession(),
+      mode: q?.mode ?? 'installation',
+      scene,
+      attempt: 0,
+    },
+    notice:
+      q?.scene && !q.sceneValid
+        ? { kind: 'invalid', requested: q.scene }
+        : null,
+  };
 }
 
 /**
- * Shared DesktopOS host for the production experience_runtime package.
- * One component, parameterized by registered OF scene ID. React owns window
- * chrome / loading UI; OF owns HUD, input, pinning, effects, and media.
+ * DesktopOS host for the single Ecopunk Video Collage application. One iframe (one Wasm session) per
+ * window; scene changes travel over postMessage and never touch the iframe's src or key. A new
+ * session starts only on first open, Retry, or the standalone/installation mode boundary.
+ * React owns launch intent, the URL and loading/retry; the runtime owns scenes, HUD and playback.
  */
-export function EcopunkRuntimeHost({ sceneId }: { sceneId: EcopunkSceneId }) {
+export function EcopunkRuntimeHost() {
   const theme = useTheme();
+  const location = useLocation();
+  const navigate = useNavigate();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const generationRef = useRef(0);
-  const lastStageRef = useRef('idle');
-  const failSafeRef = useRef<number | null>(null);
-  const [attempt, setAttempt] = useState(0);
+
+  const [initial] = useState(() =>
+    initialLaunch(location.pathname, location.search)
+  );
+  const [launch, setLaunch] = useState<Launch>(initial.launch);
+  const [notice, setNotice] = useState<Notice | null>(initial.notice);
   const [phase, setPhase] = useState<HostPhase>(
     ECOPUNK_PACKAGE_AVAILABLE ? 'probing' : 'missing'
   );
@@ -91,77 +137,82 @@ export function EcopunkRuntimeHost({ sceneId }: { sceneId: EcopunkSceneId }) {
       ? 'checking runtime package…'
       : 'Ecopunk runtime assets are not staged'
   );
-  const [timings, setTimings] = useState<TimingMarks>({
-    launchedAt: 0,
-    runtimeInitializedMs: null,
-    readyMs: null,
-    movingMediaMs: null,
-  });
   const [iframeSrc, setIframeSrc] = useState<string | null>(null);
-  const [showCanvas, setShowCanvas] = useState(false);
+  const [activeScene, setActiveScene] = useState<string | null>(null);
+  const [boots, setBoots] = useState(0);
 
-  const expectedLaunch = useMemo(
-    () => ({
-      mode: ECOPUNK_DEFAULT_MODE,
-      scene: sceneId,
-      skin: ECOPUNK_DEFAULT_SKIN,
-    }),
-    [sceneId]
+  // Per-session runtime state, read from message handlers without re-subscribing.
+  const launchRef = useRef(launch);
+  launchRef.current = launch;
+  const locationRef = useRef(location);
+  locationRef.current = location;
+  const confirmedRef = useRef<string | null>(null);
+  const desiredRef = useRef<string | null>(null);
+  const outstandingRef = useRef<{ requestId: string; sceneId: string } | null>(
+    null
   );
+  const selectableRef = useRef<string[]>([]);
+  const requestSeq = useRef(0);
 
-  const clearFailSafe = useCallback(() => {
-    if (failSafeRef.current != null) {
-      window.clearTimeout(failSafeRef.current);
-      failSafeRef.current = null;
-    }
+  const postToRuntime = useCallback((msg: Record<string, unknown>) => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage(
+      {
+        source: 'ecopunk-host',
+        protocol: 1,
+        session: launchRef.current.session,
+        ...msg,
+      },
+      window.location.origin
+    );
   }, []);
 
-  const armFailSafe = useCallback(
-    (generation: number) => {
-      clearFailSafe();
-      failSafeRef.current = window.setTimeout(() => {
-        if (generationRef.current !== generation) return;
-        setPhase((p) => {
-          if (
-            p === 'ready' ||
-            p === 'moving-media' ||
-            p === 'error' ||
-            p === 'missing'
-          ) {
-            return p;
-          }
-          setDetail(
-            `timed out after ${READY_TIMEOUT_MS / 1000}s (last stage: ${
-              lastStageRef.current
-            })`
-          );
-          return 'error';
-        });
-      }, READY_TIMEOUT_MS);
+  /** Write ?scene= for this app's own route only; no-op when unchanged or another window owns the URL. */
+  const writeSceneToUrl = useCallback(
+    (scene: string, replace: boolean) => {
+      const loc = locationRef.current;
+      if (!isOwnRoute(loc.pathname)) return;
+      const search = withScene(loc.search, scene);
+      if (search === loc.search) return;
+      navigationUrlSyncRef.current = true;
+      navigate(`${loc.pathname}${search}${loc.hash}`, { replace });
     },
-    [clearFailSafe]
+    [navigate]
   );
 
-  const teardownIframe = useCallback(() => {
-    const iframe = iframeRef.current;
-    if (iframe) {
-      try {
-        iframe.src = 'about:blank';
-      } catch {
-        /* ignore */
-      }
-    }
+  /** Ask the runtime for a scene; held until the runtime is ready. Latest target wins. */
+  const requestScene = useCallback(
+    (scene: string) => {
+      desiredRef.current = scene;
+      const confirmed = confirmedRef.current;
+      if (confirmed === null) return; // dispatched on the launch confirmation
+      if (outstandingRef.current?.sceneId === scene) return;
+      if (scene === confirmed && !outstandingRef.current) return;
+      if (!selectableRef.current.includes(scene)) return;
+      requestSeq.current += 1;
+      const requestId = `q${requestSeq.current}`;
+      outstandingRef.current = { requestId, sceneId: scene };
+      postToRuntime({ type: 'select-scene', requestId, sceneId: scene });
+    },
+    [postToRuntime]
+  );
+
+  const relaunch = useCallback((mode: EcopunkLaunchMode, scene: string) => {
+    setLaunch((prev) => ({
+      session: newSession(),
+      mode,
+      scene,
+      attempt: prev.attempt + 1,
+    }));
   }, []);
 
   const retry = useCallback(() => {
-    clearFailSafe();
-    teardownIframe();
-    setShowCanvas(false);
-    setIframeSrc(null);
-    setAttempt((n) => n + 1);
-  }, [clearFailSafe, teardownIframe]);
+    const l = launchRef.current;
+    relaunch(l.mode, desiredRef.current ?? confirmedRef.current ?? l.scene);
+  }, [relaunch]);
 
-  // Probe HTML once per attempt, then navigate. Listener is attached before src.
+  // One session: listener first, then probe, then src. The boot timeout is armed once per session.
   useEffect(() => {
     if (!ECOPUNK_PACKAGE_AVAILABLE || !ECOPUNK_PACKAGE_BASE) {
       setPhase('missing');
@@ -171,175 +222,222 @@ export function EcopunkRuntimeHost({ sceneId }: { sceneId: EcopunkSceneId }) {
       return;
     }
 
-    let cancelled = false;
-    const generation = ++generationRef.current;
-    const origin = resolveRuntimeOrigin();
-    const launchUrl = buildLaunchUrl(sceneId, attempt);
+    let disposed = false;
+    const session = launch.session;
     const launchedAt = performance.now();
-    lastStageRef.current = 'probing';
+    let lastStage = 'probing';
+    let failed = false;
+    confirmedRef.current = null;
+    outstandingRef.current = null;
+    selectableRef.current = [];
+    desiredRef.current = launch.scene;
+    setActiveScene(null);
     setPhase('probing');
     setDetail('probing index.html…');
-    setTimings({
-      launchedAt,
-      runtimeInitializedMs: null,
-      readyMs: null,
-      movingMediaMs: null,
-    });
-    setShowCanvas(false);
 
-    const matchesLaunch = (data: RuntimeEnvelope) => {
-      const launch = data.launch;
-      if (!launch) return false;
-      if (launch.scene && launch.scene !== expectedLaunch.scene) return false;
-      if (launch.mode && launch.mode !== expectedLaunch.mode) return false;
-      return true;
+    const bootTimer = window.setTimeout(() => {
+      if (disposed || confirmedRef.current !== null || failed) return;
+      failed = true;
+      setPhase('error');
+      setDetail(
+        `timed out after ${BOOT_TIMEOUT_MS / 1000}s (last stage: ${lastStage})`
+      );
+    }, BOOT_TIMEOUT_MS);
+
+    const onSceneChanged = (data: RuntimeMessage) => {
+      const sceneId = data.sceneId;
+      if (!sceneId) return;
+      const outstanding = outstandingRef.current;
+      const correlated =
+        !!data.requestId && outstanding?.requestId === data.requestId;
+      if (correlated) outstandingRef.current = null;
+      const firstConfirmation = confirmedRef.current === null;
+      confirmedRef.current = sceneId;
+      setActiveScene(sceneId);
+
+      if (data.cause === 'user' || data.cause === 'rotation') {
+        desiredRef.current = sceneId;
+        writeSceneToUrl(sceneId, data.cause === 'rotation');
+      } else if (firstConfirmation) {
+        clearTimeout(bootTimer);
+        setPhase('ready');
+        setDetail(`ready @ ${(performance.now() - launchedAt).toFixed(0)}ms`);
+        iframeRef.current?.contentWindow?.focus();
+        const desired = desiredRef.current;
+        if (desired && desired !== sceneId) requestScene(desired);
+        else writeSceneToUrl(sceneId, true);
+      }
+      // A correlated host confirmation already matches the URL that asked for it.
+    };
+
+    const onCommandError = (data: RuntimeMessage) => {
+      const outstanding = outstandingRef.current;
+      if (!data.requestId || outstanding?.requestId !== data.requestId) return; // stale or superseded
+      outstandingRef.current = null;
+      // Superseded by a newer target (host, HUD or keyboard): that change reports itself.
+      if (data.code === 'SUPERSEDED') return;
+      const confirmed = confirmedRef.current;
+      desiredRef.current = confirmed;
+      setNotice({
+        kind: 'rejected',
+        scene: data.sceneId || outstanding.sceneId,
+        code: data.code || 'REJECTED',
+      });
+      if (confirmed) writeSceneToUrl(confirmed, true);
     };
 
     const onMessage = (ev: MessageEvent) => {
-      if (generationRef.current !== generation) return;
-      if (ev.origin !== origin) return;
+      if (disposed) return;
+      if (ev.origin !== window.location.origin) return;
       if (ev.source !== iframeRef.current?.contentWindow) return;
-      const data = ev.data as RuntimeEnvelope | null;
-      if (!data || data.source !== 'ecopunk-runtime') return;
-      if (!matchesLaunch(data)) return;
-
-      if (data.type === 'status') {
-        const text = data.text || '';
-        if (text) {
-          lastStageRef.current = text.slice(0, 120);
-          setDetail(lastStageRef.current);
-        }
+      const data = ev.data as RuntimeMessage | null;
+      if (
+        !data ||
+        data.source !== 'ecopunk-runtime' ||
+        data.session !== session
+      )
         return;
-      }
+      // After a fatal error only Retry starts anything; later loader chatter must not hide the cause.
+      if (failed && data.type !== 'error') return;
 
-      if (data.type === 'runtime-initialized') {
-        const ms = performance.now() - launchedAt;
-        lastStageRef.current = 'runtime-initialized';
-        setTimings((t) => ({
-          ...t,
-          runtimeInitializedMs: Math.round(ms * 10) / 10,
-        }));
-        setPhase('runtime-initialized');
-        setDetail(`runtime-initialized @ ${ms.toFixed(0)}ms`);
-        return;
-      }
-
-      if (data.type === 'ready') {
-        const ms = performance.now() - launchedAt;
-        lastStageRef.current = 'ready';
-        clearFailSafe();
-        setTimings((t) => ({ ...t, readyMs: Math.round(ms * 10) / 10 }));
-        setPhase('ready');
-        setShowCanvas(true);
-        setDetail(
-          `ready (${data.trigger ?? 'first-frame'}) @ ${ms.toFixed(0)}ms`
-        );
-        iframeRef.current?.contentWindow?.focus();
-        return;
-      }
-
-      if (data.type === 'moving-media') {
-        const ms = performance.now() - launchedAt;
-        lastStageRef.current = 'moving-media';
-        setTimings((t) => ({
-          ...t,
-          movingMediaMs: t.movingMediaMs ?? Math.round(ms * 10) / 10,
-        }));
-        setPhase((p) =>
-          p === 'ready' || p === 'moving-media' ? 'moving-media' : p
-        );
-        setDetail((d) =>
-          d.startsWith('moving-media')
-            ? d
-            : `moving-media @ ${ms.toFixed(0)}ms · ${d}`
-        );
-        return;
-      }
-
-      if (data.type === 'error') {
-        clearFailSafe();
-        lastStageRef.current = data.code || data.stage || 'error';
-        setPhase('error');
-        setDetail(
-          [data.code, data.stage, data.message || data.text]
-            .filter(Boolean)
-            .join(' · ')
-            .slice(0, 280)
-        );
+      switch (data.type) {
+        case 'status':
+          if (data.text) {
+            lastStage = data.text.slice(0, 120);
+            if (confirmedRef.current === null) setDetail(lastStage);
+          }
+          return;
+        case 'runtime-initialized':
+          lastStage = 'runtime-initialized';
+          setPhase((p) => (p === 'ready' ? p : 'runtime-initialized'));
+          setDetail(
+            `runtime-initialized @ ${(performance.now() - launchedAt).toFixed(
+              0
+            )}ms`
+          );
+          return;
+        case 'capabilities':
+          selectableRef.current = data.selectionAvailable
+            ? (data.scenes ?? [])
+                .map((s) => s.id)
+                .filter((id) => SUPPORTED.includes(id))
+            : [];
+          return;
+        case 'scene-changed':
+          onSceneChanged(data);
+          return;
+        case 'command-error':
+          onCommandError(data);
+          return;
+        case 'error':
+          clearTimeout(bootTimer);
+          if (failed) return; // keep the first cause
+          failed = true;
+          lastStage = data.code || data.stage || 'error';
+          setPhase('error');
+          setDetail(
+            [data.code, data.stage, data.message || data.text]
+              .filter(Boolean)
+              .join(' · ')
+              .slice(0, 280)
+          );
+          return;
+        default:
+          return;
       }
     };
 
-    // Attach listener BEFORE navigation so early status/errors are not missed.
     window.addEventListener('message', onMessage);
 
-    const probeAndNavigate = async () => {
+    void (async () => {
       try {
-        const probeUrl = `${ECOPUNK_PACKAGE_BASE}/index.html?probe=1`;
-        const res = await fetch(probeUrl, {
-          method: 'GET',
+        const res = await fetch(`${ECOPUNK_PACKAGE_BASE}/index.html?probe=1`, {
           cache: 'no-store',
           headers: { Accept: 'text/html' },
         });
-        if (cancelled || generationRef.current !== generation) return;
-        if (!res.ok) {
-          setPhase('error');
-          setDetail(`runtime HTML missing (HTTP ${res.status})`);
-          return;
-        }
-        const contentType = res.headers.get('content-type') || '';
+        if (disposed) return;
         const body = await res.text();
-        // SPA fallback often returns the site shell instead of the OF document.
+        if (disposed) return;
+        // SPA fallback returns the site shell instead of the OF document.
         const looksLikeRuntime =
+          res.ok &&
           body.includes('id="canvas"') &&
           body.includes('app.js') &&
           body.includes('index.js');
-        if (!looksLikeRuntime || contentType.includes('application/json')) {
+        if (!looksLikeRuntime) {
+          clearTimeout(bootTimer);
           setPhase('error');
           setDetail(
-            'SPA fallback or unexpected HTML for runtime index.html — not downloading Wasm'
+            res.ok
+              ? 'SPA fallback or unexpected HTML for runtime index.html — not downloading Wasm'
+              : `runtime HTML missing (HTTP ${res.status})`
           );
           return;
         }
-        lastStageRef.current = 'loading';
+        lastStage = 'loading';
         setPhase('loading');
         setDetail('loading experience_runtime…');
-        armFailSafe(generation);
-        setIframeSrc(launchUrl);
+        setBoots((n) => n + 1);
+        setIframeSrc(buildLaunchUrl(launch));
       } catch (err) {
-        if (cancelled || generationRef.current !== generation) return;
+        if (disposed) return;
+        clearTimeout(bootTimer);
         setPhase('error');
         setDetail(
           err instanceof Error ? err.message : 'failed to probe runtime HTML'
         );
       }
-    };
-
-    void probeAndNavigate();
+    })();
 
     return () => {
-      cancelled = true;
-      generationRef.current += 1;
-      clearFailSafe();
+      disposed = true;
+      clearTimeout(bootTimer);
       window.removeEventListener('message', onMessage);
-      teardownIframe();
       setIframeSrc(null);
-      setShowCanvas(false);
     };
+    // The session (launch) is the only identity; the callbacks are stable and state is read through refs.
+  }, [launch, requestScene, writeSceneToUrl]);
+
+  // URL → desired scene. Never pushes history; normalization and rejection use replace.
+  useEffect(() => {
+    if (!isOwnRoute(location.pathname)) return;
+    const q = parseEcopunkQuery(location.search, SUPPORTED);
+    const current = launchRef.current;
+
+    if (q.mode !== current.mode) {
+      // Mode boundary: one controlled relaunch inside the same window.
+      relaunch(
+        q.mode,
+        q.sceneValid && q.scene
+          ? q.scene
+          : confirmedRef.current ?? current.scene
+      );
+      return;
+    }
+    if (q.scene === null) {
+      if (confirmedRef.current) writeSceneToUrl(confirmedRef.current, true);
+      return;
+    }
+    if (!q.sceneValid) {
+      setNotice({ kind: 'invalid', requested: q.scene });
+      const keep = confirmedRef.current ?? desiredRef.current;
+      if (keep) writeSceneToUrl(keep, true);
+      return;
+    }
+    if (current.mode === 'standalone') {
+      if (q.scene !== current.scene) relaunch('standalone', q.scene);
+      return;
+    }
+    requestScene(q.scene);
   }, [
-    attempt,
-    armFailSafe,
-    clearFailSafe,
-    expectedLaunch.mode,
-    expectedLaunch.scene,
-    sceneId,
-    teardownIframe,
+    location.pathname,
+    location.search,
+    relaunch,
+    requestScene,
+    writeSceneToUrl,
   ]);
 
-  const isolatedHint =
-    typeof window !== 'undefined'
-      ? `parentIsolated=${String(window.crossOriginIsolated)}`
-      : '';
-
+  const showOverlay = phase !== 'ready';
   return (
     <Box
       sx={{
@@ -351,14 +449,18 @@ export function EcopunkRuntimeHost({ sceneId }: { sceneId: EcopunkSceneId }) {
         overflow: 'hidden',
       }}
       data-testid="ecopunk-runtime-host"
-      data-scene={sceneId}
       data-digest={ECOPUNK_PACKAGE_DIGEST || 'unstaged'}
       data-phase={phase}
+      data-session={launch.session}
+      data-mode={launch.mode}
+      data-active-scene={activeScene ?? ''}
+      data-boots={boots}
     >
       {iframeSrc && (
         <iframe
+          key={launch.session}
           ref={iframeRef}
-          title={`Ecopunk ${sceneId}`}
+          title="Ecopunk Video Collage"
           src={iframeSrc}
           allow="autoplay; fullscreen; cross-origin-isolated"
           style={{
@@ -368,13 +470,13 @@ export function EcopunkRuntimeHost({ sceneId }: { sceneId: EcopunkSceneId }) {
             height: '100%',
             border: 0,
             background: '#000',
-            opacity: showCanvas ? 1 : 0,
-            pointerEvents: showCanvas ? 'auto' : 'none',
+            opacity: phase === 'ready' ? 1 : 0,
+            pointerEvents: phase === 'ready' ? 'auto' : 'none',
           }}
         />
       )}
 
-      {phase !== 'ready' && phase !== 'moving-media' && (
+      {showOverlay && (
         <Stack
           alignItems="center"
           justifyContent="center"
@@ -410,11 +512,11 @@ export function EcopunkRuntimeHost({ sceneId }: { sceneId: EcopunkSceneId }) {
               maxWidth: 520,
             }}
           >
-            scene={sceneId} digest={ECOPUNK_PACKAGE_DIGEST || '—'} wasm=
-            {(ECOPUNK_PACKAGE_WASM_SHA256 || '').slice(0, 12) || '—'}{' '}
-            {isolatedHint}
+            scene={launch.scene} mode={launch.mode} digest=
+            {ECOPUNK_PACKAGE_DIGEST || '—'} wasm=
+            {(ECOPUNK_PACKAGE_WASM_SHA256 || '').slice(0, 12) || '—'}
           </Typography>
-          {(phase === 'error' || phase === 'missing') && (
+          {phase === 'error' && (
             <Button
               size="small"
               variant="contained"
@@ -427,25 +529,61 @@ export function EcopunkRuntimeHost({ sceneId }: { sceneId: EcopunkSceneId }) {
         </Stack>
       )}
 
-      {(phase === 'ready' || phase === 'moving-media') && (
-        <Typography
-          variant="caption"
+      {notice && (
+        <Stack
+          role="alert"
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          flexWrap="wrap"
           sx={{
             position: 'absolute',
-            left: 8,
-            bottom: 8,
-            zIndex: 3,
-            px: 0.75,
-            py: 0.25,
-            bgcolor: 'rgba(0,0,0,0.45)',
-            color: '#9fefb0',
+            top: 8,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 4,
+            px: 1.5,
+            py: 1,
+            maxWidth: 'calc(100% - 16px)',
+            bgcolor: 'rgba(10,14,12,0.94)',
+            border: '1px solid rgba(159,239,176,0.45)',
+            color: '#d8f5de',
             fontFamily: 'monospace',
-            pointerEvents: 'none',
           }}
+          data-testid="ecopunk-notice"
         >
-          init {timings.runtimeInitializedMs ?? '—'}ms · ready{' '}
-          {timings.readyMs ?? '—'}ms · media {timings.movingMediaMs ?? '—'}ms
-        </Typography>
+          <Typography variant="caption" sx={{ fontFamily: 'monospace' }}>
+            {notice.kind === 'invalid'
+              ? `"${notice.requested}" is not a scene in this build.`
+              : `Could not switch to ${sceneTitle(notice.scene)} (${
+                  notice.code
+                }).`}{' '}
+            Showing {sceneTitle(confirmedRef.current ?? launch.scene)}. Open:
+          </Typography>
+          {ECOPUNK_SCENES.map((s) => (
+            <Button
+              key={s.id}
+              size="small"
+              variant="outlined"
+              color="success"
+              sx={{ py: 0, minWidth: 0, fontSize: 11 }}
+              onClick={() => {
+                setNotice(null);
+                navigate(ecopunkSceneUrl(s.id, launch.mode));
+              }}
+            >
+              {s.title}
+            </Button>
+          ))}
+          <Button
+            size="small"
+            color="inherit"
+            sx={{ py: 0, minWidth: 0 }}
+            onClick={() => setNotice(null)}
+          >
+            ✕
+          </Button>
+        </Stack>
       )}
     </Box>
   );
