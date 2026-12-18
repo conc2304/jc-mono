@@ -77,9 +77,15 @@ describe('portfolio search adapter', () => {
         ['/', '/nope'].includes(String(item.metadata.customProperties?.linkUrl))
     );
     const hidden = allItems.filter((item) => isHiddenOrRestricted(item));
+    const searchTargets = allItems
+      .filter((item) => !isHiddenOrRestricted(item))
+      .flatMap((item) => item.metadata.customProperties?.searchTargets ?? []);
     expect(countNodes(FileSystem)).toBe(allItems.length);
     expect(documents.length).toBe(
-      allItems.length - excludedSystemLinks.length - hidden.length
+      allItems.length -
+        excludedSystemLinks.length -
+        hidden.length +
+        searchTargets.length
     );
     expect(documents.filter((doc) => doc.kind === 'project')).toHaveLength(
       PROJECT_ORDER_IDS.length

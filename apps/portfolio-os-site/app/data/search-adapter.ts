@@ -400,6 +400,61 @@ function fieldsFor(item: SearchableItem): Record<string, string[]> {
   return defaultFields(item);
 }
 
+/**
+ * `customProperties.searchTargets` on an app item: extra results that deep-link into that one app
+ * (e.g. a scene of a multi-scene app). They are links to the app's URL, never separate tree items,
+ * so opening one focuses the existing window instead of creating another.
+ */
+function addSearchTargets(
+  item: SearchableItem,
+  documents: Map<string, FileSystemSearchDocument<SearchableItem>>
+): void {
+  const targets = item.metadata?.customProperties?.searchTargets;
+  if (!Array.isArray(targets)) return;
+  for (const target of targets) {
+    if (!isRecord(target)) continue;
+    const key = asString(target.key);
+    const title = asString(target.title);
+    const url = asString(target.url);
+    if (!key || !title || !url) continue;
+    const description = asString(target.description);
+    const tags = asStringArray(target.tags);
+    const targetKey = `link:${item.id}:${key}`;
+    const sourceItem: SearchableItem = {
+      ...item,
+      id: `${item.id}:${key}`,
+      name: title,
+      type: 'link',
+      children: undefined,
+      metadata: {
+        ...item.metadata,
+        description,
+        tags,
+        customProperties: { linkUrl: url },
+      },
+    };
+    documents.set(targetKey, {
+      targetKey,
+      runtimeId: sourceItem.id,
+      kind: 'link',
+      title,
+      filename: title,
+      extension: null,
+      path: item.path,
+      parentPath: parentPathOf(item.path),
+      subtitle: item.name,
+      fields: {
+        title: unique([title]),
+        filename: unique([title]),
+        description: unique([description]),
+        tag: unique(tags),
+        path: unique([item.path]),
+      },
+      sourceItem,
+    });
+  }
+}
+
 export function buildPortfolioSearchDocuments(
   items: readonly SearchableItem[]
 ): FileSystemSearchDocument<SearchableItem>[] {
@@ -443,6 +498,8 @@ export function buildPortfolioSearchDocuments(
         fields: fieldsFor(item),
         sourceItem: item,
       });
+
+      addSearchTargets(item, documents);
 
       if (item.children?.length) {
         visit(item.children as SearchableItem[]);

@@ -1,28 +1,134 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { FragmentTrailFileSystemItem } from '../data/misc/fragment-trail-file-item';
-import { MiscFileSystemItem } from '../data/misc/misc-file-item';
-import { QuadrantCrosshairFileSystemItem } from '../data/misc/quadrant-crosshair-file-item';
-import { nameToSlug, resolvePathSlugs } from '../data/routing-utils';
+vi.hoisted(() => {
+  Object.defineProperty(globalThis, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }),
+  });
+});
 
-describe('ecopunk misc deep links', () => {
-  it('slugifies registered names to the Phase-2 paths', () => {
-    expect(nameToSlug('Quadrant Crosshair')).toBe('quadrant-crosshair');
-    expect(nameToSlug('Fragment Trail')).toBe('fragment-trail');
-    expect(nameToSlug(QuadrantCrosshairFileSystemItem.name)).toBe(
-      'quadrant-crosshair'
+import {
+  ECOPUNK_APP_ID,
+  ECOPUNK_APP_PATH,
+  parseEcopunkQuery,
+  withScene,
+} from './scenes';
+import { FileSystem } from '../data/file-system';
+import { EcopunkVideoCollageFileSystemItem } from '../data/misc/ecopunk-video-collage-file-item';
+import {
+  buildFlatIndex,
+  itemToPathSlugs,
+  resolveLegacyRedirect,
+  resolvePathSlugs,
+} from '../data/routing-utils';
+import { buildPortfolioSearchDocuments } from '../data/search-adapter';
+
+const SUPPORTED = [
+  'quadrant-crosshair',
+  'crt-phosphor',
+  'fragment-trail',
+  'raw-video',
+];
+
+describe('Ecopunk Video Collage routing', () => {
+  it('registers exactly one Misc app with a stable id at /home/misc/ecopunk', () => {
+    const misc = FileSystem.find((i) => i.name === 'Misc');
+    const ecopunk = (misc?.children ?? []).filter((c) =>
+      c.metadata?.tags?.includes('ecopunk')
     );
-    expect(nameToSlug(FragmentTrailFileSystemItem.name)).toBe('fragment-trail');
+    expect(ecopunk.map((c) => c.id)).toEqual([ECOPUNK_APP_ID]);
+    const item = buildFlatIndex(FileSystem).get(ECOPUNK_APP_ID);
+    if (!item) throw new Error('Ecopunk app item missing');
+    expect('/home/' + itemToPathSlugs(item, FileSystem).join('/')).toBe(
+      ECOPUNK_APP_PATH
+    );
   });
 
-  it('resolves misc children for deep links', () => {
-    const tree = [MiscFileSystemItem];
-    const quadrant = resolvePathSlugs(['misc', 'quadrant-crosshair'], tree);
-    expect(quadrant.map((i) => i.name)).toEqual(['Misc', 'Quadrant Crosshair']);
-    expect(quadrant.at(-1)?.renderer?.component).toBeTruthy();
+  it('resolves the canonical path to the single app', () => {
+    const items = resolvePathSlugs(['misc', 'ecopunk'], FileSystem);
+    expect(items.map((i) => i.id).at(-1)).toBe(ECOPUNK_APP_ID);
+    expect(
+      resolveLegacyRedirect(
+        ['misc', 'ecopunk'],
+        '?scene=fragment-trail',
+        FileSystem
+      )
+    ).toBeNull();
+  });
 
-    const fragment = resolvePathSlugs(['misc', 'fragment-trail'], tree);
-    expect(fragment.map((i) => i.name)).toEqual(['Misc', 'Fragment Trail']);
-    expect(fragment.at(-1)?.renderer?.component).toBeTruthy();
+  it('redirects old per-scene links to the canonical app URL, keeping unrelated params', () => {
+    for (const scene of ['quadrant-crosshair', 'fragment-trail']) {
+      expect(resolvePathSlugs(['misc', scene], FileSystem).at(-1)?.id).toBe(
+        ECOPUNK_APP_ID
+      );
+      expect(resolveLegacyRedirect(['misc', scene], '', FileSystem)).toBe(
+        `/home/misc/ecopunk?scene=${scene}`
+      );
+    }
+    expect(
+      resolveLegacyRedirect(['misc', 'fragment-trail'], '?utm=x', FileSystem)
+    ).toBe('/home/misc/ecopunk?utm=x&scene=fragment-trail');
+  });
+
+  it('parses scene and mode from the query', () => {
+    expect(parseEcopunkQuery('', SUPPORTED)).toEqual({
+      scene: null,
+      sceneValid: false,
+      mode: 'installation',
+    });
+    expect(parseEcopunkQuery('?scene=fragment-trail', SUPPORTED)).toMatchObject(
+      {
+        scene: 'fragment-trail',
+        sceneValid: true,
+        mode: 'installation',
+      }
+    );
+    expect(
+      parseEcopunkQuery('?scene=fragment-trail&mode=standalone', SUPPORTED).mode
+    ).toBe('standalone');
+    expect(parseEcopunkQuery('?scene=nope', SUPPORTED)).toMatchObject({
+      scene: 'nope',
+      sceneValid: false,
+    });
+  });
+
+  it('updates only the scene param', () => {
+    expect(withScene('?mode=standalone&scene=a&x=1', 'b')).toBe(
+      '?mode=standalone&scene=b&x=1'
+    );
+    expect(withScene('', 'b')).toBe('?scene=b');
+  });
+});
+
+describe('Ecopunk search', () => {
+  it('indexes the app once and each packaged scene as a link into it', () => {
+    const docs = buildPortfolioSearchDocuments(FileSystem);
+    const appDocs = docs.filter((d) => d.runtimeId === ECOPUNK_APP_ID);
+    expect(appDocs).toHaveLength(1);
+    const targets = (EcopunkVideoCollageFileSystemItem.metadata.customProperties
+      ?.searchTargets ?? []) as {
+      key: string;
+      url: string;
+    }[];
+    const sceneDocs = docs.filter((d) =>
+      d.runtimeId.startsWith(`${ECOPUNK_APP_ID}:`)
+    );
+    expect(sceneDocs).toHaveLength(targets.length);
+    for (const doc of sceneDocs) {
+      expect(doc.kind).toBe('link');
+      expect(doc.sourceItem.metadata.customProperties?.linkUrl).toMatch(
+        /^\/home\/misc\/ecopunk\?scene=/
+      );
+    }
   });
 });

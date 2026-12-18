@@ -5,9 +5,8 @@ import { DefaultTileContent, FileSystemItem } from '@jc/file-system';
 
 import { BoidsFileSystemItem } from './boids-file-item';
 import { ConnectFourFileSystemItem } from './connect-four-file-item';
-import { FragmentTrailFileSystemItem } from './fragment-trail-file-item';
+import { EcopunkVideoCollageFileSystemItem } from './ecopunk-video-collage-file-item';
 import { GradientShaderScreenSaverFileSystemItem } from './gradient-shader-screen-saver-file-item';
-import { QuadrantCrosshairFileSystemItem } from './quadrant-crosshair-file-item';
 
 export const MiscFileSystemItem: FileSystemItem = {
   id: uuidv4(),
@@ -23,8 +22,7 @@ export const MiscFileSystemItem: FileSystemItem = {
     description: 'Miscellaneous interactive experiences.',
   },
   children: [
-    QuadrantCrosshairFileSystemItem,
-    FragmentTrailFileSystemItem,
+    EcopunkVideoCollageFileSystemItem,
     ConnectFourFileSystemItem,
     GradientShaderScreenSaverFileSystemItem,
     BoidsFileSystemItem,
