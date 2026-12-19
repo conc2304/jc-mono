@@ -11,6 +11,7 @@ export * from './glitch-text';
 export * from './gradient-bar';
 export * from './gradient-pattern-visualizer';
 export * from './gradient-shader';
+export * from './hazard-band';
 export * from './image-container';
 export * from './loading-fallback';
 export * from './progress';

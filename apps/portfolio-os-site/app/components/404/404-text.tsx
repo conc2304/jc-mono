@@ -1,11 +1,32 @@
-import { Box, Typography, alpha } from '@mui/material';
+import { Box, GlobalStyles, Typography, alpha } from '@mui/material';
 
 import { GlitchText, ScrambleText } from '@jc/ui-components';
 import { ensureContrast, getContextualImage } from '@jc/utils';
 
+const SAIBA_OUTLINE = 'SAIBA-45 Outline';
+
+const DIGIT_FONT_SIZE = {
+  xs: '9rem',
+  sm: '9.5rem',
+  md: '15rem',
+  lg: '21rem',
+};
+
+const saibaOutlineFontFace = {
+  '@font-face': {
+    fontFamily: SAIBA_OUTLINE,
+    src: [
+      "url('/fonts/saiba/SAIBA-45-Outline.woff') format('woff')",
+      "url('/fonts/saiba/SAIBA-45-Outline.ttf') format('truetype')",
+    ].join(', '),
+    fontDisplay: 'swap',
+  },
+};
+
 export const Text404 = () => {
   return (
     <>
+      <GlobalStyles styles={saibaOutlineFontFace} />
       <Box display={'flex'}>
         <Box
           data-augmented-ui="border bl-clip tl-clip tr-clip-y br-clip-y"
@@ -18,6 +39,7 @@ export const Text404 = () => {
             '--aug-br-inset2': '26%',
             '--aug-tr-inset1': '26%',
             width: '100%',
+            minWidth: 0,
             backdropFilter: 'blur(2px)',
 
             background: alpha(
@@ -57,7 +79,13 @@ export const Text404 = () => {
               sx={() => ({
                 textAlign: 'center',
                 verticalAlign: 'top',
+                // Fixed cell box: glitch scramble glyphs/fonts change metrics and must not resize the panel.
                 width: '30%',
+                minWidth: 0,
+                contain: 'inline-size',
+                height: '1em',
+                flexShrink: 0,
+                fontSize: DIGIT_FONT_SIZE,
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -67,17 +95,16 @@ export const Text404 = () => {
                 color="text.primary"
                 variant="display"
                 intensity="extreme"
-                sx={() => ({
+                // GlitchText applies sx only to its inner span (and resets its font-family to inherit), so the
+                // family goes through inline style on the outer element; the responsive size must stay in sx.
+                sx={{ fontSize: DIGIT_FONT_SIZE }}
+                style={{
+                  fontFamily: `'${SAIBA_OUTLINE}', sans-serif`,
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
                   textAlign: 'center',
                   verticalAlign: 'top',
-                  // px: 1,
-                  fontSize: {
-                    xs: '9.5rem',
-                    sm: '10rem',
-                    md: '16rem',
-                    lg: '22rem',
-                  },
-                })}
+                }}
               >
                 {char}
               </GlitchText>

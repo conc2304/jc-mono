@@ -1,6 +1,35 @@
-import React, { useRef, useEffect, ReactNode } from 'react';
-import { Typography, TypographyProps } from '@mui/material';
+import React, { useRef, useEffect, useState, ReactNode } from 'react';
+import { Box, Typography, TypographyProps } from '@mui/material';
 import { gsap } from 'gsap';
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+const visuallyHidden = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  margin: '-1px',
+  padding: 0,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+} as const;
+
+const usePrefersReducedMotion = () => {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const query = window.matchMedia(REDUCED_MOTION_QUERY);
+    const update = () => setPrefersReducedMotion(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  return prefersReducedMotion;
+};
 
 interface GlitchTextProps extends TypographyProps {
   children: ReactNode;
@@ -36,14 +65,15 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   const containerRef = useRef<HTMLSpanElement>(null);
   const isGlitching = useRef<boolean>(false);
   const isScrambling = useRef<boolean>(false);
-  const sx = sxProp || {};
+  const sxList = Array.isArray(sxProp) ? sxProp : sxProp ? [sxProp] : [];
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const setupGlitchEffects = () => {
       const text = textRef.current;
       const container = containerRef.current;
 
-      if (!text || !container) return;
+      if (!text || !container || prefersReducedMotion) return;
 
       const originalText = text.textContent || '';
 
@@ -58,6 +88,7 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
         for (let i = 0; i < 5; i++) {
           const layer = document.createElement('span');
           layer.className = `glitch-layer glitch-layer-${i}`;
+          layer.setAttribute('aria-hidden', 'true');
           layer.textContent = originalText;
           layer.style.position = 'absolute';
           layer.style.top = '0';
@@ -423,6 +454,7 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
     autoGlitch,
     autoGlitchInterval,
     scrambleOnLeave,
+    prefersReducedMotion,
   ]);
   return (
     <Typography
@@ -430,45 +462,45 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
       variant={variant}
       ref={containerRef}
       className={`select-none ${className}`}
-      sx={{
-        ...(Array.isArray(sx) ? sx : [sx]),
-        perspective: '1000px',
-        transformStyle: 'preserve-3d',
-        display: 'inline-block',
-        position: 'relative',
-        cursor: 'pointer',
-      }}
+      sx={[
+        {
+          perspective: '1000px',
+          transformStyle: 'preserve-3d',
+          display: 'inline-block',
+          cursor: 'pointer',
+        },
+        ...sxList,
+        { position: 'relative' },
+      ]}
       {...typographyProps}
     >
-      {/* Inner layer must stay a span — nesting the same heading component hydrates invalid HTML */}
-      <Typography
+      <Box component="span" sx={visuallyHidden}>
+        {children}
+      </Box>
+      {/* Inner layer must stay a span — nesting the same heading component hydrates invalid HTML.
+          It is the visual copy only: scramble frames rewrite its text, so assistive tech reads the hidden copy. */}
+      <Box
         component="span"
-        variant={variant}
+        aria-hidden="true"
         ref={textRef}
-        sx={[
-          ...(Array.isArray(sx) ? sx : [sx]),
-          (theme) => ({
-            position: 'relative',
-            zIndex: 10,
-            display: 'inline-block',
-            transition: theme.transitions.create(['all'], {
-              duration: theme.transitions.duration.short,
-              easing: theme.transitions.easing.easeOut,
-            }),
-            fontFamily: 'inherit',
-            fontSize: 'inherit',
-            fontWeight: 'inherit',
-            lineHeight: 'inherit',
-            letterSpacing: 'inherit',
-            transform: 'scale(1)',
+        sx={(theme) => ({
+          position: 'relative',
+          zIndex: 10,
+          display: 'inline-block',
+          transition: theme.transitions.create(['all'], {
+            duration: theme.transitions.duration.short,
+            easing: theme.transitions.easing.easeOut,
+          }),
+          transform: 'scale(1)',
+          '@media (prefers-reduced-motion: no-preference)': {
             '&:hover': {
               transform: 'scale(1.05)',
             },
-          }),
-        ]}
+          },
+        })}
       >
         {children}
-      </Typography>
+      </Box>
     </Typography>
   );
 };

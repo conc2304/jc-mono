@@ -8,6 +8,17 @@ import {
 
 import { ModeSwitcherButtonGroup } from '../mode-switcher-button-group';
 
+/** Themes that can render in `resolvedMode` (same rule as EnhancedThemeSwitcher), in registry order. */
+export const getModeCompatibleThemes = (
+  themes: EnhancedThemeOption[],
+  resolvedMode: 'light' | 'dark'
+) =>
+  themes.filter((theme) =>
+    resolvedMode === 'dark'
+      ? theme.supportsDark !== false
+      : theme.supportsLight !== false
+  );
+
 export const MinimalThemeSwitcher = () => {
   const { themes, currentThemeId, changeTheme } = useEnhancedTheme();
   const { mode, setMode, resolvedMode, systemMode } = useColorMode();
@@ -31,12 +42,7 @@ export const MinimalThemeSwitcher = () => {
     setMode(mode);
   };
 
-  // Filter themes based on mode support (same as EnhancedThemeSwitcher)
-  const availableThemes = themes.filter((theme) => {
-    if (resolvedMode === 'dark') return theme.supportsDark !== false;
-    if (resolvedMode === 'light') return theme.supportsLight !== false;
-    return true;
-  });
+  const availableThemes = getModeCompatibleThemes(themes, resolvedMode);
 
   return (
     <Box

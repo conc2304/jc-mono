@@ -6,56 +6,12 @@ import type { SxProps, Theme } from '@mui/material/styles';
 import { AugmentedButton } from '../../atoms/button';
 import { DiagonalLines } from '../../atoms/diagonal-lines';
 import { GlitchText } from '../../atoms/glitch-text';
+import { HazardBand } from '../../atoms/hazard-band';
 
 export interface ErrorMalfunctionScreenProps {
   error: Error | null;
   onReboot: () => void;
   onHome: () => void;
-}
-
-function HazardBand({
-  height,
-  clip,
-}: {
-  height: number | string;
-  clip: string;
-}) {
-  const theme = useTheme();
-
-  return (
-    <Box
-      data-augmented-ui={clip}
-      sx={{
-        position: 'relative',
-        width: '100%',
-        height,
-        overflow: 'hidden',
-        backgroundColor: theme.palette.getInvertedMode('error', false),
-        '--aug-border-bg': theme.palette.getInvertedMode('error', false),
-        '--aug-inlay-bg': theme.palette.getInvertedMode('error', false),
-        '--aug-border-all': '2px',
-        '--aug-tl': '0.75rem',
-        '--aug-tr': '0.75rem',
-        '--aug-bl': '0.75rem',
-        '--aug-br': '0.75rem',
-      }}
-    >
-      <DiagonalLines
-        lineThickness={14}
-        spacing={28}
-        direction="diagonal-alt"
-        width="110%"
-        height="110%"
-        color={theme.palette.background.paper}
-        opacity={1}
-        sx={{
-          position: 'absolute',
-          inset: '-5%',
-          pointerEvents: 'none',
-        }}
-      />
-    </Box>
-  );
 }
 
 function StripeEmbellishment({
