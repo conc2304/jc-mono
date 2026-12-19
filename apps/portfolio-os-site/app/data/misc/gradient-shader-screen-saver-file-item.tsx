@@ -20,6 +20,10 @@ export const GradientShaderScreenSaverFileSystemItem: FileSystemItem = {
   metadata: {
     tags: ['fun', 'visual', 'screensaver', 'gradient'],
     favorite: false,
+    thumbnail: {
+      relativePath: 'ui-images/gradient-screen-saver-hero.png',
+      alt: 'Soft green procedural gradient with mottled Perlin-noise displacement',
+    },
     description:
       'Procedural gradient screen saver with Perlin wander, DVD bounce, and mirrored displacement.',
   },

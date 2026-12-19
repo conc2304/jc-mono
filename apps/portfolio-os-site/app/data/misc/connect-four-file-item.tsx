@@ -20,6 +20,10 @@ export const ConnectFourFileSystemItem: FileSystemItem = {
   metadata: {
     tags: ['fun', 'games', 'connect-four'],
     favorite: false,
+    thumbnail: {
+      relativePath: 'ui-images/connect-four-hero.jpg',
+      alt: 'Blue Connect Four board mid-game with red and yellow discs, spare discs stacked in front',
+    },
     description:
       'Classic Connect Four with human vs human or computer opponents.',
   },

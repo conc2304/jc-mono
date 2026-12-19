@@ -20,6 +20,10 @@ export const BoidsFileSystemItem: FileSystemItem = {
   metadata: {
     tags: ['fun', 'visual', 'threejs', 'simulation'],
     favorite: false,
+    thumbnail: {
+      relativePath: 'ui-images/boids-hero.png',
+      alt: 'Flock of blue, teal and violet triangular boids swarming over a dark synthwave grid floor',
+    },
     description:
       'Three.js flocking simulation with alignment, separation, and noise-driven attractors.',
   },
