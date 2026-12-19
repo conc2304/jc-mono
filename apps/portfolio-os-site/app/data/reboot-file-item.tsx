@@ -3,7 +3,6 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { FileSystemItem, DefaultTileContent } from '@jc/file-system';
 
-
 export const RebootFileSystemItem: FileSystemItem = {
   id: uuidv4(),
   name: 'Reboot',
@@ -19,6 +18,10 @@ export const RebootFileSystemItem: FileSystemItem = {
     tags: ['system'],
     favorite: false,
     description: 'Restart the boot sequence and return to the splash screen.',
+    thumbnail: {
+      relativePath: 'ui-images/reboot-hero.jpg',
+      alt: 'Boot splash screen with rippling archive visualization, terminal boot text and the Jose Conchello Enter button',
+    },
     customProperties: {
       linkUrl: '/',
     },

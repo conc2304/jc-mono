@@ -3,7 +3,6 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { FileSystemItem, DefaultTileContent } from '@jc/file-system';
 
-
 export const LEDControllerFileItem: FileSystemItem = {
   id: uuidv4(),
   name: 'LED Controller',
@@ -20,10 +19,10 @@ export const LEDControllerFileItem: FileSystemItem = {
     favorite: false,
     description:
       'UI interface to control my led lights at home through Touchdesigner.',
-    // thumbnail: {
-    //   relativePath: 'ui-images/resume-thumbnail.jpg',
-    //   alt: 'Abstract and modern glass-effect icon representing professional experience, full-stack development, and creative technology. The image features layers of translucent geometric shapes and glowing icons related to web development and creative tech, including symbols for React, Node.js, code brackets, 3D modeling, and design tools, subtly arranged over a dark, technical background.',
-    // },
+    thumbnail: {
+      relativePath: 'ui-images/led-controller-hero.jpg',
+      alt: 'LED Controller palette of solid color swatches, gradient pattern types and gradient color presets',
+    },
     customProperties: {
       linkUrl: '/led-controller',
     },

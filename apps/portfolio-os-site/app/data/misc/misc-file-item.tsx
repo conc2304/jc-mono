@@ -20,6 +20,10 @@ export const MiscFileSystemItem: FileSystemItem = {
     tags: ['fun', 'games'],
     favorite: false,
     description: 'Miscellaneous interactive experiences.',
+    thumbnail: {
+      relativePath: 'ui-images/misc-hero.jpg',
+      alt: 'Collage of the Misc experiences: Ecopunk Video Collage, Connect Four, Gradient Screen Saver and 3D Boids',
+    },
   },
   children: [
     EcopunkVideoCollageFileSystemItem,
