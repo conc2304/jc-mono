@@ -15,6 +15,7 @@ import {
   ECOPUNK_DEFAULT_SKIN,
   ECOPUNK_SCENES,
   type EcopunkLaunchMode,
+  ecopunkMediaCatalogUrl,
   ecopunkSceneUrl,
   parseEcopunkQuery,
   sceneTitle,
@@ -82,6 +83,8 @@ function buildLaunchUrl(launch: Launch): string {
     embed: '1',
     session: launch.session,
   });
+  const catalog = ecopunkMediaCatalogUrl();
+  if (catalog) params.set('catalog', catalog);
   return `${ECOPUNK_PACKAGE_BASE}/index.html?${params.toString()}`;
 }
 

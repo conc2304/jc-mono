@@ -65,6 +65,26 @@ export function ecopunkSceneUrl(
   return `${ECOPUNK_APP_PATH}?${params.toString()}`;
 }
 
+/**
+ * Remote media catalog the runtime loads instead of its single packaged clip
+ * (VITE_ECOPUNK_MEDIA_CATALOG_URL). Media never ships with the site; without a
+ * valid absolute http(s) URL the runtime keeps the packaged fallback.
+ */
+export function ecopunkMediaCatalogUrl(
+  raw: string | undefined = import.meta.env.VITE_ECOPUNK_MEDIA_CATALOG_URL
+): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function sceneTitle(id: string): string {
   return ECOPUNK_SCENES.find((s) => s.id === id)?.title ?? id;
 }

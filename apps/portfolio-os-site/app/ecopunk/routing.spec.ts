@@ -20,6 +20,7 @@ vi.hoisted(() => {
 import {
   ECOPUNK_APP_ID,
   ECOPUNK_APP_PATH,
+  ecopunkMediaCatalogUrl,
   parseEcopunkQuery,
   withScene,
 } from './scenes';
@@ -130,5 +131,19 @@ describe('Ecopunk search', () => {
         /^\/home\/misc\/ecopunk\?scene=/
       );
     }
+  });
+});
+
+describe('Ecopunk media catalog URL', () => {
+  it('passes through absolute http(s) catalog URLs only', () => {
+    const url = 'https://media.example.com/ecopunk/catalog/v1/catalog.json';
+    expect(ecopunkMediaCatalogUrl(url)).toBe(url);
+    expect(ecopunkMediaCatalogUrl(' http://127.0.0.1:4320/c.json ')).toBe(
+      'http://127.0.0.1:4320/c.json'
+    );
+    expect(ecopunkMediaCatalogUrl(undefined)).toBeNull();
+    expect(ecopunkMediaCatalogUrl('')).toBeNull();
+    expect(ecopunkMediaCatalogUrl('/ecopunk/catalog.json')).toBeNull();
+    expect(ecopunkMediaCatalogUrl('javascript:alert(1)')).toBeNull();
   });
 });
