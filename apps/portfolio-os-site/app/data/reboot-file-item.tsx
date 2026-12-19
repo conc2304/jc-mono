@@ -19,7 +19,7 @@ export const RebootFileSystemItem: FileSystemItem = {
     favorite: false,
     description: 'Restart the boot sequence and return to the splash screen.',
     thumbnail: {
-      relativePath: 'ui-images/reboot-hero.jpg',
+      relativePath: 'ui-images/reboot-hero-dark.jpg',
       alt: 'Boot splash screen with rippling archive visualization, terminal boot text and the Jose Conchello Enter button',
     },
     customProperties: {

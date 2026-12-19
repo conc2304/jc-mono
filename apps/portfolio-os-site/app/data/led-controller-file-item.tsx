@@ -20,8 +20,8 @@ export const LEDControllerFileItem: FileSystemItem = {
     description:
       'UI interface to control my led lights at home through Touchdesigner.',
     thumbnail: {
-      relativePath: 'ui-images/led-controller-hero.jpg',
-      alt: 'LED Controller palette of solid color swatches, gradient pattern types and gradient color presets',
+      relativePath: 'ui-images/led-controller-hero-dark.jpg',
+      alt: 'LED Controller in dark mode with brightness and hue controls, solid color swatches, gradient pattern types and gradient color presets',
     },
     customProperties: {
       linkUrl: '/led-controller',
