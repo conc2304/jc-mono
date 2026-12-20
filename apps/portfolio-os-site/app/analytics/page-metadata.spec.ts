@@ -42,8 +42,20 @@ describe('buildPageMetadata', () => {
 
   it('maps the LED controller page', () => {
     expect(build('/led-controller', '', 'routes/led-controller')).toMatchObject(
-      { page_title: 'LED Controller | Jose Conchello', content_group: 'led-controller' }
+      {
+        page_title: 'LED Controller | Jose Conchello',
+        content_group: 'led-controller',
+      }
     );
+  });
+
+  it('maps the secret lab to its own group, dropping the intro replay param', () => {
+    expect(build('/lab', '?intro', 'routes/lab')).toEqual({
+      page_path: '/lab',
+      page_location: 'https://www.clyzby.com/lab',
+      page_title: 'Cartographer of the Void | Jose Conchello',
+      content_group: 'lab',
+    });
   });
 
   it('maps the 404 route by route id', () => {

@@ -48,7 +48,7 @@ const writeCurios = (curios: CurioId[]) => {
   }
 };
 
-type Listener = (event: GameEvent) => void;
+type Listener = (event: GameEvent, state: GameState) => void;
 
 export const useVoidGame = () => {
   const [state, setState] = useState<GameState>(() =>
@@ -76,7 +76,7 @@ export const useVoidGame = () => {
         }
       }
       if (event.type === 'curio') writeCurios(next.curios);
-      listeners.current.forEach((listener) => listener(event));
+      listeners.current.forEach((listener) => listener(event, next));
     }
   }, []);
 

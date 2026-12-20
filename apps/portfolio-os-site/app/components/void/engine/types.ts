@@ -83,6 +83,7 @@ export type Verb =
   | 'hint'
   | 'hold'
   | 'thanks'
+  | 'exit'
   | 'restart';
 
 export interface Command {
@@ -140,6 +141,7 @@ export type GameEvent =
   | { type: 'jump-failed' }
   | { type: 'ending' }
   | { type: 'curio'; id: CurioId }
+  | { type: 'exit' }
   | { type: 'restart' };
 
 export interface StepContext {

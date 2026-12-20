@@ -2,6 +2,7 @@ import {
   CHOIR_DETUNED,
   CURIO_ORDER,
   ENDING,
+  EXIT_LINE,
   FRAGMENT_ORDER,
   HELP,
   HINTS,
@@ -535,6 +536,11 @@ export const step = (
           'system',
           `Hold on the instrument panel: ${state.curios.length} of ${CURIO_ORDER.length} curios.`
         );
+        break;
+      }
+      case 'exit': {
+        say('narration', EXIT_LINE);
+        events.push({ type: 'exit' });
         break;
       }
       case 'thanks': {

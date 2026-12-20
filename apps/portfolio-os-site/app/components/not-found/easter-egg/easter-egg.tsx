@@ -12,6 +12,7 @@ import {
 import { useEnhancedTheme } from '@jc/themes';
 
 import { SIGNAL_THEME } from './signal-theme';
+import { track } from '../../../analytics/events';
 
 export const EGG_TARGETS = [
   'registration',
@@ -54,6 +55,7 @@ export const EasterEggProvider = ({ children }: { children: ReactNode }) => {
   const [justUnlocked, setJustUnlocked] = useState(false);
   const windowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const applyPending = useRef(false);
+  const startedAt = useRef(0);
 
   const clearWindow = () => {
     if (windowTimer.current) clearTimeout(windowTimer.current);
@@ -67,6 +69,8 @@ export const EasterEggProvider = ({ children }: { children: ReactNode }) => {
       if (unlocked) return;
       setFound((prev) => (prev.has(target) ? prev : new Set(prev).add(target)));
       if (!windowTimer.current) {
+        startedAt.current = Date.now();
+        track('easter_egg_start', {});
         windowTimer.current = setTimeout(() => {
           windowTimer.current = null;
           setFound(new Set());
@@ -79,6 +83,9 @@ export const EasterEggProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (unlocked || found.size < EGG_TARGETS.length) return;
     clearWindow();
+    track('easter_egg_unlock', {
+      seconds: Math.round((Date.now() - startedAt.current) / 1000),
+    });
     applyPending.current = true;
     addTheme(SIGNAL_THEME);
   }, [found, unlocked, addTheme]);

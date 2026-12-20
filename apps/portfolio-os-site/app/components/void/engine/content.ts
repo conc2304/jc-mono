@@ -210,8 +210,11 @@ export const HELP = [
   'look: describe the system   scan <body>: fly to it and scan   go <body>: approach',
   'tune <freq> | tune up | tune down: adjust the scope   filter <low|mid|high|off>: cut a band   lock: lock a clear fragment',
   'jump <system>: jump to a charted system   focus <fragment>: pick a fragment (at the Choir)   sing: sing the chord',
-  'chart | scope | hold: switch instruments   log: recap   hint: nudge   restart: start over',
+  'chart | scope | hold: switch instruments   log: recap   hint: nudge   restart: start over   exit: back to the portfolio',
 ];
+
+export const EXIT_LINE =
+  'You turn the Tern toward home. Charting a course back to the portfolio…';
 
 export const CURIOS: Record<CurioId, CurioDef> = {
   shard: {

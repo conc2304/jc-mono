@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, ButtonBase, Typography } from '@mui/material';
+import { Link, useNavigate } from 'react-router-dom';
 
+import { track } from '../../analytics/events';
+import { HOME_PATH } from '../not-found/home-button';
 import { Terminal } from './console/terminal';
 import { SYSTEMS } from './engine/content';
 import { completions, suggest } from './engine/parser';
@@ -8,6 +11,7 @@ import { CurioHold } from './instruments/curio-hold';
 import { SignalScope } from './instruments/signal-scope';
 import { StarChart } from './instruments/star-chart';
 import { BootOverlay } from './intro/boot-overlay';
+import { createLabAnalytics } from './lab-analytics';
 import { VOID, panelSx } from './palette';
 import { SceneView } from './scene/scene-view';
 import { useVoidGame } from './use-void-game';
@@ -46,6 +50,7 @@ const arrive = (entered: boolean, delayMs: number, from: string) => ({
 });
 
 const PROMPT_FOCUS_DELAY_MS = 1600;
+const EXIT_DELAY_MS = 1200;
 export const CRAWL_SEEN_KEY = 'void-lab-crawl-seen';
 
 /** `/lab?intro` always replays the crawl. */
@@ -66,9 +71,34 @@ export const VoidLabPage = () => {
   const [entered, setEntered] = useState(false);
   const [showCrawl] = useState(() => !readCrawlSeen());
   const inputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const [analytics] = useState(createLabAnalytics);
+
+  const handleSubmit = (text: string) => {
+    analytics.command(text);
+    submit(text);
+  };
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribe((event, next) => {
+      analytics.event(event, next);
+      if (event.type !== 'exit') return;
+      // Leave time to read the exit line before the route changes.
+      timer = setTimeout(() => navigate(HOME_PATH), EXIT_DELAY_MS);
+    });
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [subscribe, navigate, analytics]);
 
   const handleBootDone = (crawlWatched: boolean) => {
     setEntered(true);
+    track('lab_intro_complete', {
+      crawl_shown: showCrawl && !reducedMotion,
+      crawl_watched: crawlWatched,
+    });
     if (!crawlWatched) return;
     try {
       localStorage.setItem(CRAWL_SEEN_KEY, '1');
@@ -140,6 +170,29 @@ export const VoidLabPage = () => {
             ...arrive(entered, 500, 'translateY(-12px)'),
           }}
         >
+          <ButtonBase
+            component={Link}
+            to={HOME_PATH}
+            onClick={() => analytics.exit('button', state)}
+            sx={{
+              mb: 1,
+              px: 1.25,
+              py: 0.5,
+              pointerEvents: 'auto',
+              fontSize: '0.7rem',
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              color: VOID.dim,
+              border: `1px solid ${VOID.edge}`,
+              background: VOID.glass,
+              backdropFilter: 'blur(6px)',
+              transition: 'color 160ms, border-color 160ms',
+              '&:hover': { color: VOID.ink, borderColor: VOID.accent },
+              '&.Mui-focusVisible': { outline: `2px solid ${VOID.accent}` },
+            }}
+          >
+            ← Exit to portfolio
+          </ButtonBase>
           <Typography
             component="h1"
             variant="overline"
@@ -239,7 +292,7 @@ export const VoidLabPage = () => {
             log={state.log}
             chips={chips}
             complete={(partial) => completions(state, partial)}
-            onSubmit={submit}
+            onSubmit={handleSubmit}
             inputRef={inputRef}
           />
         </Box>

@@ -1,6 +1,7 @@
 const SITE_NAME = 'Jose Conchello';
 const NOT_FOUND_ROUTE_ID = 'routes/404';
 const HOME_PATH = '/home';
+const LAB_PATH = '/lab';
 
 // Only campaign attribution params are exported; everything else in the
 // query string (and the hash) is dropped so arbitrary URL input never reaches GA.
@@ -72,9 +73,15 @@ function describePage(
     return { title: 'LED Controller', group: 'led-controller' };
   }
   if (path === HOME_PATH) return { title: 'Desktop', group: 'desktop' };
+  if (path === LAB_PATH) {
+    return { title: 'Cartographer of the Void', group: 'lab' };
+  }
 
   if (path.startsWith(`${HOME_PATH}/`)) {
-    const slugs = path.slice(HOME_PATH.length + 1).split('/').filter(Boolean);
+    const slugs = path
+      .slice(HOME_PATH.length + 1)
+      .split('/')
+      .filter(Boolean);
     return {
       title: humanizeSlug(slugs[slugs.length - 1]),
       group: safeDecode(slugs[0]).toLowerCase(),

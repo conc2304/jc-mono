@@ -13,12 +13,42 @@ const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js';
 
 // EEA + UK + Switzerland default to denied until a consent UI exists.
 const CONSENT_RESTRICTED_REGIONS = [
-  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
-  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
-  'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH',
+  'AT',
+  'BE',
+  'BG',
+  'HR',
+  'CY',
+  'CZ',
+  'DK',
+  'EE',
+  'FI',
+  'FR',
+  'DE',
+  'GR',
+  'HU',
+  'IE',
+  'IT',
+  'LV',
+  'LT',
+  'LU',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SK',
+  'SI',
+  'ES',
+  'SE',
+  'IS',
+  'LI',
+  'NO',
+  'GB',
+  'CH',
 ];
 
-const measurementId: string | undefined = import.meta.env.VITE_GA_MEASUREMENT_ID;
+const measurementId: string | undefined = import.meta.env
+  .VITE_GA_MEASUREMENT_ID;
 const isEnabled = import.meta.env.PROD && Boolean(measurementId);
 const isDebugLogging = import.meta.env.VITE_ANALYTICS_DEBUG === 'true';
 
@@ -81,6 +111,14 @@ const consoleTransport: AnalyticsTransport = {
 const noopTransport: AnalyticsTransport = {
   pageView: () => undefined,
 };
+
+export function trackEvent(
+  name: string,
+  params: Record<string, string | number | boolean>
+): void {
+  if (isEnabled) window.gtag?.('event', name, params);
+  else if (isDebugLogging) console.debug('[analytics]', name, params);
+}
 
 export const analyticsTransport: AnalyticsTransport = isEnabled
   ? gtagTransport

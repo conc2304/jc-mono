@@ -38,6 +38,10 @@ const VERBS: Record<string, Verb> = {
   thank: 'thanks',
   thx: 'thanks',
   curiosity: 'thanks',
+  exit: 'exit',
+  quit: 'exit',
+  leave: 'exit',
+  home: 'exit',
   restart: 'restart',
 };
 
@@ -125,6 +129,7 @@ const ALWAYS = [
   'hold',
   'log',
   'restart',
+  'exit',
   'filter off',
   'filter low',
   'filter mid',

@@ -8,6 +8,7 @@ import { DotMatrix } from './dot-matrix';
 import { type EggTarget, useEasterEgg } from './easter-egg/easter-egg';
 import { SIGNAL_THEME } from './easter-egg/signal-theme';
 import { HomeButton, SECRET_PATH } from './home-button';
+import { track } from '../../analytics/events';
 
 import type { NotFoundTokens } from './not-found-tokens';
 
@@ -220,11 +221,18 @@ export const ErrorPanel = ({ tokens }: { tokens: NotFoundTokens }) => {
             minWidth: 0,
           }}
         >
-          <HomeButton tokens={tokens} sx={{ flex: '2 1 12em' }} />
+          <HomeButton
+            tokens={tokens}
+            sx={{ flex: '2 1 12em' }}
+            onActivate={() => track('not_found_cta', { target: 'home' })}
+          />
           {unlocked && (
             <HomeButton
               tokens={tokens}
               to={SECRET_PATH}
+              onActivate={() =>
+                track('not_found_cta', { target: 'secret_lab' })
+              }
               label="Secret lab"
               icon="→"
               iconPosition="end"

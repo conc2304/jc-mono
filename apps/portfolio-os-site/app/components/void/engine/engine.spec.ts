@@ -242,6 +242,16 @@ describe('game', () => {
     expect(lastText(after)).toMatch(/line the waves up/i);
   });
 
+  it('emits an exit event for exit and its synonyms, even after the ending', () => {
+    for (const word of ['exit', 'quit', 'leave', 'home']) {
+      const { state, events } = play(createInitialState(0), [word]);
+      expect(events).toEqual([{ type: 'exit' }]);
+      expect(lastText(state)).toMatch(/back to the portfolio/i);
+    }
+    const ended = { ...createInitialState(0), phase: 'ended' as const };
+    expect(play(ended, ['exit']).events).toEqual([{ type: 'exit' }]);
+  });
+
   it('keeps the hold, help and holotape commands working', () => {
     expect(parse('thank you')).toMatchObject({ verb: 'thanks' });
     expect(parse('inventory')).toMatchObject({ verb: 'hold' });

@@ -31,6 +31,8 @@ interface HomeButtonProps {
   /** Both variants keep the shared rainbow-swipe augmented border. */
   variant?: 'contained' | 'outlined';
   sx?: object;
+  /** Fires on every click, including modified clicks the browser handles itself. */
+  onActivate?: () => void;
 }
 
 export const HomeButton = ({
@@ -41,11 +43,13 @@ export const HomeButton = ({
   iconPosition = 'start',
   variant = 'contained',
   sx,
+  onActivate,
 }: HomeButtonProps) => {
   const navigate = useNavigate();
   const contained = variant === 'contained';
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    onActivate?.();
     if (event.defaultPrevented || !isPlainLeftClick(event)) return;
     event.preventDefault();
     navigate(to);
