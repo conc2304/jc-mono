@@ -7,6 +7,7 @@ import { BoidsFileSystemItem } from './boids-file-item';
 import { ConnectFourFileSystemItem } from './connect-four-file-item';
 import { EcopunkVideoCollageFileSystemItem } from './ecopunk-video-collage-file-item';
 import { GradientShaderScreenSaverFileSystemItem } from './gradient-shader-screen-saver-file-item';
+import { VoidLabFileSystemItem } from './void-lab-file-item';
 
 export const MiscFileSystemItem: FileSystemItem = {
   id: uuidv4(),
@@ -30,6 +31,7 @@ export const MiscFileSystemItem: FileSystemItem = {
     ConnectFourFileSystemItem,
     GradientShaderScreenSaverFileSystemItem,
     BoidsFileSystemItem,
+    VoidLabFileSystemItem,
   ],
   tileRenderer: {
     component: DefaultTileContent,
