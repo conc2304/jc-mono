@@ -70,3 +70,6 @@ out
 
 # AI-generated superpowers docs
 docs/superpowers/
+
+# npm-only repo; stray pnpm runs create a local store
+.pnpm-store/

@@ -1,3 +1,7 @@
+# Package manager
+
+This repo uses **npm only** (`package-lock.json`). Never run `pnpm`, `yarn`, or `bun` here — use `npm install`, `npm run <script>`, and `npx nx <target>`.
+
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
 
