@@ -67,3 +67,6 @@ out
 .nx/polygraph
 .claude/worktrees
 .claude/settings.local.json
+
+# AI-generated superpowers docs
+docs/superpowers/
