@@ -103,6 +103,7 @@ function writeUnavailable(reason) {
     ECOPUNK_PACKAGE_SCENES: [],
     ECOPUNK_PACKAGE_STAGED_AT: '',
     ECOPUNK_PACKAGE_SOURCE: '',
+    ECOPUNK_PACKAGE_REMOTE: '',
   });
   console.warn(`[stage-ecopunk] ${reason}`);
   console.warn(
@@ -110,7 +111,92 @@ function writeUnavailable(reason) {
   );
 }
 
+/** A committed staged-package.ts whose package is published remotely (e.g. R2). */
+function committedRemotePackage() {
+  if (!existsSync(STAGED_TS)) return null;
+  const ts = readFileSync(STAGED_TS, 'utf8');
+  if (!/ECOPUNK_PACKAGE_AVAILABLE = true/.test(ts)) return null;
+  const field = (name) =>
+    ts.match(new RegExp(`${name} =\\s*["']([^"']+)["']`))?.[1] ?? null;
+  const remote = field('ECOPUNK_PACKAGE_REMOTE');
+  const digest = field('ECOPUNK_PACKAGE_DIGEST');
+  const wasmSha = field('ECOPUNK_PACKAGE_WASM_SHA256');
+  if (!remote?.startsWith('https://') || !digest || !wasmSha) return null;
+  return { remote, digest, wasmSha };
+}
+
+async function fetchBytes(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) fail(`GET ${url} -> HTTP ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/** Hosts serve the runtime same-origin (COOP/COEP via _headers); R2 is the artifact store. */
+async function hydrateFromRemote({ remote, digest, wasmSha }) {
+  const staged = JSON.parse(
+    (await fetchBytes(`${remote}/STAGED.json`)).toString('utf8')
+  );
+  if (staged.digest !== digest)
+    fail(`remote STAGED.json digest ${staged.digest} != committed ${digest}`);
+  const files = Object.keys(staged.files ?? {}).sort();
+  const digestHash = createHash('sha256');
+  for (const rel of files) digestHash.update(`${rel}\0${staged.files[rel]}\n`);
+  if (digestHash.digest('hex').slice(0, 16) !== digest)
+    fail('remote STAGED.json file list does not reproduce the digest');
+  if (staged.files['index.wasm'] !== wasmSha)
+    fail('remote index.wasm SHA-256 does not match staged-package.ts');
+
+  mkdirSync(PUBLIC_ROOT, { recursive: true });
+  for (const name of readdirSync(PUBLIC_ROOT)) {
+    if (name !== digest)
+      rmSync(join(PUBLIC_ROOT, name), { recursive: true, force: true });
+  }
+  const dest = join(PUBLIC_ROOT, digest);
+  const complete =
+    existsSync(join(dest, 'STAGED.json')) &&
+    files.every(
+      (rel) =>
+        existsSync(join(dest, rel)) &&
+        sha256(join(dest, rel)) === staged.files[rel]
+    );
+  if (complete) {
+    console.log(`[stage-ecopunk] ${dest} already matches ${remote}`);
+    return;
+  }
+  rmSync(dest, { recursive: true, force: true });
+  for (const rel of files) {
+    const bytes = await fetchBytes(`${remote}/${rel}`);
+    const actual = createHash('sha256').update(bytes).digest('hex');
+    if (actual !== staged.files[rel])
+      fail(`SHA-256 mismatch for remote ${rel}: ${actual}`);
+    mkdirSync(dirname(join(dest, rel)), { recursive: true });
+    writeFileSync(join(dest, rel), bytes);
+  }
+  writeFileSync(
+    join(dest, 'STAGED.json'),
+    JSON.stringify(staged, null, 2) + '\n'
+  );
+  console.log(
+    `[stage-ecopunk] hydrated ${files.length} files from ${remote} -> ${dest}`
+  );
+}
+
 const explicit = process.env.ECOPUNK_PACKAGE_SRC;
+const PUBLISH_BASE = process.env.ECOPUNK_PUBLISH_BASE?.replace(/\/+$/, '');
+
+if (PUBLISH_BASE && !/^https:\/\//.test(PUBLISH_BASE)) {
+  fail(`ECOPUNK_PUBLISH_BASE must be an https URL: ${PUBLISH_BASE}`);
+}
+
+// Without an explicit source, a committed R2 package wins over local auto-discovery.
+if (!explicit) {
+  const remote = committedRemotePackage();
+  if (remote) {
+    await hydrateFromRemote(remote);
+    process.exit(0);
+  }
+}
+
 const SRC = explicit ? resolve(explicit) : resolveDefaultSrc();
 
 if (!SRC || !existsSync(SRC)) {
@@ -202,6 +288,7 @@ writeStagedTs({
   })),
   ECOPUNK_PACKAGE_STAGED_AT: stagedAt,
   ECOPUNK_PACKAGE_SOURCE: SRC,
+  ECOPUNK_PACKAGE_REMOTE: PUBLISH_BASE ? `${PUBLISH_BASE}/${digest}` : '',
 });
 
 console.log(`[stage-ecopunk] staged ${SRC} (git ${manifest.git ?? '?'})`);
@@ -210,3 +297,8 @@ console.log(`[stage-ecopunk] digest=${digest} wasm=${fileShas['index.wasm']}`);
 console.log(
   `[stage-ecopunk] scenes=${contract.scenes.map((s) => s.id).join(',')}`
 );
+if (PUBLISH_BASE) {
+  console.log(
+    `[stage-ecopunk] upload ${dest}/ to ${PUBLISH_BASE}/${digest}/, then commit app/ecopunk/staged-package.ts`
+  );
+}

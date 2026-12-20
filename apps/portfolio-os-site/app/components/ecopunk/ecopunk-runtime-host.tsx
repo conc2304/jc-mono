@@ -75,6 +75,11 @@ function newSession(): string {
   return `s${Date.now().toString(36)}-${sessionCounter}`;
 }
 
+/** The package may be served from another origin (R2 in production) or this site (local staging). */
+function runtimeOrigin(): string {
+  return new URL(ECOPUNK_PACKAGE_BASE || '/', window.location.origin).origin;
+}
+
 function buildLaunchUrl(launch: Launch): string {
   const params = new URLSearchParams({
     mode: launch.mode,
@@ -82,6 +87,8 @@ function buildLaunchUrl(launch: Launch): string {
     skin: ECOPUNK_DEFAULT_SKIN,
     embed: '1',
     session: launch.session,
+    // Cross-origin runtimes cannot read the parent's origin, and referrers may be stripped.
+    hostOrigin: window.location.origin,
   });
   const catalog = ecopunkMediaCatalogUrl();
   if (catalog) params.set('catalog', catalog);
@@ -167,7 +174,7 @@ export function EcopunkRuntimeHost() {
         session: launchRef.current.session,
         ...msg,
       },
-      window.location.origin
+      runtimeOrigin()
     );
   }, []);
 
@@ -291,7 +298,7 @@ export function EcopunkRuntimeHost() {
 
     const onMessage = (ev: MessageEvent) => {
       if (disposed) return;
-      if (ev.origin !== window.location.origin) return;
+      if (ev.origin !== runtimeOrigin()) return;
       if (ev.source !== iframeRef.current?.contentWindow) return;
       const data = ev.data as RuntimeMessage | null;
       if (

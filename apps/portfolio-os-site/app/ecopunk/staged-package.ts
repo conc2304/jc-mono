@@ -25,6 +25,8 @@ export const ECOPUNK_PACKAGE_SCENES = [
     title: 'Raw Video',
   },
 ] as const;
-export const ECOPUNK_PACKAGE_STAGED_AT = '2026-12-19T16:49:55.072Z' as const;
+export const ECOPUNK_PACKAGE_STAGED_AT = '2026-12-20T20:18:43.578Z' as const;
 export const ECOPUNK_PACKAGE_SOURCE =
   '/Users/joseconchello/Documents/ME/ecopunk-5c-runtime/dist/web-runtime/phase5c-00a95b8' as const;
+export const ECOPUNK_PACKAGE_REMOTE =
+  'https://media.clyzby.com/modules/ecopunk/59db998ad57557f0' as const;
