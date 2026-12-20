@@ -7,9 +7,9 @@ import {
 } from '@mui/material';
 import { alpha, styled } from '@mui/material/styles';
 import { OverridableStringUnion } from '@mui/types';
+import { Property } from 'csstype';
 
 import { getShapeData, SHAPE_MAPPINGS } from '../../augmented-ui-configs';
-import { Property } from 'csstype';
 
 const borderMap: Record<
   OverridableStringUnion<
