@@ -7,7 +7,7 @@ import { AugmentedButton } from '@jc/ui-components';
 import type { NotFoundTokens } from './not-found-tokens';
 
 export const HOME_PATH = '/home';
-export const SECRET_PATH = '/led-controller';
+export const SECRET_PATH = '/lab';
 
 const labelSx = {
   fontSize: 'inherit',
