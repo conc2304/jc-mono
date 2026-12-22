@@ -12,7 +12,6 @@ import { useLocation, useNavigate } from 'react-router';
 import {
   ECOPUNK_APP_PATH,
   ECOPUNK_DEFAULT_SCENE,
-  ECOPUNK_DEFAULT_SKIN,
   ECOPUNK_SCENES,
   type EcopunkLaunchMode,
   ecopunkMediaCatalogUrl,
@@ -84,7 +83,6 @@ function buildLaunchUrl(launch: Launch): string {
   const params = new URLSearchParams({
     mode: launch.mode,
     scene: launch.scene,
-    skin: ECOPUNK_DEFAULT_SKIN,
     embed: '1',
     session: launch.session,
     // Cross-origin runtimes cannot read the parent's origin, and referrers may be stripped.

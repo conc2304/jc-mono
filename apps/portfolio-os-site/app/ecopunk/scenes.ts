@@ -15,8 +15,6 @@ export const ECOPUNK_LEGACY_SLUGS: Record<string, string> = {
   'fragment-trail': 'fragment-trail',
 };
 
-export const ECOPUNK_DEFAULT_SKIN = 'dark-moss-experimental';
-
 export type EcopunkLaunchMode = 'installation' | 'standalone';
 export const ECOPUNK_DEFAULT_MODE: EcopunkLaunchMode = 'installation';
 
