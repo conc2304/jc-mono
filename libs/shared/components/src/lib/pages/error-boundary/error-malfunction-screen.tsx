@@ -242,22 +242,22 @@ export function ErrorMalfunctionScreen({
             sx={{ pt: 0.5 }}
           >
             <StripeEmbellishment
-              clip="br-clip tr-2-clip-y"
+              clip="br-clip tr-clip-x"
               sx={{
-                width: { xs: '35%', sm: 140 },
+                width: { xs: '100%', sm: '30%' },
                 height: 36,
-                '--aug-br': '2rem',
+                '--aug-br': '1rem',
                 '--aug-tr': '1rem',
-                '--aug-tr-inset1': '20%',
+                // '--aug-tr-inset1': '0.25rem',
               }}
             />
             <StripeEmbellishment
-              clip="tl-clip bl-clip"
+              clip="tl-clip bl-clip-x"
               sx={{
-                width: { xs: '28%', sm: 100 },
+                width: { xs: '100%', sm: '30%' },
                 height: 36,
-                '--aug-tl': '1.5rem',
-                '--aug-bl': '1.5rem',
+                '--aug-tl': '1rem',
+                '--aug-bl': '1rem',
               }}
             />
           </Stack>
