@@ -4,6 +4,8 @@ const IDENTITY_NAME = 'JOSE CONCHELLO';
 const IDENTITY_TAGLINE =
   'SOFTWARE ENGINEERING　 / 　CREATIVE CODING　 / 　DIGITAL ART';
 
+const IDENTITY_TAGLINE_MOBILE = 'CODER　 / 　CREATIVE';
+
 /** Top inset so absolute-placed tiles clear the overlay plate + a few px gap. */
 export const IDENTITY_BANNER_STAGE_INSET_PX = 24;
 
@@ -82,7 +84,12 @@ export const TileGridIdentityBanner = () => {
             whiteSpace: { xs: 'normal', sm: 'nowrap' },
           }}
         >
-          {IDENTITY_TAGLINE}
+          <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            {IDENTITY_TAGLINE}
+          </Box>
+          <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+            {IDENTITY_TAGLINE_MOBILE}
+          </Box>
         </Typography>
       </Box>
     </Box>
