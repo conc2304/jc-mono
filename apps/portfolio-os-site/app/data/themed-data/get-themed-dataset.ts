@@ -29,10 +29,10 @@ export const getThemedDataset = (
   const initialMessage = 'Reinitializing new identity ...';
   const newLine = '';
 
-  const bootMessagesThemed =
-    ThemedBootMessages[themeId][
-      Math.floor(Math.random() * ThemedBootMessages[themeId].length)
-    ] || DefaultBootMessage;
+  const themeBootSets = ThemedBootMessages[themeId];
+  const bootMessagesThemed = themeBootSets?.length
+    ? themeBootSets[Math.floor(Math.random() * themeBootSets.length)]
+    : DefaultBootMessage;
 
   const bootMessages = [
     ...contextMessages,

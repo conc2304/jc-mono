@@ -654,6 +654,49 @@ export const ThemedBootMessages: Record<string, Array<BootMessage[]>> = {
       '> you run these streets now',
     ],
   ],
+
+  'signal-404': [
+    // Lost Signal Recovery
+    [
+      'scanning dead frequencies...',
+      ['signal fragments: ALL RECOVERED', 'nothing was ever lost'],
+      'page not found: FOUND ANYWAY',
+      ['three.js holo shader: REFRACTING', 'pastel foil calibrated'],
+      'TouchDesigner noise floor: TUNED',
+      ['static resolved into meaning', 'you were listening'],
+      'signal locked. welcome, finder',
+    ],
+    // Holographic Foil
+    [
+      'peeling back the foil layer...',
+      ['iridescence: VIEW-ANGLE DEPENDENT', 'tilt to reveal'],
+      'chromatic dispersion: PINK → CYAN',
+      ['p5.js light leaks: CAPTURED', 'prism alignment nominal'],
+      'charcoal substrate: STABLE',
+      ['holo seal: AUTHENTIC', 'certified rare pull'],
+      'shimmer protocol engaged',
+    ],
+    // Error As Feature
+    [
+      'ERROR 404: route not found',
+      ['rerouting through the void...', 'the void says hi'],
+      'missing page reclassified: EASTER EGG',
+      ['bug report: CLOSED AS DELIGHT', "won't fix, too fun"],
+      'hidden theme: UNLOCKED',
+      ['achievement: SIGNAL HUNTER', 'most visitors never look'],
+      'you found what wasn’t there',
+    ],
+    // Broadcast Interrupt
+    [
+      '// incoming transmission //',
+      ['carrier wave: 404.0 MHz', 'off every dial'],
+      'decrypting lost packets...',
+      ['unity broadcast rig: ONLINE', 'antenna pointed nowhere'],
+      'maya signal tower: RENDERED',
+      ['this channel does not exist', 'yet here you are'],
+      'end of transmission. stay curious',
+    ],
+  ],
 };
 
 export const DefaultBootMessage: BootMessage[] = [
@@ -1189,6 +1232,26 @@ export const MobileThemedBootMessages: Record<string, Array<BootMessage[]>> = {
       '> maya models: CHART TOPPERS',
       ['> commercial break: NO ADS', 'pure content only'],
       '> stay tuned for hits',
+    ],
+  ],
+  'signal-404': [
+    [
+      'scanning dead frequencies...',
+      ['signal fragments: RECOVERED', 'nothing was ever lost'],
+      'page not found: FOUND ANYWAY',
+      ['holo shader: REFRACTING', 'pastel foil calibrated'],
+      'TouchDesigner noise: TUNED',
+      ['static resolved into meaning', 'you were listening'],
+      'signal locked. welcome, finder',
+    ],
+    [
+      'ERROR 404: route not found',
+      ['rerouting via the void...', 'the void says hi'],
+      'missing page: EASTER EGG',
+      ['bug report: CLOSED AS DELIGHT', "won't fix, too fun"],
+      'hidden theme: UNLOCKED',
+      ['achievement: SIGNAL HUNTER', 'most never look'],
+      'you found what wasn’t there',
     ],
   ],
 };

@@ -96,6 +96,11 @@ export const ThemedGifUrl: Record<
     url: path('gta-palms-trax.gif'),
     backgroundPositionY: 'center',
   },
+
+  'signal-404': {
+    url: path('signal-404-holographic-glow.gif'),
+    backgroundPositionY: 'center',
+  },
 };
 
 // Default fallback character set
