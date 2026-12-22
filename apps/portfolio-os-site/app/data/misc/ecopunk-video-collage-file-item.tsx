@@ -49,7 +49,7 @@ export const EcopunkVideoCollageFileSystemItem: FileSystemItem = {
   extension: 'eco',
   mimeType: 'application/x-ecopunk-runtime',
   dateModified: new Date('2026-12-18'),
-  dateCreated: new Date('2026-12-17'),
+  dateCreated: new Date('2025-04-15'),
   path: '',
   parentId: '',
   metadata: {
