@@ -63,6 +63,10 @@ export const EcopunkVideoCollageFileSystemItem: FileSystemItem = {
     favorite: true,
     description:
       'Ecopunk Video Collage — the production openFrameworks installation runtime: live footage through Quadrant Crosshair, CRT Phosphor, Fragment Trail and Raw Video, navigable from the HUD.',
+    thumbnail: {
+      relativePath: 'ui-images/ecopunk-video-collage-hero.png',
+      alt: 'Four-panel Ecopunk collage: iridescent petals under a crosshair HUD, grayscale microscopy with a radar sweep, a phosphor dot field, and a violet flower overlaid with glyph trails',
+    },
     customProperties: {
       routeSlug: ECOPUNK_ROUTE_SLUG,
       routeAliases: Object.fromEntries(
