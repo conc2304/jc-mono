@@ -27,11 +27,13 @@ export const PreviewPanel = ({
         borderColor: 'divider',
         transition: 'width 0.3s ease',
         overflow: 'hidden',
-        pb: 1,
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
       <Box
         sx={{
+          flexShrink: 0,
           p: 1,
           borderBottom: 1,
           borderColor: 'divider',
@@ -58,7 +60,7 @@ export const PreviewPanel = ({
             </Typography>
           </Box>
         ) : (
-          <Box sx={{ p: 2, height: '100%', overflow: 'auto' }}>
+          <Box sx={{ p: 2, flex: 1, minHeight: 0, overflow: 'auto' }}>
             <Box sx={{ textAlign: 'center', mb: 2 }}>
               {selectedItem.metadata.thumbnail ? (
                 <ImageContainer

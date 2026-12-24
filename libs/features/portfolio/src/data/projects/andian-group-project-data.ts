@@ -3,8 +3,7 @@ import { ProjectData } from '../../components';
 export const andianGroupProject: ProjectData = {
   id: 'andian-group-real-estate-site',
   projectName: 'Andian Group',
-  projectSubtitle:
-    'A photography-led portfolio for luxury real estate in Miami',
+  projectSubtitle: 'A photography-led portfolio for luxury real estate.',
   slug: 'andian-group',
 
   basics: {

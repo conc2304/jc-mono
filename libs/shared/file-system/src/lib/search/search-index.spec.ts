@@ -104,9 +104,7 @@ describe('createSearchIndex / querySearchIndex', () => {
         filename: ['AndianGroup.proj'],
         technology: ['Next.js', 'TypeScript', 'Sanity'],
         keyword: ['React', 'real estate', 'CMS'],
-        subtitle: [
-          'A photography-led portfolio for luxury real estate in Miami',
-        ],
+        subtitle: ['A photography-led portfolio for luxury real estate.'],
         organization: ['Andian Group'],
       },
     }),

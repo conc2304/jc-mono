@@ -1,12 +1,11 @@
-import { ProjectData } from '@jc/ui-components';
-import { getImageUrl, getResponsiveImageSet } from '@jc/utils';
+import { ProjectData } from '../../components';
 
 export const simplisafeJawaProject: ProjectData = {
   // =============================================================================
   // CORE PROJECT INFORMATION
   // =============================================================================
   id: 'simplisafe-project-jawa',
-  projectName: 'SimpliSafe — Project Jawa',
+  projectName: 'SimpliSafe Fulfillment',
   projectSubtitle: 'Redesigning warehouse order fulfillment',
   slug: 'project-jawa',
 

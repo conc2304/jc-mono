@@ -55,6 +55,7 @@ export const EcopunkVideoCollageFileSystemItem: FileSystemItem = {
   metadata: {
     tags: [
       'ecopunk',
+      'creative coding',
       'visual',
       'webassembly',
       'installation',
