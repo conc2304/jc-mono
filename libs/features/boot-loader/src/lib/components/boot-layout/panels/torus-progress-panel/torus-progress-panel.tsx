@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { type Ref } from 'react';
 import { Box, useTheme } from '@mui/material';
 
-import { TorusFieldProgressMemo } from '../../../torus-field-progress';
+import {
+  TorusFieldProgressMemo,
+  type TorusFieldTransitionHandle,
+} from '../../../torus-field-progress';
 import { ScanLinesOverlay } from '../../atoms';
 
 interface TorusProgressPanelProps {
@@ -9,6 +12,7 @@ interface TorusProgressPanelProps {
   progressMessage?: string;
   hideText?: boolean;
   showAsBackground?: boolean;
+  torusRef?: Ref<TorusFieldTransitionHandle>;
 }
 
 export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
@@ -16,6 +20,7 @@ export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
   progressMessage,
   hideText = false,
   showAsBackground = false,
+  torusRef,
 }) => {
   const theme = useTheme();
 
@@ -31,6 +36,7 @@ export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
   if (showAsBackground) {
     return (
       <Box
+        data-boot-torus=""
         sx={{
           position: 'absolute',
           height: '100%',
@@ -42,6 +48,7 @@ export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
         }}
       >
         <TorusFieldProgressMemo
+          ref={torusRef}
           hideText
           colors={colors}
           progress={progress}
@@ -53,8 +60,12 @@ export const TorusProgressPanel: React.FC<TorusProgressPanelProps> = ({
   }
 
   return (
-    <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
+    <Box
+      data-boot-torus=""
+      sx={{ position: 'relative', width: '100%', height: '100%' }}
+    >
       <TorusFieldProgressMemo
+        ref={torusRef}
         progress={progress}
         progressMessage={progressMessage}
         hideText={hideText}

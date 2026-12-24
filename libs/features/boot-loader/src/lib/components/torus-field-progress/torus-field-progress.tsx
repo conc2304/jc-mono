@@ -1,5 +1,16 @@
-import { useRef, useEffect, useMemo, memo, useState, useCallback } from 'react';
+import {
+  forwardRef,
+  useRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  memo,
+  useState,
+  useCallback,
+  type ForwardedRef,
+} from 'react';
 import { Box, capitalize, Typography } from '@mui/material';
+import { gsap } from 'gsap';
 import * as THREE from 'three';
 
 import {
@@ -37,13 +48,75 @@ interface AnimationPhase {
   duration: number;
 }
 
-export const TorusFieldProgress = ({
-  progress: initialProgress = 0, // 0-100
-  progressMessage,
-  colors = {},
-  hideText = false,
-  clickToBoost = false,
-}: TorusFieldProgressProps) => {
+/** GSAP-tweened values the render loop reads while a page transition plays. */
+interface TransitionState {
+  active: boolean;
+  /** 0 → orbit view, 1 → looking down the ring axis. */
+  tunnel: number;
+  /** Camera roll around the tunnel axis, radians. */
+  spin: number;
+  /** 0–1 fraction of rings locked, from nearest to farthest. */
+  lock: number;
+  /** Transient brightness/scale bump for each countdown beat. */
+  pulse: number;
+  /** 0 → at the tunnel mouth, 1 → through the far ring. */
+  jump: number;
+}
+
+export interface TorusLockCountdownOptions {
+  /** Seconds per beat. */
+  interval?: number;
+  /** Called on each beat with the remaining count (n…1), then 0 on lock. */
+  onTick?: (remaining: number) => void;
+}
+
+export interface TorusFieldTransitionHandle {
+  /**
+   * The field's background as hex. Once a transition starts the canvas clears
+   * to transparent, so whatever sits behind it should be painted this color.
+   */
+  getBackdropColor(): string | null;
+  /** Takes the translucent idle backdrop to fully opaque. */
+  playBackdrop(duration?: number): gsap.core.Timeline;
+  /** Turns the field into a tunnel viewed down its axis. */
+  playTunnel(duration?: number): gsap.core.Timeline;
+  /** Pulses the rings `count` times, locking a band on each beat. */
+  playLockCountdown(
+    count?: number,
+    options?: TorusLockCountdownOptions
+  ): gsap.core.Timeline;
+  /** Pushes the camera through the ring center. */
+  playJump(duration?: number): gsap.core.Timeline;
+  /** Jumps straight to the end of the tunnel and lock phases. */
+  settleTunnel(): void;
+  /**
+   * Moves the live canvas into `container` (sized by that element) so it can
+   * escape clipped layouts; pass null to move it back.
+   */
+  portalTo(container: HTMLElement | null): HTMLCanvasElement | null;
+  /** Returns the field to its idle interactive state. */
+  resetTransition(): void;
+}
+
+/** The idle panel lets the boot panel behind it show through. */
+const IDLE_BACKDROP_ALPHA = 0.5;
+
+const TUNNEL_SPREAD = 5;
+const TUNNEL_TOP_Y = 22;
+const TUNNEL_DEPTH = 46;
+const BASE_CAMERA_FOV = 75;
+const JUMP_FOV = 125;
+
+const TorusFieldProgressInner = (
+  {
+    progress: initialProgress = 0, // 0-100
+    progressMessage,
+    colors = {},
+    hideText = false,
+    clickToBoost = false,
+  }: TorusFieldProgressProps,
+  ref: ForwardedRef<TorusFieldTransitionHandle>
+) => {
   const [progress, setProgress] = useState(initialProgress);
   const [mouseDistance, setMouseDistance] = useState(0);
   const [clickIntensity, setClickIntensity] = useState(0);
@@ -55,6 +128,23 @@ export const TorusFieldProgress = ({
   const particlesRef = useRef<Particle3JS[]>([]);
   const energyBeamRef = useRef<THREE.Group>(null);
   const animationRef = useRef<number>(null);
+
+  const transitionRef = useRef<TransitionState>({
+    active: false,
+    tunnel: 0,
+    spin: 0,
+    lock: 0,
+    pulse: 0,
+    jump: 0,
+  });
+  const transitionTweensRef = useRef<gsap.core.Animation[]>([]);
+  /** 0 → translucent idle backdrop, 1 → opaque for the page transition. */
+  const backdropRef = useRef({ level: 0 });
+  const backgroundRef = useRef<THREE.Color>(new THREE.Color());
+  const applyClearRef = useRef<() => void>(() => undefined);
+  const resizeTargetRef = useRef<HTMLElement | null>(null);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
+  const handleResizeRef = useRef<() => void>(() => undefined);
 
   const [isAnimatingEntry, setIsAnimatingEntry] = useState(true);
   const entryAnimationRef = useRef<EntryAnimationConfig>({
@@ -131,9 +221,156 @@ export const TorusFieldProgress = ({
   // Convert 0-100 to 0-1
   const normalizedProgress = Math.max(0, Math.min(100, progress)) / 100;
 
+  const freezeMouse = () => {
+    const mouse = mouseRef.current;
+    mouse.normalized.set(0, 0);
+    mouse.world3D.set(0, 0, 0);
+    mouse.isDown = false;
+    mouse.clickIntensity = 0;
+    mouse.distanceFromCenter = 0;
+  };
+
+  const trackTween = <T extends gsap.core.Animation>(tween: T): T => {
+    transitionTweensRef.current.push(tween);
+    return tween;
+  };
+
+  backgroundRef.current = processedColors.background;
+  applyClearRef.current = () => {
+    const { level } = backdropRef.current;
+    rendererRef.current?.setClearColor(
+      backgroundRef.current,
+      transitionRef.current.active
+        ? 0
+        : IDLE_BACKDROP_ALPHA + (1 - IDLE_BACKDROP_ALPHA) * level
+    );
+  };
+
+  const beginTransition = () => {
+    const state = transitionRef.current;
+    if (state.active) return state;
+    state.active = true;
+    freezeMouse();
+    applyClearRef.current();
+    return state;
+  };
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      getBackdropColor() {
+        return `#${backgroundRef.current.getHexString()}`;
+      },
+      playBackdrop(duration = 0.8) {
+        return trackTween(
+          gsap.timeline().to(backdropRef.current, {
+            level: 1,
+            duration,
+            ease: 'power2.inOut',
+            onUpdate: () => applyClearRef.current(),
+          })
+        );
+      },
+      // Timelines are built up front and sequenced by the caller, so the field
+      // only switches into transition mode once one of them actually starts.
+      playTunnel(duration = 1.4) {
+        const state = transitionRef.current;
+        return trackTween(
+          gsap
+            .timeline({ onStart: beginTransition })
+            .to(state, { tunnel: 1, duration, ease: 'power2.inOut' })
+            .to(
+              state,
+              { spin: Math.PI * 0.75, duration, ease: 'sine.inOut' },
+              '<'
+            )
+        );
+      },
+      playLockCountdown(count = 3, options = {}) {
+        const state = transitionRef.current;
+        const interval = options.interval ?? 0.45;
+        const tl = gsap.timeline({ onStart: beginTransition });
+        for (let beat = 0; beat < count; beat++) {
+          const remaining = count - beat;
+          tl.call(() => options.onTick?.(remaining))
+            .to(state, {
+              pulse: 1,
+              lock: (beat + 1) / count,
+              duration: interval * 0.25,
+              ease: 'power3.out',
+            })
+            .to(state, {
+              pulse: 0,
+              duration: interval * 0.75,
+              ease: 'power2.in',
+            });
+        }
+        tl.call(() => options.onTick?.(0)).to(state, {
+          pulse: 1.6,
+          duration: 0.15,
+          ease: 'power4.out',
+        });
+        return trackTween(tl);
+      },
+      playJump(duration = 0.7) {
+        const state = transitionRef.current;
+        return trackTween(
+          gsap
+            .timeline({ onStart: beginTransition })
+            .to(state, { jump: 1, duration, ease: 'power3.in' })
+        );
+      },
+      settleTunnel() {
+        const state = beginTransition();
+        Object.assign(state, { tunnel: 1, spin: Math.PI * 0.75, lock: 1 });
+      },
+      portalTo(container) {
+        const canvas = rendererRef.current?.domElement ?? null;
+        const target = container ?? mountRef.current;
+        if (!canvas || !target) return canvas;
+        target.appendChild(canvas);
+        resizeTargetRef.current = target;
+        resizeObserverRef.current?.disconnect();
+        resizeObserverRef.current?.observe(target);
+        handleResizeRef.current();
+        return canvas;
+      },
+      resetTransition() {
+        transitionTweensRef.current.forEach((tween) => tween.kill());
+        transitionTweensRef.current = [];
+        Object.assign(transitionRef.current, {
+          active: false,
+          tunnel: 0,
+          spin: 0,
+          lock: 0,
+          pulse: 0,
+          jump: 0,
+        });
+        backdropRef.current.level = 0;
+        applyClearRef.current();
+        torusRingsRef.current.forEach((element) => {
+          if (element.userData.type === 'verticalLine') {
+            element.scale.set(1, 1, 1);
+          }
+        });
+        particlesRef.current.forEach((particles) =>
+          particles.scale.set(1, 1, 1)
+        );
+      },
+    }),
+    []
+  );
+
+  useEffect(
+    () => () => {
+      transitionTweensRef.current.forEach((tween) => tween.kill());
+    },
+    []
+  );
+
   // Mouse event handlers
   const handleMouseMove = useCallback((event: MouseEvent) => {
-    if (!mountRef.current) return;
+    if (!mountRef.current || transitionRef.current.active) return;
 
     const rect = mountRef.current.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -164,7 +401,7 @@ export const TorusFieldProgress = ({
 
   const handleMouseDown = useCallback(() => {
     // Background/decorative mode should not capture interaction.
-    if (hideText) return;
+    if (hideText || transitionRef.current.active) return;
 
     mouseRef.current.isDown = true;
     mouseRef.current.clickIntensity = 1.0;
@@ -207,13 +444,17 @@ export const TorusFieldProgress = ({
       );
       cameraRef.current = camera;
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      // alpha lets the transition clear to transparent so a backdrop can show through.
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+      });
       renderer.setSize(
         mountRef.current.clientWidth,
         mountRef.current.clientHeight
       );
-      renderer.setClearColor(processedColors.background, 0.5);
       rendererRef.current = renderer;
+      applyClearRef.current();
       mountRef.current.appendChild(renderer.domElement);
 
       // Add mouse event listeners
@@ -495,20 +736,39 @@ export const TorusFieldProgress = ({
       camera.position.set(0, 8, 20);
       camera.lookAt(0, 0, 0);
 
-      // Handle resize
+      // Container-driven resize so the field can grow to fill the viewport.
+      resizeTargetRef.current = mountRef.current;
       const handleResize = () => {
-        if (!mountRef.current) return;
-        camera.aspect =
-          mountRef.current?.clientWidth / mountRef.current?.clientHeight;
+        const target = resizeTargetRef.current;
+        if (!target) return;
+        const width = target.clientWidth;
+        const height = target.clientHeight;
+        if (!width || !height) return;
+        if (
+          width === renderer.domElement.width / renderer.getPixelRatio() &&
+          height === renderer.domElement.height / renderer.getPixelRatio()
+        ) {
+          return;
+        }
+        camera.aspect = width / height;
         camera.updateProjectionMatrix();
-        renderer.setSize(
-          mountRef.current?.clientWidth,
-          mountRef.current?.clientHeight
-        );
+        renderer.setSize(width, height);
+        // setSize wipes the drawing buffer and observers fire after the frame's
+        // render, so redraw now or the browser paints an empty canvas.
+        renderer.render(scene, camera);
       };
+      handleResizeRef.current = handleResize;
+      const resizeObserver =
+        typeof ResizeObserver !== 'undefined'
+          ? new ResizeObserver(handleResize)
+          : null;
+      resizeObserverRef.current = resizeObserver;
+      resizeObserver?.observe(mountRef.current);
       window.addEventListener('resize', handleResize);
 
       return () => {
+        resizeObserver?.disconnect();
+        resizeObserverRef.current = null;
         window.removeEventListener('resize', handleResize);
         canvas.removeEventListener('mousemove', handleMouseMove);
         canvas.removeEventListener('mousedown', handleMouseDown);
@@ -517,9 +777,8 @@ export const TorusFieldProgress = ({
         if (animationRef.current) {
           cancelAnimationFrame(animationRef.current);
         }
-        if (mountRef.current && renderer.domElement) {
-          mountRef.current.removeChild(renderer.domElement);
-        }
+        // The canvas may have been portaled out of the mount node.
+        renderer.domElement.remove();
         renderer.dispose();
       };
     },
@@ -535,7 +794,7 @@ export const TorusFieldProgress = ({
     }
 
     if (rendererRef.current) {
-      rendererRef.current.setClearColor(processedColors.background, 0.5);
+      applyClearRef.current();
     }
 
     // Update all torus elements
@@ -611,8 +870,14 @@ export const TorusFieldProgress = ({
         setClickIntensity(Math.round(mouse.clickIntensity * 100));
       }
 
+      const transition = transitionRef.current;
+      const tunnel = transition.active ? transition.tunnel : 0;
+      const lockLevel = transition.active ? transition.lock : 0;
+      const pulse = transition.active ? transition.pulse : 0;
+      const jump = transition.active ? transition.jump : 0;
       // Camera control based on mouse movement
       if (cameraRef.current) {
+        const camera = cameraRef.current;
         const baseRadius = 20;
         const mouseCameraInfluence = 0.3;
         const autoRotation = time * 0.1;
@@ -620,22 +885,54 @@ export const TorusFieldProgress = ({
           .clone()
           .multiplyScalar(mouseCameraInfluence);
 
-        cameraRef.current.position.x =
+        const orbitPosition = new THREE.Vector3(
           Math.cos(autoRotation + mouseInfluence.x) *
-          (baseRadius + mouse.distanceFromCenter * 5);
-        cameraRef.current.position.z =
+            (baseRadius + mouse.distanceFromCenter * 5),
+          8 + Math.sin(time * 0.15) * 3 + mouseInfluence.y * 10,
           Math.sin(autoRotation + mouseInfluence.x) *
-          (baseRadius + mouse.distanceFromCenter * 5);
-        cameraRef.current.position.y =
-          8 + Math.sin(time * 0.15) * 3 + mouseInfluence.y * 10;
-
-        // Look-at target influenced by mouse
+            (baseRadius + mouse.distanceFromCenter * 5)
+        );
         const lookAtTarget = new THREE.Vector3(
           mouseInfluence.x * 5,
           mouseInfluence.y * 5,
           0
         );
-        cameraRef.current.lookAt(lookAtTarget);
+
+        if (transition.active) {
+          const tunnelPosition = new THREE.Vector3(
+            0,
+            TUNNEL_TOP_Y - jump * TUNNEL_DEPTH,
+            0.01
+          );
+          const tunnelLook = new THREE.Vector3(0, tunnelPosition.y - 40, 0);
+          camera.position.lerpVectors(orbitPosition, tunnelPosition, tunnel);
+          lookAtTarget.lerp(tunnelLook, tunnel);
+
+          // Roll the view around the tunnel axis as it straightens out.
+          const up = new THREE.Vector3(0, 1, 0).lerp(
+            new THREE.Vector3(
+              Math.sin(transition.spin),
+              0,
+              -Math.cos(transition.spin)
+            ),
+            tunnel
+          );
+          camera.up.copy(up.normalize());
+
+          const fov = BASE_CAMERA_FOV + (JUMP_FOV - BASE_CAMERA_FOV) * jump;
+          if (Math.abs(camera.fov - fov) > 0.01) {
+            camera.fov = fov;
+            camera.updateProjectionMatrix();
+          }
+        } else {
+          camera.position.copy(orbitPosition);
+          if (camera.up.y !== 1) camera.up.set(0, 1, 0);
+          if (camera.fov !== BASE_CAMERA_FOV) {
+            camera.fov = BASE_CAMERA_FOV;
+            camera.updateProjectionMatrix();
+          }
+        }
+        camera.lookAt(lookAtTarget);
       }
 
       // Color shifting based on mouse position - adjusted for theme
@@ -1066,6 +1363,70 @@ export const TorusFieldProgress = ({
         });
       }
 
+      if (transition.active) {
+        const ringCount = torusRingsRef.current.filter(
+          (el) => el.userData.type === 'torus'
+        ).length;
+        const lineScaleXZ = 1 - tunnel * 0.35;
+        const spread = 1 + tunnel * TUNNEL_SPREAD;
+
+        torusRingsRef.current.forEach((element) => {
+          if (element.userData.type === 'torus') {
+            const { index, originalY, baseOpacity } = element.userData;
+            // Lock sweeps from the ring nearest the camera to the far end.
+            const depthRank = (ringCount - 1 - index) / ringCount;
+            const locked = depthRank < lockLevel;
+
+            element.position.y = THREE.MathUtils.lerp(
+              element.position.y,
+              originalY * spread,
+              Math.max(tunnel, locked ? 1 : 0)
+            );
+            const settledScale = THREE.MathUtils.lerp(
+              element.scale.x,
+              1,
+              Math.max(tunnel, locked ? 1 : 0)
+            );
+            element.scale.setScalar(
+              settledScale * (1 + pulse * (locked ? 0.09 : 0.04))
+            );
+
+            if (locked) {
+              element.material.color
+                .copy(element.userData.brightColor)
+                .multiplyScalar(1 + pulse * 0.6 + jump);
+              element.material.opacity = Math.min(
+                1,
+                baseOpacity * 2.2 + pulse * 0.3 + jump
+              );
+            } else {
+              element.material.opacity = Math.min(
+                1,
+                element.material.opacity * (1 + pulse * 0.6)
+              );
+            }
+          } else if (element.userData.type === 'verticalLine') {
+            element.scale.set(lineScaleXZ, spread, lineScaleXZ);
+            element.material.opacity *= 1 - tunnel * 0.75;
+          }
+        });
+
+        // The beam runs along the tunnel axis, straight at the camera, so it
+        // fades out instead of stretching (stretched, it engulfs the camera).
+        if (energyBeamRef.current) {
+          energyBeamRef.current.children.forEach((beam) => {
+            if (beam instanceof THREE.Mesh) {
+              beam.material.opacity *= 1 - tunnel;
+            }
+          });
+        }
+
+        particlesRef.current.forEach((particles) => {
+          particles.scale.set(1, spread * 0.6 + 0.4, 1);
+          particles.material.opacity *= 1 - tunnel * 0.4;
+        });
+      }
+
       // Render the scene
       if (rendererRef.current && sceneRef.current && cameraRef.current) {
         rendererRef.current.render(sceneRef.current, cameraRef.current);
@@ -1165,6 +1526,11 @@ export const TorusFieldProgress = ({
     </Box>
   );
 };
+
+export const TorusFieldProgress = forwardRef<
+  TorusFieldTransitionHandle,
+  TorusFieldProgressProps
+>(TorusFieldProgressInner);
 
 TorusFieldProgress.displayName = 'TorusFieldProgress';
 

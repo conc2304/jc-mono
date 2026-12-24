@@ -16,9 +16,15 @@ import { AugmentedButton } from '@jc/ui-components';
 
 interface EnterButtonProps extends ButtonProps {
   fontSize?: Property.FontSize;
+  /** Replaces the default `navigate('/home')` on a primary activation. */
+  onEnter?: () => void;
 }
 
-export const EnterButton = ({ fontSize, ...buttonProps }: EnterButtonProps) => {
+export const EnterButton = ({
+  fontSize,
+  onEnter,
+  ...buttonProps
+}: EnterButtonProps) => {
   const navigate = useNavigate();
   const pressTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef(false);
@@ -62,7 +68,8 @@ export const EnterButton = ({ fontSize, ...buttonProps }: EnterButtonProps) => {
     ) {
       return;
     }
-    navigate('/home');
+    if (onEnter) onEnter();
+    else navigate('/home');
   };
 
   return (

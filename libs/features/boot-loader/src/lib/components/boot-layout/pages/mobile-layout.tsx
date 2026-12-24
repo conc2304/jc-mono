@@ -1,8 +1,11 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, type Ref } from 'react';
 import { Box, Stack } from '@mui/material';
+
 import { BrowserFrame, EnterButton, HeroText } from '../atoms';
 import { Header, GifContainer } from '../molecules';
 import { ThemePickerPanel } from '../molecules/theme-picker/theme-picker';
+
+import type { TorusFieldTransitionHandle } from '../../torus-field-progress';
 
 const TorusProgressPanel = lazy(
   () => import('../panels/torus-progress-panel/torus-progress-panel')
@@ -21,6 +24,8 @@ interface MobileLayoutProps {
   isXs?: boolean;
   triggerPreload?: () => void;
   progress?: any;
+  torusRef?: Ref<TorusFieldTransitionHandle>;
+  onEnter?: () => void;
 }
 
 const MobileLayout: React.FC<MobileLayoutProps> = ({
@@ -32,6 +37,8 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({
   progress = 100,
   isXs = true,
   triggerPreload,
+  torusRef,
+  onEnter,
 }) => (
   <BrowserFrame>
     {!isXs && <Header compact={true} passwordMsg={passwordMessage} />}
@@ -56,7 +63,11 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({
       <HeroText />
     </Stack>
     <Box flexShrink={0} flexGrow={1.5} px={1} py={2}>
-      <EnterButton onMouseEnter={triggerPreload} fontSize={'3rem'} />
+      <EnterButton
+        onMouseEnter={triggerPreload}
+        fontSize={'3rem'}
+        onEnter={onEnter}
+      />
     </Box>
     <Box
       className="MobileContent--flex-wrapper"
@@ -89,6 +100,7 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({
             bgOpacity={0}
           />
           <TorusProgressPanel
+            torusRef={torusRef}
             showAsBackground
             progress={progress.current}
             progressMessage={progress.message}

@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useRef } from 'react';
 import { Box } from '@mui/material';
 
 import { LoadingFallback } from '@jc/ui-components';
 
-
+import { useBootWarpArrival } from '../components/warp/use-boot-warp-arrival';
 import { useRouteWindows } from '../hooks/use-route-windows';
 import { useWindowCloseUrlSync } from '../hooks/use-window-close-url-sync';
 import { useWindowUrlSync } from '../hooks/use-window-url-sync';
@@ -18,12 +18,21 @@ function RouteWindowsSync() {
 
 export function Home() {
   const { onOpenWindow, onReplaceWindowContent } = useWindowUrlSync();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { pending: warpArrivalPending } = useBootWarpArrival(containerRef);
 
   return (
-    <Box position={'relative'} height={'100%'}>
+    <Box
+      ref={containerRef}
+      position={'relative'}
+      height={'100%'}
+      style={warpArrivalPending ? { opacity: 0 } : undefined}
+    >
       <Suspense
         fallback={
-          <LoadingFallback message="Loading portfolio operating system..." />
+          warpArrivalPending ? null : (
+            <LoadingFallback message="Loading portfolio operating system..." />
+          )
         }
       >
         <DesktopOS

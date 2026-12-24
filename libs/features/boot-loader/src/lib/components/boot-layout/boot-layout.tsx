@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useCallback, useRef } from 'react';
 import { CSSProperties } from '@mui/material';
 
 import { LoadingFallback } from '@jc/ui-components';
@@ -15,12 +15,25 @@ import {
 } from './default-data';
 import { useBootLayout } from './hooks/use-boot-layout';
 
+import type { TorusFieldTransitionHandle } from '../torus-field-progress';
+
 const MobileLayout = lazy(() => import('./pages/mobile-layout'));
 const TabletLayout = lazy(() => import('./pages/tablet-layout'));
 const FullDesktopLayout = lazy(() => import('./pages/desktop-layout'));
 
+export type BootLayoutVariant = 'desktop' | 'tablet' | 'mobile';
+
+export interface BootEnterTransitionContext {
+  /** Null when the torus panel hasn't loaded yet. */
+  torus: TorusFieldTransitionHandle | null;
+  bootRoot: HTMLElement | null;
+  layout: BootLayoutVariant;
+}
+
 interface SciFiLayoutProps {
   className?: string;
+  /** When set, ENTER calls this instead of navigating directly. */
+  onEnterTransition?: (context: BootEnterTransitionContext) => void;
   bootMessages?: any[];
   scrambleCharacterSet?: string;
   themedWidgetGifUrl?: any;
@@ -43,6 +56,7 @@ export const BootLayout: React.FC<SciFiLayoutProps> = ({
   passwordMessage = DefaultPasswordHoverMessage,
   bgTexture = { url: '', style: {} },
   triggerPreload,
+  onEnterTransition,
 }) => {
   const {
     breakpoints,
@@ -52,6 +66,22 @@ export const BootLayout: React.FC<SciFiLayoutProps> = ({
     radarData,
     handlers,
   } = useBootLayout(radarMetricsConfig);
+
+  const torusRef = useRef<TorusFieldTransitionHandle>(null);
+  const bootRootRef = useRef<HTMLDivElement>(null);
+  const layout: BootLayoutVariant = breakpoints.isSm
+    ? 'mobile'
+    : breakpoints.isMd
+    ? 'tablet'
+    : 'desktop';
+
+  const handleEnter = useCallback(() => {
+    onEnterTransition?.({
+      torus: torusRef.current,
+      bootRoot: bootRootRef.current,
+      layout,
+    });
+  }, [onEnterTransition, layout]);
 
   const themedWidgetGifUrl = { ...defaultGif, ...gifData };
   const bgUrl = '/gifs/circle-tile-background.gif';
@@ -83,16 +113,18 @@ export const BootLayout: React.FC<SciFiLayoutProps> = ({
     radarData,
     handlers,
     triggerPreload,
+    torusRef,
+    onEnter: onEnterTransition ? handleEnter : undefined,
   };
 
   const getLayoutComponent = () => {
-    if (breakpoints.isSm) return <MobileLayout {...commonProps} />;
-    if (breakpoints.isMd) return <TabletLayout {...commonProps} />;
+    if (layout === 'mobile') return <MobileLayout {...commonProps} />;
+    if (layout === 'tablet') return <TabletLayout {...commonProps} />;
     return <FullDesktopLayout {...commonProps} />;
   };
 
   return (
-    <BootContainer {...containerProps}>
+    <BootContainer ref={bootRootRef} {...containerProps}>
       <Suspense
         fallback={<LoadingFallback message="Booting up portfolio..." />}
       >

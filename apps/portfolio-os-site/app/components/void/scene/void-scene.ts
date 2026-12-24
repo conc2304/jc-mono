@@ -7,11 +7,19 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 
 import { type BuiltSystem, buildSystem } from './build-system';
 import { glowTexture, rand } from './textures';
+import {
+  applyWarpStretch,
+  BASE_FOV,
+  buildWarpStarfield,
+  type Quality,
+  WARP_FOV,
+  WARP_STRETCH,
+} from '../../warp/warp-starfield';
 import { SYSTEMS } from '../engine/content';
 
 import type { GameEvent, SystemId } from '../engine/types';
 
-export type Quality = 'high' | 'low';
+export { pickQuality, type Quality } from '../../warp/warp-starfield';
 
 export interface VoidSceneOptions {
   quality: Quality;
@@ -21,22 +29,8 @@ export interface VoidSceneOptions {
 }
 
 const HOME = new THREE.Vector3(0, 7, 36);
-const BASE_FOV = 50;
-const WARP_FOV = 115;
-const WARP_STRETCH = 14;
 const WARP_ARRIVAL = new THREE.Vector3(0, 4, 90);
 const BLOOM = 0.95;
-
-export const pickQuality = (): Quality => {
-  if (typeof navigator === 'undefined') return 'high';
-  const memory = (navigator as Navigator & { deviceMemory?: number })
-    .deviceMemory;
-  const cores = navigator.hardwareConcurrency;
-  return (memory !== undefined && memory <= 4) ||
-    (cores !== undefined && cores <= 4)
-    ? 'low'
-    : 'high';
-};
 
 /** Polyline strokes for "404" in a 0–1 box per glyph; the ending constellation. */
 const GLYPHS: Record<string, number[][][]> = {
@@ -126,7 +120,7 @@ export class VoidScene {
       this.composer.addPass(new OutputPass());
     }
 
-    this.starfield = this.buildStarfield(high ? 3200 : 1400);
+    this.starfield = buildWarpStarfield(high ? 3200 : 1400);
     this.scene.add(this.starfield);
 
     canvas.addEventListener('webglcontextlost', this.handleContextLost);
@@ -173,9 +167,7 @@ export class VoidScene {
   }
 
   private setStretch(fov: number, z: number) {
-    this.camera.fov = fov;
-    this.camera.updateProjectionMatrix();
-    this.starfield.scale.set(1, 1, z);
+    applyWarpStretch(this.camera, this.starfield, fov, z);
   }
 
   private mountSystem(id: SystemId) {
@@ -563,37 +555,5 @@ export class VoidScene {
     });
     (this.constellation.userData.glow as THREE.Texture | undefined)?.dispose();
     this.constellation = null;
-  }
-
-  private buildStarfield(count: number) {
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const warm = new THREE.Color('#ffd9b0');
-    const cool = new THREE.Color('#b8d4ff');
-    for (let i = 0; i < count; i++) {
-      const u = rand(i * 1.7) * 2 - 1;
-      const theta = rand(i * 2.9) * Math.PI * 2;
-      const r = 500 + rand(i * 4.3) * 900;
-      const s = Math.sqrt(1 - u * u);
-      positions.set(
-        [r * s * Math.cos(theta), r * u, r * s * Math.sin(theta)],
-        i * 3
-      );
-      const c = cool
-        .clone()
-        .lerp(warm, rand(i * 6.1))
-        .multiplyScalar(0.55 + rand(i * 8.3) * 0.6);
-      colors.set([c.r, c.g, c.b], i * 3);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({
-      size: 2.2,
-      vertexColors: true,
-      sizeAttenuation: false,
-      depthWrite: false,
-    });
-    return new THREE.Points(geometry, material);
   }
 }

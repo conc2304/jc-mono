@@ -281,6 +281,7 @@ export const TileGrid = ({
     >
       <Box
         className="Scifi-background"
+        data-warp-hud="backdrop"
         sx={{
           height: '100%',
           width: '100%',
@@ -314,6 +315,7 @@ export const TileGrid = ({
           <Box
             data-augmented-ui="border br-2-clip-x tr-2-clip-x bl-2-clip-x tl-2-clip-x b-clip"
             className="TileGrid--tile-container"
+            data-warp-hud="frame"
             ref={containerRef}
             aria-label="Desktop tiles"
             {...containerProps}
@@ -347,6 +349,7 @@ export const TileGrid = ({
             {/* Scroll Container — width source for placement/centering */}
             <Box
               ref={stageRef}
+              data-warp-hud="tiles"
               sx={{
                 position: 'relative',
                 height: '100%',
@@ -429,6 +432,7 @@ export const TileGrid = ({
             <>
               <Box
                 className="TileGrid--control-btns"
+                data-warp-hud="controls"
                 sx={{
                   position: 'absolute',
                   bottom: '5px',
@@ -444,6 +448,7 @@ export const TileGrid = ({
 
               <Box
                 className="TileGrid--color-mode-switcher-wrapper"
+                data-warp-hud="controls"
                 sx={{
                   zIndex: 1,
                   position: 'absolute',
@@ -462,6 +467,7 @@ export const TileGrid = ({
 
         {!isMd && footer && (
           <Box
+            data-warp-hud="social"
             sx={{
               position: 'absolute',
               // p: 1,
@@ -480,6 +486,7 @@ export const TileGrid = ({
           <Box height={isSm ? 40 : 20}>
             <Grid
               container
+              data-warp-hud="controls"
               sx={{
                 width: '100%',
                 position: 'absolute',

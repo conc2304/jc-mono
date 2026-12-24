@@ -19,6 +19,7 @@ export const TileGridIdentityBanner = () => {
   return (
     <Box
       className="TileGridIdentityBanner--root"
+      data-warp-hud="banner"
       aria-label={`${IDENTITY_NAME}. ${IDENTITY_TAGLINE}`}
       sx={{
         position: 'absolute',

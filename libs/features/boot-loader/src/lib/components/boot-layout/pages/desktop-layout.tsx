@@ -1,4 +1,4 @@
-import React, { CSSProperties, lazy, Suspense } from 'react';
+import React, { CSSProperties, lazy, Suspense, type Ref } from 'react';
 import { alpha, Box, Grid, Stack, Typography, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,6 +10,8 @@ import { QuickAccessPanel } from '../molecules/quick-access/quick-access-panel';
 import { usePendingBootLaunch } from '../molecules/quick-access/use-pending-boot-launch';
 import { ThemePickerPanel } from '../molecules/theme-picker/theme-picker';
 import { ProgressPanel } from '../panels';
+
+import type { TorusFieldTransitionHandle } from '../../torus-field-progress';
 
 const TorusProgressPanel = lazy(
   () => import('../panels/torus-progress-panel/torus-progress-panel')
@@ -37,6 +39,8 @@ interface FullDesktopLayoutProps {
     style: CSSProperties;
   };
   triggerPreload?: () => void;
+  torusRef?: Ref<TorusFieldTransitionHandle>;
+  onEnter?: () => void;
 }
 
 const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
@@ -49,6 +53,8 @@ const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
   isComplete,
   handlers,
   triggerPreload,
+  torusRef,
+  onEnter,
 }) => {
   const theme = useTheme();
   const navigate = useNavigate();
@@ -90,6 +96,7 @@ const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
                     }
                   >
                     <TorusProgressPanel
+                      torusRef={torusRef}
                       progress={progress.current}
                       progressMessage={progress.message}
                     />
@@ -214,6 +221,7 @@ const FullDesktopLayout: React.FC<FullDesktopLayoutProps> = ({
                         onClick={() => {
                           clearPending();
                         }}
+                        onEnter={onEnter}
                       />
                     </Stack>
 

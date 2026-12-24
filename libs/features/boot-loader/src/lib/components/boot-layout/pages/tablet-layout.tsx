@@ -1,5 +1,6 @@
-import React, { CSSProperties } from 'react';
+import React, { CSSProperties, type Ref } from 'react';
 import { Box, Grid, Stack, Typography, useTheme } from '@mui/material';
+
 import {
   BrowserFrame,
   BottomPanel,
@@ -10,6 +11,8 @@ import {
 import { Header, GifContainer, Footer } from '../molecules';
 import { ThemePickerPanel } from '../molecules/theme-picker/theme-picker';
 import { BootTextPanel, TorusProgressPanel } from '../panels';
+
+import type { TorusFieldTransitionHandle } from '../../torus-field-progress';
 
 interface SmallDesktopLayoutProps {
   bootMessages: any[];
@@ -26,6 +29,8 @@ interface SmallDesktopLayoutProps {
     style: CSSProperties;
   };
   triggerPreload?: () => void;
+  torusRef?: Ref<TorusFieldTransitionHandle>;
+  onEnter?: () => void;
 }
 
 const TabletLayout: React.FC<SmallDesktopLayoutProps> = ({
@@ -38,6 +43,8 @@ const TabletLayout: React.FC<SmallDesktopLayoutProps> = ({
   progress,
   bgTexture,
   triggerPreload,
+  torusRef,
+  onEnter,
 }) => {
   const theme = useTheme();
 
@@ -84,6 +91,7 @@ const TabletLayout: React.FC<SmallDesktopLayoutProps> = ({
                   }}
                 >
                   <TorusProgressPanel
+                    torusRef={torusRef}
                     progress={progress.current}
                     progressMessage={progress.message}
                   />
@@ -140,7 +148,11 @@ const TabletLayout: React.FC<SmallDesktopLayoutProps> = ({
           </Grid>
 
           <Grid size={{ xs: 5 }} sx={{ flex: 1 }} flexShrink={0}>
-            <EnterButton fontSize={'4rem'} onMouseEnter={triggerPreload} />
+            <EnterButton
+              fontSize={'4rem'}
+              onMouseEnter={triggerPreload}
+              onEnter={onEnter}
+            />
           </Grid>
         </Grid>
       </BottomPanel>

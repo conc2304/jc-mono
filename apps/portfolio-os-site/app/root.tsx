@@ -1,29 +1,38 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Box } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import {
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  type LinksFunction,
+  type MetaFunction,
+} from 'react-router';
 
-import { usePageViewTracking } from './analytics/use-page-view-tracking';
-import { metaDescriptors, structuredData, linkDescriptors } from './config/seo';
-
-import type { MetaFunction, LinksFunction } from 'react-router';
+// Must load before @jc/* styles so their augmented-ui overrides win the cascade.
+// eslint-disable-next-line import/order
 import 'augmented-ui/augmented-ui.min.css';
 import { EnhancedThemeProvider, enhancedThemes } from '@jc/themes';
-
-import { ThemedBgContainer } from './components/themed-bg-container';
 import {
   CloudflareMediaProvider,
+  ErrorBoundary,
   LoadingFallback,
   MediaProvider,
-  ErrorBoundary,
 } from '@jc/ui-components';
-import { Box } from '@mui/material';
+
+import { usePageViewTracking } from './analytics/use-page-view-tracking';
+import { ThemedBgContainer } from './components/themed-bg-container';
+import { WarpTransitionProvider } from './components/warp/warp-transition-provider';
+import { linkDescriptors, metaDescriptors, structuredData } from './config/seo';
 
 export const meta: MetaFunction = () => metaDescriptors;
 export const links: LinksFunction = () => linkDescriptors;
 
 const mediaProviderService = new CloudflareMediaProvider();
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -109,5 +118,9 @@ export function HydrateFallback() {
 
 export default function App() {
   usePageViewTracking();
-  return <Outlet />;
+  return (
+    <WarpTransitionProvider>
+      <Outlet />
+    </WarpTransitionProvider>
+  );
 }

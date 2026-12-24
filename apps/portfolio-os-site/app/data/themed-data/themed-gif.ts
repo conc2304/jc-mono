@@ -98,6 +98,7 @@ export const ThemedGifUrl: Record<
   },
 
   'signal-404': {
+    // Pi-Slices “Holographic Abstract Slices” on black — mirrored on R2 at gifs/themed/.
     url: path('signal-404-holographic-glow.gif'),
     backgroundPositionY: 'center',
   },
