@@ -55,9 +55,9 @@ interface TransitionState {
   tunnel: number;
   /** Camera roll around the tunnel axis, radians. */
   spin: number;
-  /** 0–1 fraction of rings locked, from nearest to farthest. */
+  /** 0–1 fraction of lock rings engaged, outermost first. */
   lock: number;
-  /** Transient brightness/scale bump for each countdown beat. */
+  /** Transient bump on the ring currently acquiring, or on locked rings at the end. */
   pulse: number;
   /** 0 → at the tunnel mouth, 1 → through the far ring. */
   jump: number;
@@ -80,7 +80,7 @@ export interface TorusFieldTransitionHandle {
   playBackdrop(duration?: number): gsap.core.Timeline;
   /** Turns the field into a tunnel viewed down its axis. */
   playTunnel(duration?: number): gsap.core.Timeline;
-  /** Pulses the rings `count` times, locking a band on each beat. */
+  /** Acquires and locks one outer ring per countdown beat. */
   playLockCountdown(
     count?: number,
     options?: TorusLockCountdownOptions
@@ -104,6 +104,12 @@ const IDLE_BACKDROP_ALPHA = 0.5;
 const TUNNEL_SPREAD = 5;
 const TUNNEL_TOP_Y = 22;
 const TUNNEL_DEPTH = 46;
+/** Skip the outermost ring; it sits mostly off-screen in the tunnel. */
+const LOCK_RING_SKIP = 1;
+/** Next rings inward; one pulses and unfades on each countdown beat. */
+const LOCK_RING_COUNT = 3;
+const LOCK_RING_FADED = 0.08;
+const LOCK_RING_LIT = 0.95;
 const BASE_CAMERA_FOV = 75;
 const JUMP_FOV = 125;
 
@@ -286,30 +292,30 @@ const TorusFieldProgressInner = (
             )
         );
       },
-      playLockCountdown(count = 3, options = {}) {
+      playLockCountdown(count = LOCK_RING_COUNT, options = {}) {
         const state = transitionRef.current;
         const interval = options.interval ?? 0.45;
         const tl = gsap.timeline({ onStart: beginTransition });
         for (let beat = 0; beat < count; beat++) {
           const remaining = count - beat;
+          // Only this ring pulses; the pulse unfades it and leaves it lit.
           tl.call(() => options.onTick?.(remaining))
             .to(state, {
               pulse: 1,
-              lock: (beat + 1) / count,
-              duration: interval * 0.25,
-              ease: 'power3.out',
+              duration: interval * 0.45,
+              ease: 'power2.out',
+            })
+            .call(() => {
+              state.lock = (beat + 1) / count;
+              state.pulse = 0;
             })
             .to(state, {
               pulse: 0,
-              duration: interval * 0.75,
-              ease: 'power2.in',
+              duration: interval * 0.55,
+              ease: 'none',
             });
         }
-        tl.call(() => options.onTick?.(0)).to(state, {
-          pulse: 1.6,
-          duration: 0.15,
-          ease: 'power4.out',
-        });
+        tl.call(() => options.onTick?.(0));
         return trackTween(tl);
       },
       playJump(duration = 0.7) {
@@ -1370,40 +1376,63 @@ const TorusFieldProgressInner = (
         const lineScaleXZ = 1 - tunnel * 0.35;
         const spread = 1 + tunnel * TUNNEL_SPREAD;
 
+        const lockedCount = Math.min(
+          LOCK_RING_COUNT,
+          Math.floor(lockLevel * LOCK_RING_COUNT + 1e-4)
+        );
+        const allLocked = lockedCount >= LOCK_RING_COUNT;
+
         torusRingsRef.current.forEach((element) => {
           if (element.userData.type === 'torus') {
             const { index, originalY, baseOpacity } = element.userData;
-            // Lock sweeps from the ring nearest the camera to the far end.
-            const depthRank = (ringCount - 1 - index) / ringCount;
-            const locked = depthRank < lockLevel;
+            const material = element.material;
+            // Slot 0 is the first fully visible ring; it pulses on the first beat.
+            const slot = ringCount - 1 - LOCK_RING_SKIP - index;
+            const isLockRing = slot >= 0 && slot < LOCK_RING_COUNT;
+            const locked = isLockRing && slot < lockedCount;
+            const acquiring =
+              isLockRing && slot === lockedCount && pulse > 0 && !allLocked;
 
             element.position.y = THREE.MathUtils.lerp(
               element.position.y,
               originalY * spread,
-              Math.max(tunnel, locked ? 1 : 0)
+              Math.max(tunnel, locked || acquiring ? 1 : 0)
             );
             const settledScale = THREE.MathUtils.lerp(
               element.scale.x,
               1,
-              Math.max(tunnel, locked ? 1 : 0)
-            );
-            element.scale.setScalar(
-              settledScale * (1 + pulse * (locked ? 0.09 : 0.04))
+              Math.max(tunnel, locked || acquiring ? 1 : 0)
             );
 
-            if (locked) {
-              element.material.color
-                .copy(element.userData.brightColor)
-                .multiplyScalar(1 + pulse * 0.6 + jump);
-              element.material.opacity = Math.min(
-                1,
-                baseOpacity * 2.2 + pulse * 0.3 + jump
-              );
+            if (isLockRing) {
+              if (acquiring) {
+                element.scale.setScalar(settledScale * (1 + pulse * 0.14));
+                material.color
+                  .copy(element.userData.brightColor)
+                  .multiplyScalar(1 + pulse * 0.5);
+                material.opacity =
+                  LOCK_RING_FADED + (LOCK_RING_LIT - LOCK_RING_FADED) * pulse;
+              } else if (locked) {
+                element.scale.setScalar(settledScale);
+                material.color
+                  .copy(element.userData.brightColor)
+                  .multiplyScalar(1.1 + jump);
+                material.opacity = Math.min(1, LOCK_RING_LIT + jump * 0.05);
+              } else {
+                element.scale.setScalar(settledScale);
+                material.color.copy(element.userData.dimColor);
+                material.opacity =
+                  tunnel > 0.85 ? LOCK_RING_FADED : baseOpacity;
+              }
             } else {
-              element.material.opacity = Math.min(
-                1,
-                element.material.opacity * (1 + pulse * 0.6)
-              );
+              element.scale.setScalar(settledScale);
+              // Keep the skipped outer ring and the inner rings quiet.
+              if (tunnel > 0.85) {
+                material.opacity = Math.min(
+                  1,
+                  material.opacity * (slot < 0 ? 0.25 : 0.55)
+                );
+              }
             }
           } else if (element.userData.type === 'verticalLine') {
             element.scale.set(lineScaleXZ, spread, lineScaleXZ);
