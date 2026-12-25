@@ -8,17 +8,28 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Box, Typography, useTheme } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { Box, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { useBlocker, useNavigate } from 'react-router';
 
 import type { BootEnterTransitionContext } from '@jc/boot-loader';
+import { useEnhancedTheme } from '@jc/themes';
 
 import {
   BootWarpController,
   resolveWarpMode,
+  type WarpMode,
   type WarpPhase,
 } from './boot-warp-controller';
+import {
+  RebootController,
+  type RebootLocationState,
+  type RebootPhase,
+  shouldInterceptReboot,
+} from './reboot-controller';
+import { RebootOverlay } from './reboot-overlay';
 import { pickQuality, WarpStarfieldScene } from './warp-starfield';
+import { getRebootScript } from '../../data/themed-data/themed-reboot-script';
+import { getScrambleCharacters } from '../../data/themed-data/themed-scramble-characters';
 
 export interface BootWarpLocationState {
   bootWarp?: boolean;
@@ -26,15 +37,22 @@ export interface BootWarpLocationState {
 
 interface WarpTransitionContextValue {
   phase: WarpPhase;
+  rebootPhase: RebootPhase;
   startBootWarp: (context: BootEnterTransitionContext) => void;
   /** Resolves once the HUD under `container` has been revealed. */
   arriveHud: (container: HTMLElement) => Promise<void>;
+  startReboot: () => void;
+  /** Resolves once the boot screen under `bootRoot` has powered on. */
+  arriveBoot: (bootRoot: HTMLElement) => Promise<void>;
 }
 
 const WarpTransitionContext = createContext<WarpTransitionContextValue>({
   phase: 'idle',
+  rebootPhase: 'idle',
   startBootWarp: () => undefined,
   arriveHud: () => Promise.resolve(),
+  startReboot: () => undefined,
+  arriveBoot: () => Promise.resolve(),
 });
 
 export const useWarpTransition = () => useContext(WarpTransitionContext);
@@ -51,6 +69,13 @@ const SKIPPABLE: readonly WarpPhase[] = [
   'hud',
 ];
 
+const REBOOT_SKIPPABLE: readonly RebootPhase[] = [
+  'shutdown',
+  'off',
+  'bios',
+  'poweron',
+];
+
 export const WarpTransitionProvider = ({
   children,
 }: {
@@ -64,6 +89,18 @@ export const WarpTransitionProvider = ({
   const torusHostRef = useRef<HTMLDivElement>(null);
   const starfieldLayerRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
+  const { currentThemeId } = useEnhancedTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up('lg'));
+  const [rebootPhase, setRebootPhase] = useState<RebootPhase>('idle');
+  const [rebootMode, setRebootMode] = useState<WarpMode>('full');
+  const rebootRef = useRef<RebootController | null>(null);
+  const rebootBackdropRef = useRef<HTMLDivElement>(null);
+  const blackoutRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const rebootScript = useMemo(
+    () => getRebootScript(currentThemeId),
+    [currentThemeId]
+  );
 
   const startBootWarp = useCallback(
     ({ torus, bootRoot, layout }: BootEnterTransitionContext) => {
@@ -76,6 +113,7 @@ export const WarpTransitionProvider = ({
       }
       const current = controllerRef.current;
       if (current && current.phase !== 'done') return;
+      if (rebootRef.current?.running) return;
       current?.dispose();
 
       const controller = new BootWarpController({
@@ -110,11 +148,77 @@ export const WarpTransitionProvider = ({
     []
   );
 
-  const isSkippable = SKIPPABLE.includes(phase);
+  const startReboot = useCallback(() => {
+    const backdrop = rebootBackdropRef.current;
+    const blackout = blackoutRef.current;
+    const dot = dotRef.current;
+    const navigateBoot = () =>
+      navigate('/', {
+        state: { reboot: true } satisfies RebootLocationState,
+      });
+    if (!backdrop || !blackout || !dot) {
+      navigateBoot();
+      return;
+    }
+    if (rebootRef.current?.running) return;
+    const warp = controllerRef.current;
+    if (warp && warp.phase !== 'idle' && warp.phase !== 'done') return;
+    rebootRef.current?.dispose();
+
+    const mode = resolveWarpMode(
+      isDesktop ? 'desktop' : 'tablet',
+      prefersReducedMotion()
+    );
+    setRebootMode(mode);
+    const controller = new RebootController({
+      mode,
+      screen: document.querySelector<HTMLElement>('[data-reboot-screen]'),
+      backdrop,
+      blackout,
+      dot,
+      navigateBoot,
+      onPhase: setRebootPhase,
+    });
+    rebootRef.current = controller;
+    controller.start();
+  }, [navigate, isDesktop]);
+
+  const arriveBoot = useCallback(
+    (bootRoot: HTMLElement) =>
+      rebootRef.current?.arriveBoot(bootRoot) ?? Promise.resolve(),
+    []
+  );
+
+  // BootText calls back inside its gsap context; timelines created there are
+  // reverted when the log unmounts, so step outside it first.
+  const completeShutdown = useCallback(
+    () => queueMicrotask(() => rebootRef.current?.completeShutdown()),
+    []
+  );
+
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    shouldInterceptReboot(
+      currentLocation,
+      nextLocation,
+      Boolean(rebootRef.current?.running)
+    )
+  );
+
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return;
+    blocker.reset();
+    startReboot();
+  }, [blocker, startReboot]);
+
+  const isSkippable =
+    SKIPPABLE.includes(phase) || REBOOT_SKIPPABLE.includes(rebootPhase);
 
   useEffect(() => {
     if (!isSkippable) return;
-    const skip = () => controllerRef.current?.skip();
+    const skip = () => {
+      controllerRef.current?.skip();
+      rebootRef.current?.skip();
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') skip();
     };
@@ -126,14 +230,30 @@ export const WarpTransitionProvider = ({
     };
   }, [isSkippable]);
 
-  useEffect(() => () => controllerRef.current?.dispose(), []);
-
-  const value = useMemo(
-    () => ({ phase, startBootWarp, arriveHud }),
-    [phase, startBootWarp, arriveHud]
+  useEffect(
+    () => () => {
+      controllerRef.current?.dispose();
+      rebootRef.current?.dispose();
+    },
+    []
   );
 
-  const coversPage = phase !== 'idle' && phase !== 'hud' && phase !== 'done';
+  const value = useMemo(
+    () => ({
+      phase,
+      rebootPhase,
+      startBootWarp,
+      arriveHud,
+      startReboot,
+      arriveBoot,
+    }),
+    [phase, rebootPhase, startBootWarp, arriveHud, startReboot, arriveBoot]
+  );
+
+  const rebooting = rebootPhase !== 'idle' && rebootPhase !== 'done';
+  const coversPage =
+    (phase !== 'idle' && phase !== 'hud' && phase !== 'done') || rebooting;
+  const warpCoversPage = coversPage && !rebooting;
 
   return (
     <WarpTransitionContext.Provider value={value}>
@@ -146,11 +266,26 @@ export const WarpTransitionProvider = ({
         sx={{
           position: 'fixed',
           inset: 0,
-          zIndex: coversPage ? 1999 : 0,
+          zIndex: warpCoversPage ? 1999 : 0,
           visibility: 'hidden',
           opacity: 0,
           pointerEvents: 'none',
           bgcolor: '#03040a',
+        }}
+      />
+
+      <Box
+        ref={rebootBackdropRef}
+        className="RebootTransition--backdrop"
+        aria-hidden
+        sx={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          visibility: 'hidden',
+          opacity: 0,
+          pointerEvents: 'none',
+          bgcolor: '#000',
         }}
       />
 
@@ -218,6 +353,16 @@ export const WarpTransitionProvider = ({
             background: (theme) =>
               `radial-gradient(circle at 50% 50%, #fff 0%, ${theme.palette.primary.light} 35%, transparent 75%)`,
           }}
+        />
+
+        <RebootOverlay
+          phase={rebootPhase}
+          mode={rebootMode}
+          script={rebootScript}
+          scrambleCharSet={getScrambleCharacters(currentThemeId)}
+          blackoutRef={blackoutRef}
+          dotRef={dotRef}
+          onShutdownLogged={completeShutdown}
         />
 
         {coversPage && (

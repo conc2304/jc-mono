@@ -24,6 +24,7 @@ export function Home() {
   return (
     <Box
       ref={containerRef}
+      data-reboot-screen=""
       position={'relative'}
       height={'100%'}
       style={warpArrivalPending ? { opacity: 0 } : undefined}

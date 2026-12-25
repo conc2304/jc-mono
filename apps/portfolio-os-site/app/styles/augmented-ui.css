@@ -1,0 +1,2 @@
+/* Layered so component `--aug-*` and position overrides win regardless of stylesheet order. */
+@import 'augmented-ui/augmented-ui.min.css' layer(augmented-ui);

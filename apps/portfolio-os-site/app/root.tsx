@@ -11,9 +11,6 @@ import {
   type MetaFunction,
 } from 'react-router';
 
-// Must load before @jc/* styles so their augmented-ui overrides win the cascade.
-// eslint-disable-next-line import/order
-import 'augmented-ui/augmented-ui.min.css';
 import { EnhancedThemeProvider, enhancedThemes } from '@jc/themes';
 import {
   CloudflareMediaProvider,
@@ -26,6 +23,8 @@ import { usePageViewTracking } from './analytics/use-page-view-tracking';
 import { ThemedBgContainer } from './components/themed-bg-container';
 import { WarpTransitionProvider } from './components/warp/warp-transition-provider';
 import { linkDescriptors, metaDescriptors, structuredData } from './config/seo';
+
+import './styles/augmented-ui.css';
 
 export const meta: MetaFunction = () => metaDescriptors;
 export const links: LinksFunction = () => linkDescriptors;
