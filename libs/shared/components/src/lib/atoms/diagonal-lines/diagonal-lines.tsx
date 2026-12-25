@@ -43,10 +43,12 @@ export const DiagonalLines = ({
   React.useEffect(() => {
     const updateDimensions = () => {
       if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
+        // Layout size, not getBoundingClientRect: a scaled ancestor would shrink
+        // the lines, and ResizeObserver doesn't fire when the transform clears.
+        const { clientWidth, clientHeight } = containerRef.current;
         setDimensions({
-          width: rect.width || 400,
-          height: rect.height || 300,
+          width: clientWidth || 400,
+          height: clientHeight || 300,
         });
       }
     };

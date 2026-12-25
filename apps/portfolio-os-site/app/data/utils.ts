@@ -1,4 +1,23 @@
-import { FileSystemItem } from '@jc/file-system';
+import { BaseFileSystemItem, FileSystemItem } from '@jc/file-system';
+
+/**
+ * Newest `dateModified` among `children`, or `undefined` when none qualify.
+ * Future dates (e.g. easter-egg timestamps) are ignored.
+ */
+export function latestChildModified(
+  children: BaseFileSystemItem[],
+  now = new Date()
+): Date | undefined {
+  let latest: Date | undefined;
+  for (const { dateModified } of children) {
+    const time = dateModified?.getTime();
+    if (time === undefined || Number.isNaN(time) || time > now.getTime()) {
+      continue;
+    }
+    if (!latest || time > latest.getTime()) latest = dateModified;
+  }
+  return latest;
+}
 
 export function setFileSystemHierarchy<T = any, P = any>(
   items: FileSystemItem<T, P>[],
@@ -23,6 +42,9 @@ export function setFileSystemHierarchy<T = any, P = any>(
         newPath,
         item.id
       );
+      // Folders report their newest child; children are already rolled up.
+      updatedItem.dateModified =
+        latestChildModified(updatedItem.children) ?? item.dateModified;
     }
 
     return updatedItem;
