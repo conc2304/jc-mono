@@ -5,15 +5,15 @@ import {
   useTheme,
   Chip,
   Modal,
-  IconButton,
   Fade,
   Backdrop,
   TextField,
   InputAdornment,
   alpha,
 } from '@mui/material';
-import { Close, ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
+import { Close, ArrowBackIosNew, ArrowForwardIos } from '@mui/icons-material';
 
+import { AugmentedButton, AugmentedIconButton } from '../../../atoms';
 import { VideoPlayer } from '../../../molecules';
 import {
   MediaItem,
@@ -165,6 +165,7 @@ export const MediaModal = ({
       <Fade in={open}>
         <Box
           ref={modalRef}
+          data-augmented-ui="tl-clip tr-clip br-clip bl-clip border"
           sx={{
             position: 'absolute',
             top: '50%',
@@ -175,11 +176,17 @@ export const MediaModal = ({
             maxWidth: 1200,
             maxHeight: 800,
             bgcolor: 'background.paper',
-            borderRadius: 2,
+            borderRadius: 0,
             boxShadow: 24,
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
+            '--aug-tl': '16px',
+            '--aug-tr': '16px',
+            '--aug-br': '16px',
+            '--aug-bl': '16px',
+            '--aug-border-all': '1px',
+            '--aug-border-bg': theme.palette.primary.main,
           }}
         >
           {/* Header */}
@@ -230,9 +237,15 @@ export const MediaModal = ({
                 />
               )}
 
-            <IconButton onClick={onClose} sx={{ color: 'text.secondary' }}>
+            <AugmentedButton
+              variant="text"
+              shape="buttonClipped"
+              onClick={onClose}
+              aria-label="Close"
+              sx={{ minWidth: 40, px: 1, color: 'text.secondary' }}
+            >
               <Close />
-            </IconButton>
+            </AugmentedButton>
           </Box>
 
           {/* Media Content */}
@@ -253,51 +266,45 @@ export const MediaModal = ({
             {/* Navigation Arrows */}
             {mediaItems.length > 1 && (
               <>
-                <IconButton
+                <AugmentedIconButton
+                  shape="buttonClipped"
+                  borderSize={1}
                   onClick={handlePrevious}
+                  aria-label="Previous"
                   sx={{
                     position: 'absolute',
                     left: isMobile ? 8 : 16,
                     top: '50%',
                     transform: 'translateY(-50%)',
                     zIndex: 2,
-                    bgcolor: alpha(theme.palette.primary.main, 0.5),
-                    color: 'white',
+                    bgcolor: alpha(theme.palette.background.paper, 0.72),
+                    color: 'text.primary',
                     width: isMobile ? 40 : 48,
                     height: isMobile ? 40 : 48,
-                    '&:hover': {
-                      bgcolor: alpha(
-                        theme.palette.getInvertedMode('primary'),
-                        0.7
-                      ),
-                    },
                   }}
                 >
-                  <ArrowBackIos sx={{ fontSize: isMobile ? 16 : 20 }} />
-                </IconButton>
+                  <ArrowBackIosNew sx={{ fontSize: isMobile ? 16 : 20 }} />
+                </AugmentedIconButton>
 
-                <IconButton
+                <AugmentedIconButton
+                  shape="buttonClipped"
+                  borderSize={1}
                   onClick={handleNext}
+                  aria-label="Next"
                   sx={{
                     position: 'absolute',
                     right: isMobile ? 8 : 16,
                     top: '50%',
                     transform: 'translateY(-50%)',
                     zIndex: 2,
-                    bgcolor: alpha(theme.palette.primary.main, 0.5),
-                    color: 'white',
+                    bgcolor: alpha(theme.palette.background.paper, 0.72),
+                    color: 'text.primary',
                     width: isMobile ? 40 : 48,
                     height: isMobile ? 40 : 48,
-                    '&:hover': {
-                      bgcolor: alpha(
-                        theme.palette.getInvertedMode('primary'),
-                        0.7
-                      ),
-                    },
                   }}
                 >
                   <ArrowForwardIos sx={{ fontSize: isMobile ? 16 : 20 }} />
-                </IconButton>
+                </AugmentedIconButton>
               </>
             )}
 
@@ -321,7 +328,7 @@ export const MediaModal = ({
                     maxWidth: '100%',
                     maxHeight: '100%',
                     objectFit: 'contain',
-                    borderRadius: 1,
+                    borderRadius: 0,
                   }}
                 />
               </Box>
@@ -387,35 +394,55 @@ export const MediaModal = ({
                 </Box>
               ) : (
                 // Page Input
-                <TextField
-                  size="small"
-                  value={pageInput}
-                  onChange={handlePageInputChange}
-                  onKeyUp={handlePageInputSubmit}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <Typography variant="caption" color="text.secondary">
-                            / {mediaItems.length}
-                          </Typography>
-                        </InputAdornment>
-                      ),
-                    },
-                    htmlInput: {
-                      min: 1,
-                      max: mediaItems.length,
-                      type: 'number',
-                    },
-                  }}
+                <Box
+                  data-augmented-ui="tl-clip br-clip border"
                   sx={{
-                    width: isMobile ? 100 : 120,
-                    '& .MuiInputBase-input': {
-                      textAlign: 'center',
-                      fontSize: isMobile ? '0.875rem' : '1rem',
-                    },
+                    width: isMobile ? 108 : 128,
+                    px: 1,
+                    '--aug-tl': '8px',
+                    '--aug-br': '8px',
+                    '--aug-border-all': '1px',
+                    '--aug-border-bg': theme.palette.primary.main,
+                    '--aug-inlay-bg': theme.palette.background.paper,
                   }}
-                />
+                >
+                  <TextField
+                    size="small"
+                    variant="standard"
+                    value={pageInput}
+                    onChange={handlePageInputChange}
+                    onKeyUp={handlePageInputSubmit}
+                    slotProps={{
+                      input: {
+                        disableUnderline: true,
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              / {mediaItems.length}
+                            </Typography>
+                          </InputAdornment>
+                        ),
+                      },
+                      htmlInput: {
+                        min: 1,
+                        max: mediaItems.length,
+                        type: 'number',
+                        'aria-label': 'Current index',
+                      },
+                    }}
+                    sx={{
+                      width: '100%',
+                      '& .MuiInputBase-input': {
+                        textAlign: 'center',
+                        fontSize: isMobile ? '0.875rem' : '1rem',
+                        py: 0.75,
+                      },
+                    }}
+                  />
+                </Box>
               )}
             </Box>
           )}

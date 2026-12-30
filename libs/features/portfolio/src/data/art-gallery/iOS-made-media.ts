@@ -1,7 +1,8 @@
 import type { BaseImageData, BaseVideoData } from '@jc/ui-components';
-import { convertPortfolioGalleryToImageData } from './utils';
-import { R2_PROJECT_DIR_GALLERY } from './constants';
 import { getVideoUrl } from '@jc/utils';
+
+import { R2_PROJECT_DIR_GALLERY } from './constants';
+import { convertPortfolioGalleryToImageData } from './utils';
 
 export interface PortfolioGalleryItem {
   filename: string;
@@ -13,7 +14,8 @@ export interface PortfolioGalleryItem {
   year?: number | null;
 }
 
-const ArtGalleryItems_iOS_Made: PortfolioGalleryItem[] = [
+/** Curated gallery membership (order is display/modal order). */
+export const ArtGalleryItems_iOS_Made: PortfolioGalleryItem[] = [
   {
     filename: 'iOS_Made_Flow.jpg',
     title: 'Flow',

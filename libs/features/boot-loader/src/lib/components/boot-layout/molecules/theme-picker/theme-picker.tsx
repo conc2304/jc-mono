@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Box,
   Dialog,
@@ -6,12 +7,13 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { PaletteOptionName } from '@mui/material/styles';
-import { useState } from 'react';
-import { PickerPanel } from './picker-panel';
-import { useEnhancedTheme } from '@jc/themes';
+import { alpha, PaletteOptionName } from '@mui/material/styles';
 import { SunIcon as LightMode, MoonStarIcon as DarkMode } from 'lucide-react';
+
+import { useEnhancedTheme } from '@jc/themes';
 import { AugmentedButton } from '@jc/ui-components';
+
+import { PickerPanel } from './picker-panel';
 
 const StatusBar = styled(AugmentedButton)(({ theme }) => ({
   padding: theme.spacing(1),
@@ -19,6 +21,12 @@ const StatusBar = styled(AugmentedButton)(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'space-between',
   px: 2,
+  '&[data-augmented-ui]': {
+    backgroundColor: alpha(theme.palette.background.paper, 0.5),
+  },
+  '&[data-augmented-ui]&:hover': {
+    backgroundColor: alpha(theme.palette.background.paper, 0.7),
+  },
 }));
 
 const StatusIcons = styled(Box)({
@@ -26,7 +34,7 @@ const StatusIcons = styled(Box)({
   gap: 8,
 });
 
-const StatusIcon = styled(Box)<{}>(({ theme }) => ({
+const StatusIcon = styled(Box)<object>(({ theme }) => ({
   width: 24,
   height: 24,
   border: `1px solid ${theme.palette.primary.main}`,
@@ -65,6 +73,9 @@ export const ThemePickerPanel = ({
         onClick={() => setPickerOpen((prev) => !prev)}
         variant="outlined"
         shape="bottomClipped"
+        sx={{
+          background: theme.palette.background.paper,
+        }}
       >
         <Box
           display="flex"
@@ -139,7 +150,8 @@ export const ThemePickerPanel = ({
               '--aug-tr': theme.spacing(2),
 
               '--aug-border-all': '2px',
-              '--aug-border-bg': theme.palette.primary.main,
+              '--aug-border-bg': theme.palette.secondary.main,
+              '--aug-background-color': theme.palette.background.paper,
             },
           })}
         >

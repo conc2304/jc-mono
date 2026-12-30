@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 import { analyzer } from 'vite-bundle-analyzer';
 
 import { ecopunkCoiHeadersPlugin } from './app/ecopunk/vite-ecopunk-coi-plugin';
+import { visualAtlasDataPlugin } from './app/visual-atlas/vite-visual-atlas-data-plugin';
 
 export default defineConfig(() => ({
   root: __dirname,
@@ -20,6 +21,7 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [
+    visualAtlasDataPlugin(),
     ecopunkCoiHeadersPlugin(),
     !process.env.VITEST && reactRouter(),
     // process.env.ANALYZE == 'true' &&

@@ -47,6 +47,12 @@ Thumbs.db
 # Staged Ecopunk Wasm package (regenerate via nx run portfolio-os-site:stage-ecopunk)
 apps/portfolio-os-site/public/modules/ecopunk/
 
+# Visual Atlas offline pipeline outputs, caches, and model weights (local only)
+.visual-atlas/
+apps/portfolio-os-site/public/visual-atlas-data/
+tools/visual-atlas/node_modules/
+tools/visual-atlas/viewer/dist/
+
 .nx/cache
 .nx/workspace-data
 
